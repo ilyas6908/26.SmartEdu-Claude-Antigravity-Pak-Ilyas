@@ -4,12 +4,12 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>26. SmartEdu_Claude-Antigravity</title>
+  <title>26. SmartEdu One (Platform Sekolah &amp; Evaluasi Terpadu) by Ilyas Auliya Alqarany</title>
   <meta name="description" content="Aplikasi Sekolah Terpadu & Koreksi LJK OMR Multi-Device — Administrasi Guru, AI Perangkat Ajar, CBT Online, Penilaian, Analisis Butir Soal.">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="SmartEdu 26">
+  <meta name="apple-mobile-web-app-title" content="SmartEdu One">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="dns-prefetch" href="https://script.googleusercontent.com">
@@ -344,6 +344,46 @@ table.tb {
   text-overflow: ellipsis;
   max-width: 100%;
 }
+.hdr-user {
+  background: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.22);
+  color: var(--tx);
+  max-width: 260px;
+  gap: 6px;
+}
+.hdr-user svg { color: var(--p); flex-shrink: 0; }
+.hdr-user.is-offline {
+  background: rgba(11, 143, 214, 0.1);
+  border-color: rgba(11, 143, 214, 0.28);
+}
+.hdr-user.is-offline svg { color: var(--sky); }
+.hdr-uname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 165px;
+  font-weight: 700;
+}
+.hdr-role {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--p);
+  color: #fff;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+.hdr-user.is-offline .hdr-role { background: var(--sky); }
+[data-theme="dark"] .hdr-user {
+  background: rgba(129, 140, 248, 0.14);
+  border-color: rgba(129, 140, 248, 0.28);
+}
+[data-theme="dark"] .hdr-user.is-offline {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.3);
+}
 .app-ftr {
   flex-shrink: 0;
   border-top: 1px solid var(--bd);
@@ -372,7 +412,11 @@ table.tb {
   .mobile-only, .lg\:hidden { display: inline-flex !important; }
   .desktop-hide-label { display: none; }
   #content { padding: 14px 12px 16px; }
+  .app-hdr { padding: calc(8px + var(--sat)) 10px 8px; gap: 6px; }
   .hdr-credit { font-size: 10.5px; }
+  .hdr-user { max-width: 114px; padding: 5px 7px; }
+  .hdr-uname { max-width: 76px; font-size: 11.5px; }
+  .hdr-role { display: none; }
   .app-ftr { padding: 10px 12px calc(70px + var(--sab)); }
   #bnav {
     display: flex;
@@ -1402,13 +1446,13 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     if (isIOS()) {
       modal({
         title: 'Pasang di iPhone / iPad (iOS)',
-        body: '<ol style="padding-left:18px;margin:8px 0;line-height:1.7"><li>Pastikan halaman ini dibuka menggunakan browser <b>Safari</b>.</li><li>Ketuk ikon <b>Bagikan (Share)</b> di bilah bawah/atas Safari.</li><li>Pilih <b>Tambahkan ke Layar Utama (Add to Home Screen)</b>.</li><li>Ketuk <b>Tambah</b>. Ikon <b>26. SmartEdu_Claude-Antigravity</b> akan muncul seperti aplikasi native.</li></ol>',
+        body: '<ol style="padding-left:18px;margin:8px 0;line-height:1.7"><li>Pastikan halaman ini dibuka menggunakan browser <b>Safari</b>.</li><li>Ketuk ikon <b>Bagikan (Share)</b> di bilah bawah/atas Safari.</li><li>Pilih <b>Tambahkan ke Layar Utama (Add to Home Screen)</b>.</li><li>Ketuk <b>Tambah</b>. Ikon <b>SmartEdu One</b> akan muncul seperti aplikasi native.</li></ol>',
         noFooter: true
       });
     } else {
       modal({
         title: 'Cara Pasang Aplikasi (PWA)',
-        body: '<p class="hint">Aplikasi ini dapat dipasang di HP Android, Tablet, Laptop Windows, dan Mac:</p><ul style="padding-left:18px;line-height:1.7"><li><b>Android (Chrome):</b> Ketuk menu titik tiga di kanan atas, lalu pilih <b>Pasang aplikasi / Tambahkan ke layar utama</b>.</li><li><b>PC / Laptop (Chrome / Edge):</b> Klik ikon instalasi di ujung kanan kolom alamat URL, atau buka menu browser lalu pilih <b>Instal 26. SmartEdu_Claude-Antigravity</b>.</li></ul>',
+        body: '<p class="hint">Aplikasi ini dapat dipasang di HP Android, Tablet, Laptop Windows, dan Mac:</p><ul style="padding-left:18px;line-height:1.7"><li><b>Android (Chrome):</b> Ketuk menu titik tiga di kanan atas, lalu pilih <b>Pasang aplikasi / Tambahkan ke layar utama</b>.</li><li><b>PC / Laptop (Chrome / Edge):</b> Klik ikon instalasi di ujung kanan kolom alamat URL, atau buka menu browser lalu pilih <b>Instal SmartEdu One</b>.</li></ul>',
         noFooter: true
       });
     }
@@ -3888,7 +3932,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     d.setDrawColor.apply(d, cB);
     for (var i = 0; i < 16; i++) ln(62, 1029 + i * 33.6, 1070, 1029 + i * 33.6, 1);
     d.setTextColor.apply(d, cT); tx('IV.', 66, 1022, 20, {}, 1);
-    d.setTextColor(120, 120, 120); tx('Template LJK 26. SmartEdu_Claude-Antigravity - ' + E.PW, E.W / 2, (h0 - 4.5 - oy) / u, 8, { align: 'center' });
+    d.setTextColor(120, 120, 120); tx('Template LJK 26. SmartEdu One - ' + E.PW, E.W / 2, (h0 - 4.5 - oy) / u, 8, { align: 'center' });
     return downloadBlob('Template-LJK-' + (S.kertas || 'A4') + (gr ? '-abu' : '') + '.pdf', d.output('arraybuffer'));
   }
 
@@ -4448,7 +4492,7 @@ function downloadWaliTemplate(rows) {
       ? sorted.map(function (c) { return [c.name || '', c.grade_level || 7, c.phase || 'D', c.academic_year || yr, c.homeroom_teacher || '', c.homeroom_nip || '']; })
       : [['(CONTOH) VII A', 7, 'D', yr, 'Budi Santoso, S.Pd.', '198501012010011001'], ['(CONTOH) VII B', 7, 'D', yr, 'Siti Aminah, M.Pd.', '']];
     var guide = [
-      ['PETUNJUK IMPOR WALI KELAS — 26. SmartEdu_Claude-Antigravity'], [''],
+      ['PETUNJUK IMPOR WALI KELAS — 26. SmartEdu One'], [''],
       ['1. Isi sheet "WaliKelas": satu baris = satu kelas. Daftar kelas aktif Anda sudah otomatis diisikan agar tinggal melengkapi kolom WALI KELAS dan NIP.'],
       ['2. Penulisan nama kelas fleksibel (contoh: "VII A", "VII-A", atau "7A" otomatis dicocokkan ke kelas yang sama tanpa membuat kelas ganda).'],
       ['3. Kolom NIP WALI KELAS boleh dikosongkan apabila guru sudah ada di menu Pengguna — sistem otomatis mencarikan NIP berdasarkan nama guru.'],
@@ -7218,7 +7262,7 @@ function finish(r) {
       '<div class="loginwrap">' +
       '<div class="lhero">' +
       '<img src="assets/logo-sekolah.png" alt="Logo Sekolah" style="height:108px;width:auto;object-fit:contain;margin-bottom:18px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))">' +
-      '<h1 style="font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#fff">26. SmartEdu<br>Claude-Antigravity</h1>' +
+      '<h1 style="font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#fff">26. SmartEdu One<span style="display:block;font-size:18px;font-weight:600;color:#cbd5e1;margin-top:6px">Platform Sekolah &amp; Evaluasi Terpadu</span></h1>' +
       '<div style="color:#93c5fd;font-weight:600;margin-top:8px">' + APP_CREDIT + '</div>' +
       '<p style="margin:14px 0 22px;color:#cbd5e1;font-size:15px;max-width:440px;line-height:1.6">' +
       (stu ? 'Portal Ujian Online (CBT). Masuk dengan akun peserta Anda.' : 'Platform sekolah terpadu: Koreksi LJK OMR Cerdas + SmartEdu Enterprise dalam satu aplikasi multi-device.') +
@@ -7232,7 +7276,7 @@ function finish(r) {
       '<div style="text-align:center;margin-bottom:16px">' +
       '<img src="assets/logo-sekolah.png" alt="Logo" style="display:block;margin:0 auto 10px;height:82px;width:auto;object-fit:contain">' +
       '<div style="font-size:11.5px;font-weight:700;color:var(--p);letter-spacing:.08em">' + (stu ? 'PORTAL UJIAN ONLINE (CBT)' : 'APLIKASI SEKOLAH TERPADU') + '</div>' +
-      '<h2 id="lg-sch" style="font-size:20px;font-weight:800;margin-top:4px">26. SmartEdu_Claude-Antigravity</h2>' +
+      '<h2 id="lg-sch" style="font-size:20px;font-weight:800;margin-top:4px">26. SmartEdu One</h2>' +
       '<div class="hdr-credit" style="margin-top:3px">' + APP_CREDIT + '</div>' +
       '<div id="lg-srv-st" class="hint">' + (hasSrv ? (navigator.onLine ? 'Terhubung ke Server Google Apps Script' : 'Offline — gunakan Mode LJK Offline atau tunggu sinyal') : 'Belum terhubung ke Server GAS (Mode Offline LJK tersedia)') + '</div>' +
       '</div>' +
@@ -7407,6 +7451,9 @@ function finish(r) {
   function renderShell() {
     var b = APP.boot || { name: 'Pengguna', role: 'GURU', school: { school_name: 'SMP Negeri 1 Gondang' } };
     var role = b.role || 'GURU';
+    var userName = b.name || (APP.user && APP.user.name) || 'Pengguna';
+    var roleLabel = APP.offlineOnly ? 'Offline' : (role === 'ADMIN' ? 'Admin' : role === 'KEPSEK' ? 'Kepsek' : 'Guru');
+    var userIcon = (role === 'ADMIN' || role === 'KEPSEK') && !APP.offlineOnly ? 'user-shield' : 'user-check';
     var navHtml = NAV.map(function (grp) {
       var vis = grp.items.filter(function (it) { return isItemVisible(it, role, APP.offlineOnly); });
       if (!vis.length) return '';
@@ -7442,18 +7489,18 @@ function finish(r) {
       '<aside id="sb">' +
       '<div class="brand"><div style="display:flex;align-items:center;gap:10px">' +
       '<img src="assets/logo-sekolah.png" alt="Logo" style="height:42px;width:auto;object-fit:contain">' +
-      '<div><b>26. SmartEdu</b><div style="font-size:11px;color:#94a3b8">' + UI.esc(b.school.school_name || 'SMP Negeri 1 Gondang') + '</div></div>' +
+      '<div><b>26. SmartEdu One</b><div style="font-size:11px;color:#94a3b8">' + UI.esc(b.school.school_name || 'SMP Negeri 1 Gondang') + '</div></div>' +
       '</div></div>' +
       '<nav>' + navHtml + '</nav>' +
       '</aside>' +
       '<div class="app-main">' +
       '<header class="app-hdr">' +
       '<button class="btn sm mobile-only" id="hdr-menu" type="button" aria-label="Menu">' + UI.ico('bars', 18) + '</button>' +
-      '<div style="flex:1;min-width:0"><b id="vt" style="font-size:15px">26. SmartEdu_Claude-Antigravity</b><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span id="sync-badge" class="hint" style="margin:0;font-size:11px"></span><span class="hdr-credit" id="hdr-credit">' + APP_CREDIT + '</span></div></div>' +
+      '<div style="flex:1;min-width:0"><b id="vt" style="font-size:15px">26. SmartEdu One</b><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span id="sync-badge" class="hint" style="margin:0;font-size:11px"></span><span class="hdr-credit" id="hdr-credit">' + APP_CREDIT + '</span></div></div>' +
       '<button class="btn sm hidden" id="hdr-install" type="button" title="Pasang Aplikasi">' + UI.ico('smartphone', 15) + ' <span class="desktop-hide-label">Pasang</span></button>' +
       '<button class="btn sm" id="hdr-refresh" type="button" title="Segarkan Data">' + UI.ico('rotate', 15) + '</button>' +
       '<button class="btn sm" id="hdr-theme" type="button" title="Mode Gelap/Terang">' + UI.ico(APP.theme === 'dark' ? 'sun' : 'moon', 15) + '</button>' +
-      '<button class="btn sm" id="hdr-acc" type="button" title="Akun & PIN">' + UI.ico('key', 15) + '</button>' +
+      '<button class="btn sm hdr-user' + (APP.offlineOnly ? ' is-offline' : '') + '" id="hdr-acc" type="button" title="' + UI.esc(userName + ' (' + roleLabel + ') — Klik untuk Akun & PIN') + '">' + UI.ico(userIcon, 15) + '<span class="hdr-uname">' + UI.esc(userName) + '</span><span class="hdr-role">' + UI.esc(roleLabel) + '</span></button>' +
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</header>' +
       '<div class="app-scroll" id="app-scroll"><main id="content"></main><footer class="app-ftr">' + APP_CREDIT + '</footer></div>' +
@@ -7577,12 +7624,12 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.5';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.7';
       return;
     }
     ST.queueAll().then(function (q) {
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (q.length ? ' · ' + q.length + ' antrean sinkron' : ' · Terhubung') + ' · v2.2.5';
+      el.textContent = st + (q.length ? ' · ' + q.length + ' antrean sinkron' : ' · Terhubung') + ' · v2.2.7';
     });
   }
 
@@ -7598,7 +7645,7 @@ function finish(r) {
     var bnBtns = document.querySelectorAll('#bnav button[data-v]');
     for (var j = 0; j < bnBtns.length; j++) bnBtns[j].classList.toggle('on', bnBtns[j].dataset.v === v);
 
-    var title = '26. SmartEdu_Claude-Antigravity';
+    var title = '26. SmartEdu One';
     NAV.forEach(function (g) { g.items.forEach(function (it) { if (it.id === v) title = it.t; }); });
     var vt = document.getElementById('vt');
     if (vt) vt.textContent = title;
