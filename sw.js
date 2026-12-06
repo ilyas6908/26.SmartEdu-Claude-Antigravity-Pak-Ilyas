@@ -1,6 +1,6 @@
 // Service Worker — 26. SmartEdu_Claude-Antigravity
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v5';
+const VERSI = 'smartedu26-v6';
 const ASET = [
   './',
   'index.html',
