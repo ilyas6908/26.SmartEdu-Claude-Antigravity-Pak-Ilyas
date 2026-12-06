@@ -1,0 +1,86 @@
+{
+  "name": "26. SmartEdu_Claude-Antigravity",
+  "short_name": "SmartEdu 26",
+  "description": "Aplikasi Sekolah Terpadu & Koreksi LJK OMR Cerdas — Administrasi Guru, AI Perangkat Ajar, CBT Online, Penilaian, Analisis Butir Soal, dan Scan LJK Multi-Device.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pindai LJK (Kamera/Galeri)",
+      "short_name": "Pindai LJK",
+      "url": "./index.html#ljk-scan",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Entri Manual LJK",
+      "short_name": "Entri LJK",
+      "url": "./index.html#ljk-manual",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Hasil & Rekap LJK",
+      "short_name": "Hasil LJK",
+      "url": "./index.html#ljk-hasil",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Dashboard SmartEdu",
+      "short_name": "Dashboard",
+      "url": "./index.html#dashboard",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
