@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>26. SmartEdu_Claude-Antigravity</title>
+  <meta name="description" content="Aplikasi Sekolah Terpadu & Koreksi LJK OMR Multi-Device — Administrasi Guru, AI Perangkat Ajar, CBT Online, Penilaian, Analisis Butir Soal.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SmartEdu 26">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="src/app.css?v=2.2.2">
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toasts"></div>
+  <div id="modal-root"></div>
+  <div id="busy" class="hidden">
+    <div style="text-align:center">
+      <div class="spin"></div>
+      <div id="busymsg" style="font-weight:600;color:var(--p)">Memproses...</div>
+    </div>
+  </div>
+  <div id="print-area"></div>
+
+  <!-- Tur Panduan Singkat LJK -->
+  <div id="ljk-tur" class="ljk-tur" hidden role="dialog" aria-label="Panduan singkat LJK">
+    <div class="card">
+      <b id="ljk-tt" style="font-size:15px"></b>
+      <p id="ljk-tx" class="hint" style="margin:6px 0 12px"></p>
+      <div class="row-wrap" style="align-items:center">
+        <button class="btn sm" type="button" id="ljk-tur-close">Lewati</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" type="button" id="ljk-tb">Kembali</button>
+        <button class="btn sm btn-p" type="button" id="ljk-tn">Berikutnya</button>
+      </div>
+      <p class="hint" id="ljk-tp2" style="margin:8px 0 0"></p>
+    </div>
+  </div>
+
+  <!-- Pustaka Lokal Offline-First -->
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="lib/jszip.min.js"></script>
+  <script src="lib/jspdf.umd.min.js"></script>
+  <script src="lib/jspdf.plugin.autotable.min.js"></script>
+  <script src="lib/chart.umd.min.js"></script>
+  <script src="lib/qrcode.min.js"></script>
+  <script src="lib/html2canvas.min.js"></script>
+
+  <!-- Core & Modul Aplikasi -->
+  <script src="src/core/storage-idb.js?v=2.2.2"></script>
+  <script src="src/core/api-bridge.js?v=2.2.2"></script>
+  <script src="src/core/ui-kit.js?v=2.2.2"></script>
+  <script src="src/modules/ljk-omr.js?v=2.2.2"></script>
+  <script src="src/modules/ljk-ui.js?v=2.2.2"></script>
+  <script src="src/modules/smartedu-views.js?v=2.2.2"></script>
+  <script src="src/main.js?v=2.2.2"></script>
+
+  <script>
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      var isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      if (isLocal) {
+        var hadLocalSw = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.unregister(); }));
+        }).then(function (unreg) {
+          if (window.caches && caches.keys) {
+            return caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); })).then(function () { return unreg; });
+            });
+          }
+          return unreg;
+        }).then(function (unreg) {
+          if (hadLocalSw && unreg && unreg.some(Boolean) && !sessionStorage.getItem('se26_sw_cleared')) {
+            try { sessionStorage.setItem('se26_sw_cleared', '1'); } catch (e) {}
+            location.reload();
+          }
+        }).catch(function () {});
+      } else {
+        var hadSw = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (hadSw && !window.__swReloading) { window.__swReloading = true; location.reload(); }
+        });
+        navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function () {});
+      }
+    }
+  </script>
+</body>
+</html>
