@@ -954,10 +954,35 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     ts: {}
   };
 
+  function lsRead(key, fallback) {
+    try {
+      var raw = global.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function lsWrite(key, val) {
+    try {
+      global.localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) { return false; }
+  }
+
   function openDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function (resolve) {
       if (!global.indexedDB) { resolve(null); return; }
+      var settled = false, timer = null;
+      function done(db) {
+        if (settled) {
+          if (db) { try { db.close(); } catch (e) {} }
+          return;
+        }
+        settled = true;
+        if (timer) clearTimeout(timer);
+        resolve(db);
+      }
+      timer = setTimeout(function () { done(null); }, 2500);
       try {
         var req = global.indexedDB.open(DB_NAME, DB_VER);
         req.onupgradeneeded = function (ev) {
@@ -965,18 +990,17 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
           if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'k' });
           if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { keyPath: 'id', autoIncrement: true });
         };
-        req.onsuccess = function (ev) { resolve(ev.target.result); };
-        req.onerror = function () { resolve(null); };
-      } catch (e) { resolve(null); }
+        req.onsuccess = function (ev) { done(ev.target.result); };
+        req.onerror = function () { done(null); };
+        req.onblocked = function () { done(null); };
+      } catch (e) { done(null); }
     });
     return dbPromise;
   }
 
   function idbGet(key) {
     return openDB().then(function (db) {
-      if (!db) {
-        try { var r = global.localStorage.getItem('idb_' + key); return r ? JSON.parse(r) : null; } catch (e) { return null; }
-      }
+      if (!db) return lsRead('idb_' + key, null);
       return new Promise(function (resolve) {
         try {
           var tx = db.transaction('kv', 'readonly');
@@ -990,10 +1014,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 
   function idbSet(key, val) {
     return openDB().then(function (db) {
-      if (!db) {
-        try { global.localStorage.setItem('idb_' + key, JSON.stringify(val)); } catch (e) {}
-        return true;
-      }
+      if (!db) return lsWrite('idb_' + key, val);
       return new Promise(function (resolve) {
         try {
           var tx = db.transaction('kv', 'readwrite');
@@ -1024,7 +1045,11 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 
   function queuePush(item) {
     return openDB().then(function (db) {
-      if (!db) return false;
+      if (!db) {
+        var q = lsRead('idb__queue', []);
+        q.push({ id: Date.now() + Math.random(), item: item, ts: Date.now() });
+        return lsWrite('idb__queue', q);
+      }
       return new Promise(function (resolve) {
         try {
           var tx = db.transaction('queue', 'readwrite');
@@ -1038,7 +1063,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 
   function queueAll() {
     return openDB().then(function (db) {
-      if (!db) return [];
+      if (!db) return lsRead('idb__queue', []);
       return new Promise(function (resolve) {
         try {
           var tx = db.transaction('queue', 'readonly');
@@ -1052,7 +1077,10 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 
   function queueDelete(id) {
     return openDB().then(function (db) {
-      if (!db) return true;
+      if (!db) {
+        var q = lsRead('idb__queue', []).filter(function (x) { return x.id !== id; });
+        return lsWrite('idb__queue', q);
+      }
       return new Promise(function (resolve) {
         try {
           var tx = db.transaction('queue', 'readwrite');
