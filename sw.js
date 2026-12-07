@@ -1,6 +1,6 @@
 // Service Worker — 26. SmartEdu One
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v10';
+const VERSI = 'smartedu26-v11';
 const ASET = [
   './',
   'index.html',
