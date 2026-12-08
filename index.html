@@ -1272,6 +1272,8 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     'book': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     'calendar-days': '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
     'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    'chalkboard-user': '<rect x="2" y="3" width="20" height="12" rx="2"/><circle cx="9" cy="18" r="2.5"/><path d="M4.5 22a4.5 4.5 0 0 1 9 0"/><path d="M13 15v6"/>',
+    'user-tie': '<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="m12 15-1 3 1 2 1-2-1-3"/>',
     'user-shield': '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v4c0 2.5-1.5 4-3 5-1.5-1-3-2.5-3-5V8l3-1.5z"/>',
     'wand-magic-sparkles': '<path d="m15 4-1 1 4 4 1-1a2.828 2.828 0 1 0-4-4z"/><path d="m13 6-9 9a2.828 2.828 0 1 0 4 4l9-9"/><path d="m5 6 1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/>',
     'database': '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
@@ -5009,11 +5011,11 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
   global.onAuthExpired = function () { toast('Sesi berakhir. Silakan login kembali.', 'err'); if (global.SEApp && global.SEApp.logout) global.SEApp.logout(true); };
   var READ_CACHE_ACTIONS = {
     dashboard: 1, crudList: 1, settingsGet: 1, logsList: 1, backupStatus: 1,
-    pemantauan: 1, scheduleGet: 1, bankList: 1, pkgList: 1, docList: 1, cpGet: 1
+    pemantauan: 1, teachersDirectory: 1, homeroomsDirectory: 1, scheduleGet: 1, bankList: 1, pkgList: 1, docList: 1, cpGet: 1
   };
   var PERSIST_READ_ACTIONS = {
     bootstrap: 1, dashboard: 1, crudList: 1, settingsGet: 1, logsList: 1, backupStatus: 1,
-    pemantauan: 1, scheduleGet: 1, bankList: 1, setList: 1, stimulusList: 1,
+    pemantauan: 1, teachersDirectory: 1, homeroomsDirectory: 1, scheduleGet: 1, bankList: 1, setList: 1, stimulusList: 1,
     pkgList: 1, pkgGet: 1, docList: 1, docGet: 1, docVersions: 1, cpGet: 1,
     gradeSheet: 1, raporGet: 1, legerGet: 1, presenceMonthly: 1, monthlyReport: 1,
     journalList: 1, journalGet: 1, remedialList: 1, notifList: 1, aiUsage: 1,
@@ -5029,7 +5031,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     gradeSave: 1, raporSave: 1, scheduleSave: 1, scheduleDelete: 1, slotsSave: 1, scheduleCopy: 1,
     docSave: 1, docDelete: 1, docVersionRestore: 1, pkgSave: 1, pkgDelete: 1, pkgStatus: 1,
     pkgToken: 1, pkgPick: 1, pkgFromSet: 1, settingsSave: 1, calendarSeed: 1, backupRestore: 1,
-    backupDelete: 1, backupRestorePrepare: 1, backupRestoreBatch: 1, essayScore: 1, proctorAction: 1, remedialBuild: 1, remedialStatus: 1, remedialPackage: 1
+    backupDelete: 1, backupRestorePrepare: 1, backupRestoreBatch: 1, homeroomAssign: 1, essayScore: 1, proctorAction: 1, remedialBuild: 1, remedialStatus: 1, remedialPackage: 1
   };
 
 /** Ubah tautan Drive (…/file/d/ID/view) menjadi alamat gambar; kosong → logo sekolah bawaan. */
@@ -5534,7 +5536,7 @@ function isRO() { return !!(S.boot && S.boot.role === 'KEPSEK'); }
 function isHomeroomClass(cid) { return !!cid && (S.boot && S.boot.homeroom_class_ids || []).indexOf(cid) >= 0; }
 function teacherListForFilter() { return (S.boot && S.boot.teachers || []).filter(function (t) { return t.role !== 'KEPSEK'; }); }
 function classScopeHint() {
-  return '<div class="card" style="border-color:#fcd34d;background:#fffbeb;margin-bottom:12px"><i class="fa-solid fa-circle-info"></i> Belum ada kelas/siswa tanggung jawab untuk akun Anda. Isi jadwal mengajar di <a href="#" data-go="schedule" style="color:#4338ca;font-weight:700">Jadwal Pelajaran</a> atau minta Admin menetapkan Kelas Ampuan di menu <b>Pengguna</b>.</div>';
+  return '<div class="card" style="border-color:#fcd34d;background:#fffbeb;margin-bottom:12px"><i class="fa-solid fa-circle-info"></i> Belum ada kelas/siswa tanggung jawab untuk akun Anda. Isi jadwal mengajar di <a href="#" data-go="schedule" style="color:#4338ca;font-weight:700">Jadwal Pelajaran</a> atau minta Admin menetapkan Kelas Ampuan di menu <b>Data Guru / Pengguna</b>.</div>';
 }
 function subjName(id) { var s = (S.boot.subjects || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : '-'; }
 function className(id) { var s = allClassList().filter(function (x) { return x.id === id; })[0] || classList().filter(function (x) { return x.id === id; })[0]; return s ? s.name : '-'; }
@@ -5878,6 +5880,413 @@ VIEWS.users = function () {
     fields: [{ k: 'name', label: 'Nama Lengkap', req: 1 }, { k: 'nip', label: 'NIP' }, { k: 'username', label: 'Username', req: 1 }, { k: 'password', label: 'Password', type: 'password', hint: 'Kosongkan jika tidak diubah (min. 6 karakter untuk pengguna baru).' }, { k: 'role', label: 'Peran', type: 'select', options: [{ v: 'GURU', l: 'Guru' }, { v: 'KEPSEK', l: 'Kepala Sekolah (hanya baca semua dokumen)' }, { v: 'ADMIN', l: 'Administrator' }] }, { k: 'email', label: 'Email' }, { k: 'assigned_classes', label: 'Kelas Tanggung Jawab Guru', type: 'classes', full: 1, hint: 'Kosong = otomatis mengikuti Jadwal Mengajar & Wali Kelas. Pilih kelas tertentu untuk membatasi akses daftar siswa guru.' }, { k: 'is_active', label: 'Akun aktif', type: 'checkbox' }],
     cols: [{ h: 'Nama', f: function (r) { return '<b>' + esc(r.name) + '</b><div class="hint" style="margin:0">' + esc(r.nip || '') + '</div>'; } }, { h: 'Username', f: function (r) { return esc(r.username); } }, { h: 'Peran', f: function (r) { return badge(r.role, r.role === 'ADMIN' ? 'purple' : (r.role === 'KEPSEK' ? 'amber' : 'blue')); } }, { h: 'Kelas Tanggung Jawab', f: function (r) { return r.role === 'GURU' ? formatUserClasses(r.assigned_classes) : badge('Semua Kelas', 'green'); } }, { h: 'Status', f: function (r) { return badge(r.is_active ? 'Aktif' : 'Nonaktif', r.is_active ? 'green' : 'gray'); } }]
   });
+};
+
+function isUnknownActionErr(err) {
+  return /Aksi tidak dikenal/i.test(String((err && err.message) || err || ''));
+}
+function normDirNip(v) { return String(v || '').replace(/\s+/g, ''); }
+function normDirNm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function compatDirectoryBanner() {
+  return '<div class="card" style="border-color:#fcd34d;background:#fffbeb;margin-bottom:10px;padding:10px 12px"><i class="fa-solid fa-triangle-exclamation" style="color:#d97706"></i> <b>Mode Kompatibilitas (GAS belum diperbarui ke v2.2.17):</b> Data tetap dimuat memakai rute server lama. Untuk fitur penuh (pencocokan wali kelas tanpa NIP, hitung JP semua guru, & status PIN LJK), perbarui <code>gas/setup.gs</code> &amp; <code>gas/code.gs</code> di Google Apps Script lalu perbarui Deployment Web App Anda.</div>';
+}
+function directoryErrCard(err, retryId) {
+  return '<div class="card" style="border-color:#fecaca;background:#fef2f2"><b style="color:#b91c1c">Gagal memuat data</b><p class="hint" style="margin:6px 0 10px;color:#7f1d1d">' + esc((err && err.message) || err || 'Terjadi kesalahan.') + '</p><button class="btn sm" type="button" id="' + retryId + '"><i class="fa-solid fa-rotate"></i> Coba Lagi</button></div>';
+}
+function buildDirectoryPrintHtml(title, subtitle, headCols, bodyRows, rightLabel, sch) {
+  return kop(sch) +
+    '<div style="text-align:center;font-weight:800;font-size:14px;margin-top:4px">' + esc(title) + '</div>' +
+    (subtitle ? '<div style="text-align:center;font-size:11.5px;margin-bottom:8px;color:#334155">' + esc(subtitle) + '</div>' : '') +
+    '<table class="dt"><thead><tr>' + headCols.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    (bodyRows || '<tr><td colspan="' + headCols.length + '" style="text-align:center">Belum ada data.</td></tr>') + '</tbody></table>' +
+    sigBlock({ rightLabel: rightLabel || 'Administrator / Kurikulum', name: S.boot.name || '', nip: S.boot.nip || '', sch: sch });
+}
+
+/* ---- Data Guru Terpadu (Admin: kelola + cetak, Kepsek & Guru: direktori baca-saja) ---- */
+VIEWS.teachers = function () {
+  var c = $('#content'), isA = isAdmin(), sup = isSup(), D = null;
+  var hdrBtns = (isA ? '<button class="btn" id="tg_imp"><i class="fa-solid fa-file-import"></i> Impor Guru</button><button class="btn btn-p" id="tg_add"><i class="fa-solid fa-plus"></i> Tambah Guru</button>' : '') +
+    '<button class="btn" id="tg_xl"><i class="fa-solid fa-file-excel"></i> Excel</button><button class="btn" id="tg_pr"><i class="fa-solid fa-print"></i> Cetak / PDF</button>';
+  c.innerHTML = '<div id="tg_root">' + pageHead('Data Guru', isA ? 'Daftar lengkap pendidik, tugas mengajar (jadwal), wali kelas, dan kelas tanggung jawab.' : 'Direktori data pendidik sekolah beserta mata pelajaran dan tugas wali kelas.', hdrBtns) +
+    '<div class="toolbar"><div><label>Filter Tugas</label><select class="inp" id="tg_f">' +
+    '<option value="all">Semua Guru Aktif</option><option value="homeroom">Menjadi Wali Kelas</option><option value="scheduled">Sudah Ada Jadwal</option><option value="unscoped">Belum Diatur Kelasnya</option>' +
+    (sup ? '<option value="inactive">Guru Nonaktif</option><option value="all_status">Semua (Aktif & Nonaktif)</option>' : '') +
+    '</select></div><div style="flex:1;min-width:200px"><label>Cari Guru / Mapel / NIP</label><input class="inp" id="tg_q" placeholder="Ketik nama, NIP, mapel, atau kelas…"></div></div>' +
+    '<div id="tg_kpi"></div><div id="tg_body"><div class="empty"><div class="spin"></div></div></div></div>';
+  var root = $('#tg_root');
+  function alive() { return !!(root && root.isConnected && $('#tg_body')); }
+  function filteredRows() {
+    if (!D) return [];
+    var f = ($('#tg_f') || {}).value || 'all', q = (($('#tg_q') || {}).value || '').toLowerCase().trim();
+    return (D.rows || []).filter(function (r) {
+      if (f === 'inactive') { if (r.is_active) return false; }
+      else if (f !== 'all_status' && !r.is_active) return false;
+      if (f === 'homeroom' && !r.homeroom_classes.length) return false;
+      if (f === 'scheduled' && !r.jp_count) return false;
+      if (f === 'unscoped' && (r.has_scope || !r.is_active)) return false;
+      if (!q) return true;
+      var hay = [r.name, r.nip, r.username, r.assigned_label, (r.subjects || []).join(' '), (r.schedule_classes || []).join(' '), (r.homeroom_classes || []).map(function (h) { return h.name; }).join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function editTeacher(row) {
+    if (!isA) return;
+    var isEdit = !!(row && row.id);
+    var fields = [
+      { k: 'name', label: 'Nama Lengkap', req: 1 }, { k: 'nip', label: 'NIP' },
+      { k: 'username', label: 'Username', req: 1 },
+      { k: 'password', label: isEdit ? 'Password Baru' : 'Password Awal', type: 'password', req: !isEdit, hint: isEdit ? 'Kosongkan jika password tidak diubah.' : 'Minimal 6 karakter.' },
+      { k: 'email', label: 'Email' },
+      { k: 'assigned_classes', label: 'Kelas Tanggung Jawab Guru', type: 'classes', full: 1, hint: 'Kosong = otomatis mengikuti Jadwal Mengajar & Wali Kelas. Pilih kelas tertentu atau Semua Kelas (ALL).' },
+      { k: 'is_active', label: 'Akun aktif', type: 'checkbox' }
+    ];
+    modal({
+      title: isEdit ? 'Ubah Data Guru' : 'Tambah Data Guru', wide: 1,
+      body: formHtml(fields, row || { is_active: true }),
+      onOk: function (m) {
+        var d = readForm(m.body, fields);
+        d.role = 'GURU';
+        if (isEdit) d.id = row.id;
+        return api('crudSave', { table: 'users', data: d }).then(function () {
+          toast('Data guru tersimpan.', 'ok');
+          return refreshBoot().then(load);
+        });
+      }
+    });
+  }
+  function draw() {
+    if (!alive() || !D) return;
+    var t = D.totals || {};
+    $('#tg_kpi').innerHTML = '<div class="kpi-grid">' + [
+      ['Guru Aktif', t.total || 0, 'chalkboard-user', '#4f46e5'],
+      ['Terjadwal Mengajar', t.scheduled || 0, 'calendar-check', '#0ea5e9'],
+      ['Menjadi Wali Kelas', t.homerooms || 0, 'user-tie', '#10b981'],
+      ['Belum Diatur Kelasnya', t.unscoped || 0, 'triangle-exclamation', (t.unscoped || 0) ? '#f59e0b' : '#16a34a']
+    ].map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + '</span></div></div>'; }).join('') + '</div>';
+    var list = filteredRows();
+    var cols = [
+      { h: 'No', f: function (r, i) { return i + 1; }, c: 1 },
+      { h: 'Nama & NIP', f: function (r) {
+        var nipTxt = r.nip ? 'NIP. ' + esc(r.nip) : (r._nipUnknown ? 'NIP (perlu update GAS)' : 'Tanpa NIP');
+        return '<b>' + esc(r.name) + '</b>' + (r.is_me ? ' ' + badge('Anda', 'indigo') : '') + '<div class="hint" style="margin:2px 0 0">' + nipTxt + (r.username ? ' • @' + esc(r.username) : '') + '</div>';
+      } },
+      { h: 'Wali Kelas', f: function (r) { return r.homeroom_classes.length ? r.homeroom_classes.map(function (h) { return badge('Wali ' + h.name, 'green'); }).join(' ') : '<span class="hint">-</span>'; } },
+      { h: 'Mapel & Jadwal', f: function (r) {
+        if (r._schedUnknown && !r.jp_count) return '<span class="hint">Perlu update GAS</span>';
+        if (!r.jp_count) return '<span class="hint">Belum ada jadwal</span>';
+        return '<div>' + r.subjects.map(function (s) { return badge(s, 'blue'); }).join(' ') + '</div><div class="hint" style="margin:3px 0 0">' + esc(r.schedule_classes.join(', ')) + ' (' + r.jp_count + ' JP/pek)</div>';
+      } },
+      { h: 'Kelas Tanggung Jawab', f: function (r) { return r._scopeUnknown ? '<span class="hint">Perlu update GAS</span>' : formatUserClasses(r.assigned_classes); } }
+    ];
+    if (sup) {
+      cols.push({ h: 'Status', f: function (r) { return badge(r.is_active ? 'Aktif' : 'Nonaktif', r.is_active ? 'green' : 'gray') + (r.has_ljk_pin ? '<div style="margin-top:3px">' + badge('PIN LJK', 'amber') + '</div>' : ''); } });
+    }
+    if (isA) {
+      cols.push({ h: 'Aksi', f: function (r) { return '<button class="btn sm" type="button" data-te="' + r.id + '" title="Ubah profil & kelas guru"><i class="fa-solid fa-pen"></i> Ubah</button>'; } });
+    }
+    $('#tg_body').innerHTML = (D._compat ? compatDirectoryBanner() : '') +
+      '<div class="hint" style="margin-bottom:6px">' + list.length + ' guru ditampilkan' + (D.period ? ' · Periode ' + esc(D.period.academic_year || '') + ' ' + esc(D.period.semester || '') : '') + '</div>' +
+      tbl(cols, list, { empty: 'Tidak ada data guru yang sesuai filter.' });
+  }
+  function loadFallback() {
+    var usersP = isA ? api('crudList', { table: 'users' }) : Promise.resolve((S.boot && S.boot.teachers) || []);
+    var clsP = api('crudList', { table: 'classes' }).catch(function () { return allClassList(); });
+    var schP = (!sup && S.boot && S.boot.userId) ? api('scheduleGet', { mode: 'teacher', id: S.boot.userId }).catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([usersP, clsP, schP]).then(function (res) {
+      var rawUsers = (res[0] || []).filter(function (u) { return u.role === 'GURU'; });
+      var classes = res[1] || [];
+      var mySch = res[2];
+      var sch = S.boot.school || {};
+      var subMap = {}; (S.boot.subjects || []).forEach(function (s) { subMap[s.id] = s.name; });
+      var clsMap = {}; classes.forEach(function (cl) { clsMap[cl.id] = cl.name; });
+      var mySub = {}, myCls = {}, myJp = 0;
+      if (mySch && Array.isArray(mySch.entries)) {
+        mySch.entries.forEach(function (e) {
+          myJp++;
+          if (subMap[e.subject_id]) mySub[subMap[e.subject_id]] = 1;
+          if (clsMap[e.class_id]) myCls[clsMap[e.class_id]] = 1;
+        });
+      }
+      var rows = rawUsers.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'id'); }).map(function (u) {
+        var uNip = normDirNip(u.nip), uNm = normDirNm(u.name);
+        var hr = classes.filter(function (cl) {
+          if (cl.homeroom_teacher_id && String(cl.homeroom_teacher_id) === String(u.id)) return true;
+          if (uNip && cl.homeroom_nip && normDirNip(cl.homeroom_nip) === uNip) return true;
+          if (!uNip && cl.homeroom_teacher && normDirNm(cl.homeroom_teacher) === uNm) return true;
+          return false;
+        }).map(function (cl) { return { id: cl.id, name: cl.name }; });
+        var isMe = !!(S.boot && u.id === S.boot.userId);
+        var rawAsgn = String(u.assigned_classes || '');
+        var asgnLbl = formatUserClasses(rawAsgn).replace(/<[^>]+>/g, '');
+        return {
+          id: u.id, name: u.name || '', nip: u.nip || (isMe ? (S.boot.nip || '') : ''), role: 'GURU',
+          username: isA ? (u.username || '') : undefined, email: isA ? (u.email || '') : undefined,
+          is_active: u.is_active === undefined ? true : !!u.is_active,
+          homeroom_classes: hr,
+          subjects: isMe ? Object.keys(mySub).sort() : [],
+          schedule_classes: isMe ? Object.keys(myCls).sort() : [],
+          jp_count: isMe ? myJp : 0,
+          assigned_classes: rawAsgn, assigned_label: asgnLbl || 'Otomatis',
+          has_scope: !!(hr.length || (isMe && myJp) || rawAsgn),
+          is_me: isMe, can_edit: isA,
+          _nipUnknown: !isA && !u.nip && !isMe,
+          _schedUnknown: !isMe,
+          _scopeUnknown: !isA
+        };
+      });
+      var act = rows.filter(function (r) { return r.is_active; });
+      return {
+        _compat: true, rows: rows, school: sch,
+        period: { academic_year: sch.academic_year || '', semester: sch.semester || 'Ganjil' },
+        totals: { total: act.length, inactive: rows.length - act.length, scheduled: act.filter(function (r) { return r.jp_count > 0; }).length, homerooms: act.filter(function (r) { return r.homeroom_classes.length > 0; }).length, unscoped: act.filter(function (r) { return !r.has_scope; }).length }
+      };
+    });
+  }
+  function load() {
+    return api('teachersDirectory', {}).catch(function (err) {
+      if (isUnknownActionErr(err)) return loadFallback();
+      throw err;
+    }).then(function (d) {
+      if (!alive() || !d) return;
+      D = d; draw();
+    }).catch(function (err) {
+      toast((err && err.message) || String(err), 'err');
+      if (alive()) {
+        $('#tg_body').innerHTML = directoryErrCard(err, 'tg_retry');
+        if ($('#tg_retry')) $('#tg_retry').onclick = load;
+      }
+    });
+  }
+  $('#tg_f').onchange = draw;
+  $('#tg_q').oninput = draw;
+  if ($('#tg_add')) $('#tg_add').onclick = function () { editTeacher(null); };
+  if ($('#tg_imp')) $('#tg_imp').onclick = function () { importUsersModal(function () { return refreshBoot().then(load); }); };
+  $('#tg_xl').onclick = function () {
+    var list = filteredRows(); if (!list.length) return toast('Tidak ada data guru untuk diekspor.', 'err');
+    withLibs(['xlsx'], function () { return !!window.XLSX; }, 'Excel', function () {
+      var aoa = [['No', 'Nama Guru', 'NIP', 'Wali Kelas', 'Mata Pelajaran', 'Kelas Jadwal', 'JP/Pekan', 'Kelas Tanggung Jawab', 'Status']].concat(list.map(function (r, i) {
+        return [i + 1, r.name, r.nip || '', r.homeroom_classes.map(function (h) { return h.name; }).join(', '), (r.subjects || []).join(', '), (r.schedule_classes || []).join(', '), r.jp_count || 0, r.assigned_label || '', r.is_active ? 'Aktif' : 'Nonaktif'];
+      }));
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 22 }, { wch: 16 }, { wch: 26 }, { wch: 22 }, { wch: 10 }, { wch: 24 }, { wch: 10 }];
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'DataGuru');
+      dlBlob('Daftar-Data-Guru.xlsx', new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    });
+  };
+  $('#tg_pr').onclick = function () {
+    var list = filteredRows(); if (!list.length) return toast('Tidak ada data guru untuk dicetak.', 'err');
+    var p = D.period || {}, sch = D.school || {};
+    var body = list.map(function (r, i) {
+      return '<tr><td style="text-align:center">' + (i + 1) + '</td><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.nip || '-') + '</td><td>' + esc(r.homeroom_classes.map(function (h) { return h.name; }).join(', ') || '-') + '</td><td>' + esc((r.subjects || []).join(', ') || '-') + '</td><td>' + esc((r.schedule_classes || []).join(', ') || '-') + '</td><td style="text-align:center">' + (r.jp_count || 0) + '</td><td>' + esc(r.assigned_label || '-') + '</td></tr>';
+    }).join('');
+    printHtml(buildDirectoryPrintHtml('DAFTAR DATA GURU & PEMBAGIAN TUGAS', 'Tahun Ajaran ' + (p.academic_year || sch.academic_year || '') + ' · Semester ' + (p.semester || sch.semester || ''), ['No', 'Nama Guru', 'NIP', 'Wali Kelas', 'Mata Pelajaran', 'Kelas Diajar', 'JP', 'Kelas Tanggung Jawab'], body, isA ? 'Administrator / Kurikulum' : 'Kepala Sekolah / Guru', sch), true, 'Data-Guru');
+  };
+  c.onclick = function (ev) {
+    var b = ev.target.closest('[data-te]');
+    if (b && D) {
+      var row = (D.rows || []).filter(function (x) { return x.id === b.dataset.te; })[0];
+      if (row) editTeacher(row);
+    }
+  };
+  return load();
+};
+
+/* ---- Data Wali Kelas Terpadu (Admin: pilih/impor/cetak, Kepsek & Guru: lihat/cetak) ---- */
+VIEWS.homerooms = function () {
+  var c = $('#content'), isA = isAdmin(), sup = isSup(), D = null;
+  var hdrBtns = (isA ? '<button class="btn" id="hw_imp"><i class="fa-solid fa-file-import"></i> Impor Wali Kelas</button>' : '') +
+    '<button class="btn" id="hw_xl"><i class="fa-solid fa-file-excel"></i> Excel</button><button class="btn" id="hw_pr"><i class="fa-solid fa-print"></i> Cetak / PDF</button>';
+  c.innerHTML = '<div id="hw_root">' + pageHead('Data Wali Kelas', isA ? 'Penetapan wali kelas VII–IX, keterhubungan akun guru untuk Rapor & Siswa, serta ekspor rekap.' : 'Daftar wali kelas VII–IX beserta jumlah siswa binaan.', hdrBtns) +
+    '<div class="toolbar"><div><label>Tingkat</label><select class="inp" id="hw_g"><option value="">Semua Tingkat</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div>' +
+    '<div><label>Status Wali</label><select class="inp" id="hw_st"><option value="all">Semua Kelas</option><option value="LINKED">Terhubung Akun Guru</option><option value="NEED_FIX">Belum Ada / Belum Cocok Akun</option><option value="EMPTY">Belum Ada Wali Kelas</option></select></div>' +
+    '<div style="flex:1;min-width:200px"><label>Cari Kelas / Wali / NIP</label><input class="inp" id="hw_q" placeholder="Contoh: VII A, Budi, 1985…"></div></div>' +
+    '<div id="hw_kpi"></div><div id="hw_body"><div class="empty"><div class="spin"></div></div></div></div>';
+  var root = $('#hw_root');
+  function alive() { return !!(root && root.isConnected && $('#hw_body')); }
+  function filteredRows() {
+    if (!D) return [];
+    var g = ($('#hw_g') || {}).value || '', st = ($('#hw_st') || {}).value || 'all', q = (($('#hw_q') || {}).value || '').toLowerCase().trim();
+    return (D.rows || []).filter(function (r) {
+      if (g && String(r.grade_level) !== String(g)) return false;
+      if (st === 'LINKED' && r.link_status !== 'LINKED') return false;
+      if (st === 'EMPTY' && r.link_status !== 'EMPTY') return false;
+      if (st === 'NEED_FIX' && r.link_status === 'LINKED') return false;
+      if (!q) return true;
+      var hay = [r.name, r.homeroom_teacher, r.homeroom_nip, r.academic_year].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function statusBadge(r) {
+    if (r.link_status === 'LINKED') return badge('Terhubung Akun', 'green');
+    if (r.link_status === 'INACTIVE') return badge('Akun Nonaktif', 'amber');
+    if (r.link_status === 'UNLINKED') return badge('Belum Cocok Akun/NIP', 'red') + '<div class="hint" style="margin:2px 0 0">Wali belum dapat membuka Rapor/Siswa sebelum NIP atau guru dipilih dari akun aktif.</div>';
+    return badge('Belum Ditentukan', 'gray');
+  }
+  function openAssignModal(clsRow) {
+    if (!isA || !D) return;
+    var teachers = D.teachers || [], byId = {};
+    teachers.forEach(function (t) { byId[t.id] = t; });
+    var curTid = clsRow.homeroom_teacher_id && byId[clsRow.homeroom_teacher_id] ? clsRow.homeroom_teacher_id : '';
+    var tOpts = '<option value="">— Pilih dari daftar guru (atau isi manual di bawah) —</option><option value="__CLEAR__">— Kosongkan Wali Kelas —</option>' +
+      teachers.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === curTid ? ' selected' : '') + '>' + esc(t.name + (t.nip ? ' (NIP ' + t.nip + ')' : ' (Tanpa NIP)')) + '</option>'; }).join('');
+    modal({
+      title: 'Atur Wali Kelas — ' + clsRow.name,
+      body: '<p class="hint" style="margin-top:8px">Memilih guru dari daftar otomatis menghubungkan <b>ID Akun & NIP</b> sehingga wali kelas berhak mengelola <b>Rapor & Leger</b> serta data <b>Siswa & Peserta</b> kelas ' + esc(clsRow.name) + '.</p>' +
+        '<label>Pilih Akun Guru Aktif</label><select class="inp" id="ha_tid">' + tOpts + '</select>' +
+        '<div class="grid2"><div><label>Nama Wali Kelas</label><input class="inp" id="ha_nm" value="' + esc(clsRow.homeroom_teacher || '') + '" placeholder="Nama lengkap wali kelas"></div>' +
+        '<div><label>NIP Wali Kelas</label><input class="inp" id="ha_nip" value="' + esc(clsRow.homeroom_nip || '') + '" placeholder="Opsional bila guru belum ber-NIP"></div></div>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px"><input type="checkbox" id="ha_sync" checked> Pastikan kelas ini ikut dalam pengawasan kelas tanggung jawab guru (jika dibatasi)</label>',
+      okText: 'Simpan Wali Kelas',
+      onOpen: function (m) {
+        var sel = $('#ha_tid', m.el), nm = $('#ha_nm', m.el), np = $('#ha_nip', m.el);
+        sel.onchange = function () {
+          var v = sel.value;
+          if (v === '__CLEAR__') { nm.value = ''; np.value = ''; nm.disabled = true; np.disabled = true; return; }
+          nm.disabled = false; np.disabled = false;
+          if (v && byId[v]) { nm.value = byId[v].name || ''; np.value = byId[v].nip || ''; }
+        };
+      },
+      onOk: function (m) {
+        var tid = $('#ha_tid', m.el).value;
+        var nmVal = $('#ha_nm', m.el).value.trim(), nipVal = $('#ha_nip', m.el).value.trim();
+        var payload = { class_id: clsRow.id, sync_assigned: $('#ha_sync', m.el).checked };
+        if (tid === '__CLEAR__') { payload.clear = true; }
+        else if (tid && byId[tid] && nmVal === (byId[tid].name || '').trim()) { payload.teacher_id = tid; payload.homeroom_nip = nipVal; }
+        else { payload.homeroom_teacher = nmVal; payload.homeroom_nip = nipVal; }
+        return api('homeroomAssign', payload).catch(function (err) {
+          if (!isUnknownActionErr(err)) throw err;
+          return api('crudSave', {
+            table: 'classes',
+            data: { id: clsRow.id, name: clsRow.name, grade_level: clsRow.grade_level, phase: clsRow.phase || 'D', academic_year: clsRow.academic_year || '', homeroom_teacher: payload.clear ? '' : nmVal, homeroom_nip: payload.clear ? '' : nipVal }
+          });
+        }).then(function () {
+          toast('Wali kelas ' + clsRow.name + ' diperbarui.', 'ok');
+          return refreshBoot().then(load);
+        });
+      }
+    });
+  }
+  function draw() {
+    if (!alive() || !D) return;
+    var t = D.totals || {};
+    $('#hw_kpi').innerHTML = '<div class="kpi-grid">' + [
+      ['Total Kelas', t.total || 0, 'chalkboard', '#4f46e5'],
+      ['Sudah Ada Wali', t.assigned || 0, 'user-tie', '#10b981'],
+      ['Belum Ada Wali', t.empty || 0, 'triangle-exclamation', (t.empty || 0) ? '#dc2626' : '#16a34a'],
+      ['Total Siswa', t.students || 0, 'users', '#0ea5e9']
+    ].map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + '</span></div></div>'; }).join('') + '</div>';
+    var list = filteredRows();
+    var cols = [
+      { h: 'No', f: function (r, i) { return i + 1; }, c: 1 },
+      { h: 'Kelas', f: function (r) { return '<b>' + esc(r.name) + '</b>' + (r.is_my_homeroom ? ' ' + badge('Perwalian Anda', 'green') : '') + '<div class="hint" style="margin:2px 0 0">Kelas ' + esc(r.grade_level) + ' • Fase ' + esc(r.phase || 'D') + (r.academic_year ? ' • ' + esc(r.academic_year) : '') + '</div>'; } },
+      { h: 'Siswa', f: function (r) { return '<b>' + r.student_total + '</b><div class="hint" style="margin:2px 0 0">L: ' + r.student_l + ' • P: ' + r.student_p + '</div>'; }, c: 1 },
+      { h: 'Wali Kelas', f: function (r) { return r.homeroom_teacher ? ('<b>' + esc(r.homeroom_teacher) + '</b><div class="hint" style="margin:2px 0 0">' + (r.homeroom_nip ? 'NIP. ' + esc(r.homeroom_nip) : 'Tanpa NIP') + '</div>') : '<span class="hint">Belum ditetapkan</span>'; } },
+      { h: 'Koneksi Akun', f: statusBadge }
+    ];
+    if (isA) {
+      cols.push({ h: 'Aksi', f: function (r) { return '<button class="btn sm" type="button" data-assign="' + r.id + '"><i class="fa-solid fa-pen"></i> Atur Wali</button>'; } });
+    }
+    $('#hw_body').innerHTML = (D._compat ? compatDirectoryBanner() : '') +
+      '<div class="hint" style="margin-bottom:6px">' + list.length + ' kelas ditampilkan · ' + (t.linked || 0) + ' wali terhubung ke akun guru</div>' +
+      tbl(cols, list, { empty: 'Tidak ada kelas yang sesuai filter.' });
+  }
+  function loadFallback() {
+    var clsP = api('crudList', { table: 'classes' }).catch(function () { return allClassList(); });
+    var stuP = api('crudList', { table: 'students', filter: { class_id: '' } }).catch(function () { return []; });
+    var usrP = isA ? api('crudList', { table: 'users' }).catch(function () { return (S.boot && S.boot.teachers) || []; }) : Promise.resolve((S.boot && S.boot.teachers) || []);
+    return Promise.all([clsP, stuP, usrP]).then(function (res) {
+      var classes = (res[0] || []).slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'id', { numeric: true }); });
+      var students = res[1] || [], users = res[2] || [];
+      var byId = {}, byNip = {}, byNm = {};
+      users.forEach(function (u) {
+        byId[u.id] = u;
+        var nk = normDirNip(u.nip);
+        if (nk && !byNip[nk]) byNip[nk] = u;
+        var mk = normDirNm(u.name);
+        if (mk) byNm[mk] = byNm[mk] ? 'MULTI' : u;
+      });
+      var stuCounts = {};
+      students.forEach(function (s) {
+        var o = stuCounts[s.class_id] || (stuCounts[s.class_id] = { total: 0, l: 0, p: 0 });
+        o.total++;
+        if (String(s.gender).toUpperCase() === 'L') o.l++;
+        else if (String(s.gender).toUpperCase() === 'P') o.p++;
+      });
+      var linked = 0, assigned = 0, empty = 0, totStu = 0;
+      var rows = classes.map(function (cl) {
+        var cnt = stuCounts[cl.id] || { total: 0, l: 0, p: 0 }; totStu += cnt.total;
+        var m = (cl.homeroom_teacher_id && byId[cl.homeroom_teacher_id]) || (cl.homeroom_nip && byNip[normDirNip(cl.homeroom_nip)]) || null;
+        if (!m && cl.homeroom_teacher && byNm[normDirNm(cl.homeroom_teacher)] && byNm[normDirNm(cl.homeroom_teacher)] !== 'MULTI') {
+          m = byNm[normDirNm(cl.homeroom_teacher)];
+        }
+        var hasText = !!(String(cl.homeroom_teacher || '').trim() || String(cl.homeroom_nip || '').trim() || m);
+        var st = !hasText ? 'EMPTY' : (m ? (m.is_active === false ? 'INACTIVE' : 'LINKED') : 'UNLINKED');
+        if (hasText) assigned++; else empty++;
+        if (st === 'LINKED') linked++;
+        return {
+          id: cl.id, name: cl.name || '', grade_level: Number(cl.grade_level || 7), phase: cl.phase || 'D', academic_year: cl.academic_year || '',
+          homeroom_teacher: cl.homeroom_teacher || (m ? m.name : ''), homeroom_nip: cl.homeroom_nip || (m ? (m.nip || '') : ''),
+          homeroom_teacher_id: cl.homeroom_teacher_id || (m ? m.id : ''), link_status: st,
+          student_total: cnt.total, student_l: cnt.l, student_p: cnt.p,
+          is_my_homeroom: !!(S.boot && S.boot.role === 'GURU' && isHomeroomClass(cl.id)), can_edit: isA
+        };
+      });
+      var eligible = isA ? users.filter(function (u) { return u.is_active !== false && u.role !== 'KEPSEK'; }).map(function (u) { return { id: u.id, name: u.name || '', nip: u.nip || '', role: u.role }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); }) : [];
+      var sch = S.boot.school || {};
+      return {
+        _compat: true, rows: rows, teachers: eligible, school: sch,
+        period: { academic_year: sch.academic_year || '', semester: sch.semester || 'Ganjil' },
+        totals: { total: rows.length, assigned: assigned, linked: linked, empty: empty, students: totStu }
+      };
+    });
+  }
+  function load() {
+    return api('homeroomsDirectory', {}).catch(function (err) {
+      if (isUnknownActionErr(err)) return loadFallback();
+      throw err;
+    }).then(function (d) {
+      if (!alive() || !d) return;
+      D = d; draw();
+    }).catch(function (err) {
+      toast((err && err.message) || String(err), 'err');
+      if (alive()) {
+        $('#hw_body').innerHTML = directoryErrCard(err, 'hw_retry');
+        if ($('#hw_retry')) $('#hw_retry').onclick = load;
+      }
+    });
+  }
+  $('#hw_g').onchange = draw;
+  $('#hw_st').onchange = draw;
+  $('#hw_q').oninput = draw;
+  if ($('#hw_imp')) $('#hw_imp').onclick = function () { importWaliModal((D && D.rows) || [], load); };
+  $('#hw_xl').onclick = function () {
+    var list = filteredRows(); if (!list.length) return toast('Tidak ada data wali kelas untuk diekspor.', 'err');
+    withLibs(['xlsx'], function () { return !!window.XLSX; }, 'Excel', function () {
+      var aoa = [['No', 'Kelas', 'Tingkat', 'Tahun Ajaran', 'Siswa L', 'Siswa P', 'Total Siswa', 'Wali Kelas', 'NIP Wali', 'Status Akun']].concat(list.map(function (r, i) {
+        return [i + 1, r.name, r.grade_level, r.academic_year || '', r.student_l || 0, r.student_p || 0, r.student_total || 0, r.homeroom_teacher || '', r.homeroom_nip || '', r.link_status];
+      }));
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 9 }, { wch: 14 }, { wch: 9 }, { wch: 9 }, { wch: 12 }, { wch: 30 }, { wch: 22 }, { wch: 14 }];
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'WaliKelas');
+      dlBlob('Daftar-Wali-Kelas.xlsx', new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    });
+  };
+  $('#hw_pr').onclick = function () {
+    var list = filteredRows(); if (!list.length) return toast('Tidak ada data wali kelas untuk dicetak.', 'err');
+    var p = D.period || {}, sch = D.school || {};
+    var body = list.map(function (r, i) {
+      return '<tr><td style="text-align:center">' + (i + 1) + '</td><td><b>' + esc(r.name) + '</b></td><td style="text-align:center">' + r.student_l + '</td><td style="text-align:center">' + r.student_p + '</td><td style="text-align:center"><b>' + r.student_total + '</b></td><td>' + esc(r.homeroom_teacher || '-') + '</td><td>' + esc(r.homeroom_nip || '-') + '</td></tr>';
+    }).join('');
+    printHtml(buildDirectoryPrintHtml('DAFTAR PEMBAGIAN WALI KELAS', 'Tahun Ajaran ' + (p.academic_year || sch.academic_year || '') + ' · Semester ' + (p.semester || sch.semester || ''), ['No', 'Kelas', 'L', 'P', 'Total', 'Wali Kelas', 'NIP'], body, isA ? 'Administrator / Kurikulum' : 'Kepala Sekolah / Guru', sch), false, 'Data-Wali-Kelas');
+  };
+  c.onclick = function (ev) {
+    var b = ev.target.closest('[data-assign]');
+    if (b && D) {
+      var row = (D.rows || []).filter(function (x) { return x.id === b.dataset.assign; })[0];
+      if (row) openAssignModal(row);
+    }
+  };
+  return load();
 };
 
 /* ---- Siswa & Peserta Ujian ---- */
@@ -8747,9 +9156,11 @@ function finish(r) {
       items: [
         { id: 'school', t: 'Profil Sekolah', i: 'school', roles: ['ADMIN'] },
         { id: 'classes', t: 'Kelas', i: 'chalkboard' },
+        { id: 'homerooms', t: 'Data Wali Kelas', i: 'user-tie', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
         { id: 'subjects', t: 'Mata Pelajaran', i: 'book' },
-        { id: 'calendar', t: 'Kalender Akademik', i: 'calendar-days' },
+        { id: 'teachers', t: 'Data Guru', i: 'chalkboard-user', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
         { id: 'students', t: 'Siswa & Peserta', i: 'users' },
+        { id: 'calendar', t: 'Kalender Akademik', i: 'calendar-days' },
         { id: 'users', t: 'Pengguna', i: 'user-shield', roles: ['ADMIN'] },
         { id: 'backup', t: 'Backup & Pemulihan', i: 'shield-halved', roles: ['ADMIN'] },
         { id: 'settings', t: 'Pengaturan Sistem', i: 'gear', roles: ['ADMIN'] },
@@ -9177,14 +9588,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.15';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.17';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.15';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.17';
     });
   }
 
