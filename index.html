@@ -5601,12 +5601,21 @@ function journalPrintModal(defClass, defSubj) {
   });
 }
 VIEWS.journal = function () {
-  var c = $('#content'), rows = [];
+  var c = $('#content'), rows = [], reqSeq = 0;
   c.innerHTML = pageHead('Jurnal Mengajar & Presensi', 'Catat pembelajaran harian sekaligus kehadiran siswa dalam satu form.', '<button class="btn" id="jprint"><i class="fa-solid fa-print"></i> Cetak Jurnal</button><button class="btn btn-p" id="jadd"><i class="fa-solid fa-plus"></i> Jurnal Baru</button>') +
     '<div class="toolbar"><div><label>Bulan</label><input type="month" class="inp" id="jm" value="' + (S.sel.jm || monthNow()) + '"></div><div><label>Kelas</label><select class="inp" id="jc">' + opts(classList(), '', 'id', 'name', 'Semua') + '</select></div><div><label>Mapel</label><select class="inp" id="js">' + opts(S.boot.subjects, '', 'id', 'name', 'Semua') + '</select></div></div><div id="jl"></div>';
-  function load() { S.sel.jm = $('#jm').value; return safe(api('journalList', { month: $('#jm').value, class_id: $('#jc').value, subject_id: $('#js').value }), 'Memuat jurnal…').then(function (r) { rows = r || []; draw(); }); }
+  function alive() { return !!(c && c.isConnected && $('#jl')); }
+  function load() {
+    if (!alive()) return Promise.resolve();
+    var req = ++reqSeq; S.sel.jm = $('#jm').value;
+    return safe(api('journalList', { month: $('#jm').value, class_id: $('#jc').value, subject_id: $('#js').value }), 'Memuat jurnal…').then(function (r) {
+      if (!alive() || req !== reqSeq) return;
+      rows = r || []; draw();
+    });
+  }
   function draw() {
-    $('#jl').innerHTML = tbl([
+    var box = $('#jl'); if (!box) return;
+    box.innerHTML = tbl([
       { h: 'Tanggal', f: function (r) { return fmtDate(r.date) + '<div class="hint" style="margin:0">Jam ke-' + esc(r.lesson_hour) + '</div>'; } }, { h: 'Kelas', f: function (r) { return esc(r.class_name); } }, { h: 'Mapel', f: function (r) { return esc(r.subject_name); } },
       { h: 'Materi & Refleksi', f: function (r) { return '<b>' + esc(r.topic) + '</b>' + (r.reflection ? '<div class="hint" style="margin:2px 0 0">' + esc(r.reflection.slice(0, 110)) + '</div>' : ''); } },
       { h: 'Kehadiran', f: function (r) { return badge('H ' + r.att.H, 'green') + ' ' + badge('S ' + r.att.S, 'blue') + ' ' + badge('I ' + r.att.I, 'amber') + ' ' + badge('A ' + r.att.A, 'red'); } },
@@ -5663,7 +5672,7 @@ VIEWS.journal = function () {
 function mondayOnOrAfter(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + ((8 - x.getDay()) % 7)); return x; }
 function saturdayOnOrBefore(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 1) % 7)); return x; }
 function apDefaults() {
-  var Y = academicStartYear(), saved = {}; try { saved = JSON.parse(LS.getItem('se_ap') || '{}'); } catch (e) {}
+  var Y = academicStartYear(), saved = {}; try { saved = JSON.parse(LS.getItem('se_ap_' + seScope()) || '{}'); } catch (e) {}
   var d = { subject_id: '', grade_level: 7, framework: 'PM', jp_per_week: 4, reserve: 8, cp: '', materi: '', extra: '', tp_count: 12,
     ganjil: { start: ymd(mondayOnOrAfter(new Date(Y, 6, 13))), end: ymd(saturdayOnOrBefore(new Date(Y, 11, 19))) }, genap: { start: ymd(mondayOnOrAfter(new Date(Y + 1, 0, 4))), end: ymd(saturdayOnOrBefore(new Date(Y + 1, 5, 19))) } };
   return Object.assign(d, saved.ay === Y ? saved : {});
@@ -5738,9 +5747,9 @@ VIEWS.plans = function () {
   var P = apDefaults();
   c.innerHTML = '<div id="ap_root">' + pageHead('Perangkat Ajar', 'Susun ATP dengan AI dari CP, hitung Prota & Promes otomatis dari kalender akademik, lalu buat Modul Ajar per TP. Dokumen tersimpan dapat dibuka kembali dan dicetak.',
     '<button class="btn" id="ap_save" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan ke Dokumen</button><button class="btn" id="ap_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button>') +
-    '<div class="tabs" id="ap_tabs" style="max-width:640px"><button class="on" data-t="atp">1 · ATP</button><button data-t="prota">2 · Prota & Promes</button><button data-t="modul">3 · Modul Ajar</button><button data-t="saved">Dokumen Tersimpan</button></div><div <div id="ap_resume"></div><div class="hint" id="ap_quota" style="margin:6px 0 0"></div><div id="ap_body" style="margin-top:12px"></div></div>';
+    '<div class="tabs" id="ap_tabs" style="max-width:640px"><button class="on" data-t="atp">1 · ATP</button><button data-t="prota">2 · Prota & Promes</button><button data-t="modul">3 · Modul Ajar</button><button data-t="saved">Dokumen Tersimpan</button></div><div id="ap_resume"></div><div class="hint" id="ap_quota" style="margin:6px 0 0"></div><div id="ap_body" style="margin-top:12px"></div></div>';
   function save() {
-    try { LS.setItem('se_ap', JSON.stringify(Object.assign({ ay: academicStartYear() }, P))); } catch (e) {}
+    try { LS.setItem('se_ap_' + seScope(), JSON.stringify(Object.assign({ ay: academicStartYear() }, P))); } catch (e) {}
   }
   function paramsForm() {
     var subs = S.boot.subjects || [];
@@ -6441,27 +6450,33 @@ function examFromSetModal(grp) {
   });
 }
 VIEWS.bank = function () {
-  var c = $('#content'), rows = [], sel = {}, G = [];
+  var c = $('#content'), rows = [], sel = {}, G = [], reqSeq = 0;
   c.innerHTML = pageHead('Bank Soal', 'Setiap soal tergabung dalam <b>paket soal</b> bernama, sehingga bank terpetakan rapi. Impor dari Excel/Word/PDF/Google Form atau buat dengan AI.',
     '<button class="btn" id="b_imp"><i class="fa-solid fa-file-import"></i> Impor Soal</button><button class="btn" id="b_doc"><i class="fa-solid fa-download"></i> Unduh Soal (<span id="b_n">0</span>)</button><button class="btn" data-go="aigen"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generator</button><button class="btn btn-p" id="b_add"><i class="fa-solid fa-plus"></i> Soal Baru</button>') +
     '<div class="toolbar"><div style="min-width:210px"><label>Paket soal</label><select class="inp" id="b_p"></select></div><div><label>Mapel</label><select class="inp" id="b_s">' + opts(S.boot.subjects, S.sel.bs || '', 'id', 'name', 'Semua') + '</select></div><div><label>Tipe</label><select class="inp" id="b_t">' + opts(QTYPES.map(function (t) { return { v: t, l: QLABEL[t] }; }), '', 'v', 'l', 'Semua') + '</select></div><div><label>Level</label><select class="inp" id="b_l">' + opts(LEVELS, '', 'v', 'l', 'Semua') + '</select></div><div><label>Mutu</label><select class="inp" id="b_q">' + opts(['Layak Simpan', 'Perlu Revisi', 'Ditolak'].map(function (x) { return { v: x, l: x }; }), '', 'v', 'l', 'Semua') + '</select></div><div style="flex:1"><label>Cari</label><input class="inp" id="b_x" placeholder="kata kunci soal / wacana / materi"></div></div><div id="b_list"></div>';
+  function alive() { return !!(c && c.isConnected && $('#b_p') && $('#b_list')); }
   function fillSets() {
-    var cur = ($('#b_p') || {}).value || S.sel.bp || '';
-    $('#b_p').innerHTML = '<option value="">Semua paket (' + SETS.reduce(function (a, s) { return a + s.count; }, 0) + ' soal)</option>' + SETS.map(function (s) { var v = s.name || '__none'; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(s.name || '(Tanpa paket)') + ' — ' + s.count + ' soal</option>'; }).join('');
+    var bp = $('#b_p'); if (!bp) return;
+    var cur = bp.value || S.sel.bp || '';
+    bp.innerHTML = '<option value="">Semua paket (' + SETS.reduce(function (a, s) { return a + s.count; }, 0) + ' soal)</option>' + SETS.map(function (s) { var v = s.name || '__none'; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(s.name || '(Tanpa paket)') + ' — ' + s.count + ' soal</option>'; }).join('');
   }
   function load() {
+    if (!alive()) return Promise.resolve();
+    var req = ++reqSeq;
     S.sel.bs = $('#b_s').value; S.sel.bp = $('#b_p').value;
     return safe(Promise.all([loadSets(), api('bankList', { set_name: $('#b_p').value, subject_id: $('#b_s').value, type: $('#b_t').value, level: $('#b_l').value, status: $('#b_q').value, q: $('#b_x').value })]), 'Memuat bank soal…').then(function (r) {
-      if (!r) return; rows = r[1] || []; var keep = S.sel.bp; fillSets(); $('#b_p').value = keep; if ($('#b_p').value !== keep) $('#b_p').value = ''; draw();
+      if (!r || !alive() || req !== reqSeq) return;
+      rows = r[1] || []; var keep = S.sel.bp; fillSets(); var bp = $('#b_p'); if (bp) { bp.value = keep; if (bp.value !== keep) bp.value = ''; } draw();
     });
   }
   function draw() {
-    $('#b_n').textContent = Object.keys(sel).length;
+    if (!alive()) return;
+    var bn = $('#b_n'), bl = $('#b_list'); if (bn) bn.textContent = Object.keys(sel).length;
     G = []; var idx = {};
     rows.forEach(function (r) { var n = String(r.set_name || '').trim(); if (idx[n] === undefined) { idx[n] = G.length; G.push({ name: n, rows: [] }); } G[idx[n]].rows.push(r); });
-    if (!rows.length) { $('#b_list').innerHTML = '<div class="card empty"><i class="fa-regular fa-folder-open"></i>Bank soal kosong. Gunakan <b>Impor Soal</b>, AI Generator, atau Soal Baru.</div>'; return; }
+    if (!rows.length) { bl.innerHTML = '<div class="card empty"><i class="fa-regular fa-folder-open"></i>Bank soal kosong. Gunakan <b>Impor Soal</b>, AI Generator, atau Soal Baru.</div>'; return; }
     var head = '<thead><tr><th class="c"></th><th class="c">No</th><th>Soal</th><th>Tipe</th><th>Level</th><th class="c">P</th><th class="c">D</th><th>Mutu</th><th class="c">Dipakai</th><th>Aksi</th></tr></thead>';
-    $('#b_list').innerHTML = '<div class="hint">' + rows.length + ' soal dalam ' + G.length + ' paket' + (rows.length >= 1200 ? ' (ditampilkan 1200 pertama)' : '') + '</div><div class="tw"><table class="tb">' + head + '<tbody>' + G.map(function (g, gi) {
+    bl.innerHTML = '<div class="hint">' + rows.length + ' soal dalam ' + G.length + ' paket' + (rows.length >= 1200 ? ' (ditampilkan 1200 pertama)' : '') + '</div><div class="tw"><table class="tb">' + head + '<tbody>' + G.map(function (g, gi) {
       return '<tr><td colspan="10" style="background:#eef2ff;border-bottom:1px solid #c7d2fe"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#3730a3"><i class="fa-solid fa-box-archive"></i> ' + esc(g.name || '(Tanpa paket)') + '</b><span class="hint" style="margin:0">' + g.rows.length + ' soal • ' + esc(g.rows[0].subject_name) + '</span><span>' + (g.name ? '<button class="btn sm btn-g" data-ga="exam|' + gi + '"><i class="fa-solid fa-clipboard-list"></i> Buat Paket Ujian</button> ' : '') + '<button class="btn sm" data-ga="sel|' + gi + '">Pilih semua</button> <button class="btn sm" data-ga="dl|' + gi + '"><i class="fa-solid fa-download"></i> Unduh paket</button> ' + (g.name ? '<button class="btn sm" data-ga="ren|' + gi + '"><i class="fa-solid fa-pen"></i> Ubah nama</button>' : '') + '</span></div></td></tr>' +
         g.rows.map(function (r, i) {
           return '<tr><td class="c"><input type="checkbox" data-s="' + r.id + '"' + (sel[r.id] ? ' checked' : '') + '></td><td class="c">' + (i + 1) + '</td><td>' + (r.stimulus ? '<div class="hint" style="margin:0 0 3px"><i class="fa-solid fa-link"></i> ' + esc(r.stimulus.title) + ' • ' + r.stimulus.word_count + ' kata</div>' : '') + '<div style="max-width:480px">' + esc(r.question_text.slice(0, 150)) + (r.question_text.length > 150 ? '…' : '') + '</div>' + (r.material_topic ? '<div class="hint" style="margin:3px 0 0">' + esc(r.material_topic) + '</div>' : '') + '</td><td>' + badge(QLABEL[r.question_type], QCOLOR[r.question_type]) + '</td><td>' + esc((r.cognitive_level || '').replace('_', ' ')) + '</td><td class="c">' + fmtNum(r.difficulty_index, 2) + '</td><td class="c">' + fmtNum(r.discrimination_index, 2) + '</td><td>' + (r.quality_status ? badge(r.quality_status, r.quality_status === 'Layak Simpan' ? 'green' : (r.quality_status === 'Ditolak' ? 'red' : 'amber')) : '-') + '</td><td class="c">' + r.used + '</td><td style="white-space:nowrap"><button class="btn sm" data-v="' + r.id + '" title="Lihat"><i class="fa-solid fa-eye"></i></button> ' + (r.can_edit ? '<button class="btn sm" data-e="' + r.id + '"><i class="fa-solid fa-pen"></i></button> ' : '') + '<button class="btn sm" data-c="' + r.id + '" title="Duplikat"><i class="fa-solid fa-copy"></i></button> ' + (r.can_edit ? '<button class="btn sm btn-d" data-d="' + r.id + '"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
@@ -6508,7 +6523,7 @@ VIEWS.bank = function () {
     }
     if (ev.target.id === 'b_all') { rows.forEach(function (r) { if (ev.target.checked) sel[r.id] = 1; else delete sel[r.id]; }); draw(); }
   };
-  return loadSets().then(function () { fillSets(); $('#b_p').value = S.sel.bp || ''; return load(); });
+  return loadSets().then(function () { if (!alive()) return; fillSets(); var bp = $('#b_p'); if (bp) bp.value = S.sel.bp || ''; return load(); });
 };
 
 /* ====================================================================
@@ -6591,12 +6606,13 @@ function jdCell(e, mode) {
   return '<div class="jd-sub">' + esc(e.subject_name) + '</div><div class="jd-who">' + esc(mode === 'teacher' ? e.class_name : e.teacher_name) + '</div>';
 }
 VIEWS.schedule = function () {
-  var c = $('#content'), isA = S.boot.role === 'ADMIN', st = { mode: 'teacher', id: '' };
-  try { var sv = JSON.parse(LS.getItem('se_jd') || '{}'); if (sv.mode) st.mode = sv.mode; if (sv.id) st.id = sv.id; } catch (e) {}
+  var c = $('#content'), isA = S.boot.role === 'ADMIN', st = { mode: 'teacher', id: '' }, reqSeq = 0;
+  try { var sv = JSON.parse(LS.getItem('se_jd_' + seScope()) || '{}'); if (sv.mode) st.mode = sv.mode; if (sv.id) st.id = sv.id; } catch (e) {}
   c.innerHTML = '<div id="jd_root">' + pageHead('Jadwal Pelajaran', isA ? 'Semua guru dan kelas. Klik sel kosong untuk mengisi, klik sel terisi untuk mengubah atau menghapus.' : 'Jadwal mengajar Anda. Klik sel kosong untuk mengisi jadwal.',
     '<span class="badge b-green" id="jd_per"></span><button class="btn" id="jd_print"><i class="fa-solid fa-print"></i> Cetak (A4 / F4)</button>' + (isA ? '<button class="btn" id="jd_copy"><i class="fa-solid fa-copy"></i> Salin dari Semester Lain</button><button class="btn" id="jd_slots"><i class="fa-solid fa-clock"></i> Pengaturan Jam</button>' : '')) +
     '<div class="toolbar"><div style="min-width:130px"><label>Tampilan</label><select class="inp" id="jd_m">' + (isA ? '<option value="teacher">Per Guru</option><option value="class">Per Kelas</option>' : '<option value="teacher">Jadwal Saya</option>') + '</select></div><div style="min-width:240px"><label id="jd_lbl">Guru</label><select class="inp" id="jd_e"></select></div></div><div id="jd_info"></div><div id="jd_body"></div></div>';
-  var D = null;
+  var root = $('#jd_root'), D = null;
+  function alive() { return !!(root && root.isConnected && $('#jd_body')); }
   function loadMeta() { return api('scheduleGet', { mode: st.mode, id: st.id }); }
   function options() {
     var list = st.mode === 'teacher' ? (D.teachers || []).map(function (t) { return { v: t.id, l: t.name }; }) : classList().map(function (k) { return { v: k.id, l: k.name }; });
@@ -6619,11 +6635,13 @@ VIEWS.schedule = function () {
     $('#jd_body').innerHTML = '<div class="tw jd-tw"><table class="jd"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
   function load() {
+    if (!alive()) return Promise.resolve();
     // Mode kelas tanpa pilihan: otomatis memakai kelas pertama agar jadwal langsung tampil.
     if (st.mode === 'class' && !st.id) { var first = classList()[0]; st.id = first ? first.id : ''; }
     if (st.mode === 'class' && !st.id) { $('#jd_body').innerHTML = '<div class="card empty">Belum ada kelas. Tambahkan kelas di menu Master Data.</div>'; return Promise.resolve(); }
+    var req = ++reqSeq;
     return safe(loadMeta(), 'Memuat jadwal…').then(function (r) {
-      if (!r) return; D = r; if (!st.id) st.id = (r.entity && r.entity.id) || ''; LS.setItem('se_jd', JSON.stringify({ mode: st.mode, id: st.id })); options(); draw();
+      if (!r || !alive() || req !== reqSeq) return; D = r; if (!st.id) st.id = (r.entity && r.entity.id) || ''; LS.setItem('se_jd_' + seScope(), JSON.stringify({ mode: st.mode, id: st.id })); options(); draw();
     });
   }
   /** Dialog isi/ubah satu jam (atau blok beberapa jam berurutan). */
@@ -6779,17 +6797,26 @@ VIEWS.leger = function () {
     $('#rp_sv').onclick = function () { safe(api('raporSave', { student_id: R.student.id, note: $('#rp_note').value, attitude: $('#rp_att').value, ekskul: $('#rp_ekskul').value, absen: { S: $('#rp_s').value, I: $('#rp_i').value, A: $('#rp_a').value } }), 'Menyimpan…').then(function (r) { if (r) toast('Catatan rapor tersimpan.', 'ok'); }); };
     $('#rp_pr').onclick = function () { printHtml(raporPrintHtml(R), false, 'Rapor-' + R.student.name); };
   }
+  var reqSeq = 0;
+  function lgAlive() { return !!(c && c.isConnected && $('#lg_body')); }
   function loadLeger() {
+    if (!lgAlive()) return Promise.resolve();
     if (!st.c) { L = null; drawLeger(); return Promise.resolve(); }
-    return safe(api('legerGet', { class_id: st.c }), 'Menyusun leger…').then(function (r) { if (!r) return; L = r; drawLeger(); $('#lg_pr').disabled = $('#lg_xl').disabled = !L.subjects.length; });
+    var req = ++reqSeq;
+    return safe(api('legerGet', { class_id: st.c }), 'Menyusun leger…').then(function (r) { if (!r || !lgAlive() || req !== reqSeq) return; L = r; drawLeger(); $('#lg_pr').disabled = $('#lg_xl').disabled = !L.subjects.length; });
   }
   function loadRapor() {
+    if (!lgAlive()) return Promise.resolve();
     if (!st.s) { R = null; drawRapor(); return Promise.resolve(); }
-    return safe(api('raporGet', { student_id: st.s }), 'Menyusun rapor…').then(function (r) { if (!r) return; R = r; drawRapor(); $('#lg_pr').disabled = false; });
+    var req = ++reqSeq;
+    return safe(api('raporGet', { student_id: st.s }), 'Menyusun rapor…').then(function (r) { if (!r || !lgAlive() || req !== reqSeq) return; R = r; drawRapor(); $('#lg_pr').disabled = false; });
   }
   function fillStudents() {
+    if (!lgAlive()) return Promise.resolve();
     if (!st.c) { $('#lg_sw').style.display = 'none'; return Promise.resolve(); }
+    var req = ++reqSeq;
     return api('crudList', { table: 'students', filter: { class_id: st.c } }).then(function (l) {
+      if (!lgAlive() || req !== reqSeq) return;
       l.sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); });
       if (!st.s || !l.some(function (x) { return x.id === st.s; })) st.s = l[0] ? l[0].id : '';
       $('#lg_s').innerHTML = opts(l.map(function (x) { return { v: x.id, l: x.name + ' (' + x.nis + ')' }; }), st.s, 'v', 'l');
@@ -7548,9 +7575,11 @@ VIEWS.grades = function () {
     '<span class="hint" id="g_stat" style="margin:0 6px 0 0"></span><button class="btn" id="g_exam" disabled><i class="fa-solid fa-link"></i> Tarik dari Ujian</button><button class="btn" id="g_tpl" disabled><i class="fa-solid fa-download"></i> Template Excel</button><button class="btn btn-g" id="g_imp" disabled><i class="fa-solid fa-upload"></i> Impor Excel</button><button class="btn" id="g_xl" disabled><i class="fa-solid fa-file-excel"></i> Excel</button><button class="btn" id="g_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button><button class="btn btn-p" id="g_sv" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan</button>') +
     '<div class="toolbar"><div><label>Kelas</label><select class="inp" id="g_c">' + opts(classList(), saved.c || '', 'id', 'name', '— pilih kelas —') + '</select></div><div style="min-width:220px"><label>Mata pelajaran</label><select class="inp" id="g_s">' + opts(S.boot.subjects, saved.s || '', 'id', 'name', '— pilih mapel —') + '</select></div><div><label>Semester</label><select class="inp" id="g_m">' + opts([{ v: 'Ganjil', l: 'Ganjil' }, { v: 'Genap', l: 'Genap' }], H0.semester) + '</select></div></div>' +
     '<div id="g_head">' + gradeHeaderHtml(H0) + '</div><div id="g_body"></div></div>';
-  var root = $('#g_root');
+  var root = $('#g_root'), reqSeq = 0;
+  function alive() { return !!(root && root.isConnected && $('#g_head') && $('#g_body')); }
   function stat(t) { var e = $('#g_stat'); if (e) e.textContent = t; }
   function refreshComputed() {
+    if (!alive() || !G) return;
     gradeCompute(G);
     G.students.forEach(function (s) {
       var f = $('[data-fin="' + s.id + '"]'), st = $('[data-st="' + s.id + '"]'), rk = $('[data-rk="' + s.id + '"]');
@@ -7570,6 +7599,7 @@ VIEWS.grades = function () {
   }
   function later() { stat('Belum disimpan…'); clearTimeout(timer); timer = setTimeout(saveNow, 2500); }
   function drawAll() {
+    if (!alive() || !G) return;
     $('#g_head').innerHTML = gradeHeaderHtml(G.header); gradeCompute(G);
     var cfg = G.sheet.config;
     $('#g_body').innerHTML = '<div class="gwrap" id="g_wrap">' + gradeGridHtml(G, true) + '</div><div class="grid2" style="margin-top:14px"><div class="card"><h3>Lingkup Materi & Tujuan Pembelajaran (TP)</h3><p class="hint">Tampil pada bagian bawah cetakan. Isi nama lingkup materi dan rumusan TP.</p>' +
@@ -7577,19 +7607,20 @@ VIEWS.grades = function () {
       '<div class="card"><h3>Pengaturan Nilai Akhir</h3><div class="grid2"><div><label>KKM</label><input type="number" class="inp" id="g_kkm" min="0" max="100" value="' + G.sheet.kkm + '"></div><div></div><div><label>Bobot Formatif (%)</label><input type="number" class="inp" data-w="f" min="0" value="' + cfg.weights.f + '"></div><div><label>Bobot Sumatif LM (%)</label><input type="number" class="inp" data-w="s" min="0" value="' + cfg.weights.s + '"></div><div><label>Bobot SAS (%)</label><input type="number" class="inp" data-w="sas" min="0" value="' + cfg.weights.sas + '"></div></div>' +
       '<p class="hint" style="margin-top:10px"><b>Rumus Nilai Akhir (rapor):</b> rata-rata tertimbang dari <i>rata-rata formatif</i>, <i>rata-rata sumatif LM</i>, dan <i>SAS</i> yang sudah terisi, dibulatkan. Komponen yang masih kosong tidak dihitung. Tuntas bila nilai akhir ≥ KKM. Peringkat diurutkan dari nilai akhir tertinggi.</p><label>Catatan (tercetak)</label><textarea class="inp" id="g_notes" rows="3">' + esc(cfg.notes || '') + '</textarea>' +
       '<p class="hint" style="margin-top:12px"><i class="fa-solid fa-circle-info"></i> Tips: ketik nilai 0–100; tekan Enter/↓ untuk pindah ke siswa berikutnya; tempel (Ctrl+V) kolom dari Excel atau gunakan <b>Template Excel</b> & <b>Impor Excel</b>. Saat offline nilai tersimpan di perangkat & otomatis sinkron ketika online.</p></div></div>';
-    ['g_exam', 'g_tpl', 'g_imp', 'g_xl', 'g_pr', 'g_sv'].forEach(function (i) { $('#' + i).disabled = false; });
+    ['g_exam', 'g_tpl', 'g_imp', 'g_xl', 'g_pr', 'g_sv'].forEach(function (i) { var btn = $('#' + i); if (btn) btn.disabled = false; });
   }
   function load() {
-    var cl = $('#g_c').value, sb = $('#g_s').value, sem = $('#g_m').value;
+    if (!alive()) return Promise.resolve();
+    var req = ++reqSeq, cl = $('#g_c').value, sb = $('#g_s').value, sem = $('#g_m').value;
     if (!cl || !sb) {
       G = null;
-      ['g_exam', 'g_tpl', 'g_imp', 'g_xl', 'g_pr', 'g_sv'].forEach(function (i) { $('#' + i).disabled = true; });
+      ['g_exam', 'g_tpl', 'g_imp', 'g_xl', 'g_pr', 'g_sv'].forEach(function (i) { var btn = $('#' + i); if (btn) btn.disabled = true; });
       $('#g_head').innerHTML = gradeHeaderHtml(Object.assign({}, H0, { semester: sem }));
       $('#g_body').innerHTML = '<div class="card empty"><i class="fa-regular fa-clipboard"></i>Pilih kelas dan mata pelajaran untuk menampilkan daftar nilai.</div>';
       return Promise.resolve();
     }
     LS.setItem('se_gsel_' + seScope(), JSON.stringify({ c: cl, s: sb }));
-    return saveNow().then(function () { return safe(api('gradeSheet', { class_id: cl, subject_id: sb, semester: sem }), 'Memuat daftar nilai…'); }).then(function (r) { if (!r) return; G = r; dirty = {}; cfgDirty = false; stat(navigator.onLine ? '' : 'Mode cache offline'); drawAll(); });
+    return saveNow().then(function () { return safe(api('gradeSheet', { class_id: cl, subject_id: sb, semester: sem }), 'Memuat daftar nilai…'); }).then(function (r) { if (!r || !alive() || req !== reqSeq) return; G = r; dirty = {}; cfgDirty = false; stat(navigator.onLine ? '' : 'Mode cache offline'); drawAll(); });
   }
   ['g_c', 'g_s', 'g_m'].forEach(function (i) { $('#' + i).onchange = load; });
   $('#g_sv').onclick = function () {
@@ -8635,14 +8666,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.11';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.12';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.11';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.12';
     });
   }
 
