@@ -1624,10 +1624,14 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 
   function hasKeyContent(k) {
     if (!k) return false;
-    if ((k.pg || []).some(Boolean)) return true;
-    if ((k.kk || []).some(function (a) { return a && a.length > 0; })) return true;
-    if ((k.bs || []).some(function (r) { return r && r.some(Boolean); })) return true;
-    if (nI(k) > 0 && (k.isk || []).some(Boolean)) return true;
+    var pgN = Math.max(0, Math.min(60, k.nPG || 0));
+    var kkN = Math.max(0, Math.min(5, k.nKK || 0));
+    var bsN = Math.max(0, Math.min(5, k.nBS || 0));
+    var isN = nI(k);
+    if (pgN > 0 && (k.pg || []).slice(0, pgN).some(Boolean)) return true;
+    if (kkN > 0 && (k.kk || []).slice(0, kkN).some(function (a) { return a && a.length > 0; })) return true;
+    if (bsN > 0 && (k.bs || []).slice(0, bsN).some(function (r) { return r && r.some(Boolean); })) return true;
+    if (isN > 0 && (k.isk || []).slice(0, isN).some(function (v) { return String(v || '').trim() !== ''; })) return true;
     return false;
   }
 
@@ -1673,8 +1677,133 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       pen: 90,
       remCap: true,
       foto: true,
+      keyTs: {},
+      keyUndo: {},
+      delHasil: {},
+      sisTs: 0,
       ts: 0
     };
+  }
+
+  function cloneJson(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function trimTombstones(map, maxCount) {
+    var keys = Object.keys(map || {});
+    if (keys.length <= (maxCount || 400)) return map || {};
+    keys.sort(function (a, b) { return (map[a] || 0) - (map[b] || 0); });
+    var out = {};
+    keys.slice(keys.length - (maxCount || 400)).forEach(function (k) { out[k] = map[k]; });
+    return out;
+  }
+
+  /**
+   * Gabung dua state LJK per-slot (kunci per slot, hasil per id, katrol, bank, audit)
+   * agar sinkronisasi multi-perangkat tidak saling menimpa perubahan di slot berbeda.
+   */
+  function mergeStates(localState, remoteState, preferIncomingOnTie) {
+    var base = localState || defaultState();
+    var inc = remoteState || {};
+    var def = defaultState();
+    var baseTs = Number(base.ts || 0), incTs = Number(inc.ts || 0);
+    var incPrimary = preferIncomingOnTie ? (incTs >= baseTs) : (incTs > baseTs);
+    var out = cloneJson(incPrimary ? Object.assign({}, def, inc) : Object.assign({}, def, base));
+    out.cfg = Object.assign({}, def.cfg, base.cfg || {}, incPrimary ? (inc.cfg || {}) : {});
+    if (!incPrimary) out.cfg = Object.assign({}, def.cfg, inc.cfg || {}, base.cfg || {});
+
+    // 1. Kunci, kunci pengaman & riwayat undo per slot
+    var bKeys = base.keys || {}, iKeys = inc.keys || {};
+    var bLock = base.lock || {}, iLock = inc.lock || {};
+    var bKTs = base.keyTs || {}, iKTs = inc.keyTs || {};
+    var bUndo = base.keyUndo || {}, iUndo = inc.keyUndo || {};
+    var allSlots = {};
+    [bKeys, iKeys, bLock, iLock, bKTs, iKTs, bUndo, iUndo].forEach(function (obj) {
+      Object.keys(obj || {}).forEach(function (k) { allSlots[k] = 1; });
+    });
+    out.keys = {}; out.lock = {}; out.keyTs = {}; out.keyUndo = {};
+    Object.keys(allSlots).forEach(function (slot) {
+      var hasB = bKeys[slot] !== undefined || bLock[slot] !== undefined || bKTs[slot] !== undefined;
+      var hasI = iKeys[slot] !== undefined || iLock[slot] !== undefined || iKTs[slot] !== undefined;
+      var tB = Number(bKTs[slot] || (hasB ? baseTs : 0));
+      var tI = Number(iKTs[slot] || (hasI ? incTs : 0));
+      var pickI = !hasB || (hasI && (preferIncomingOnTie ? (tI >= tB) : (tI > tB)));
+      if (pickI) {
+        if (iKeys[slot] !== undefined) out.keys[slot] = cloneJson(iKeys[slot]);
+        if (iLock[slot] !== undefined) out.lock[slot] = iLock[slot];
+        if (iUndo[slot] !== undefined) out.keyUndo[slot] = cloneJson(iUndo[slot]);
+      } else {
+        if (bKeys[slot] !== undefined) out.keys[slot] = cloneJson(bKeys[slot]);
+        if (bLock[slot] !== undefined) out.lock[slot] = bLock[slot];
+        if (bUndo[slot] !== undefined) out.keyUndo[slot] = cloneJson(bUndo[slot]);
+      }
+      var maxT = Math.max(tB, tI);
+      if (maxT > 0) out.keyTs[slot] = maxT;
+    });
+
+    // 2. Hasil koreksi & tombstone hapus per ID
+    var delMap = {};
+    [base.delHasil || {}, inc.delHasil || {}].forEach(function (d) {
+      Object.keys(d).forEach(function (id) {
+        delMap[id] = Math.max(Number(delMap[id] || 0), Number(d[id] || 0));
+      });
+    });
+    out.delHasil = trimTombstones(delMap, 400);
+
+    var hMap = {}, hTsMap = {};
+    function takeHasil(arr, fallbackTs, allowEqual) {
+      (arr || []).forEach(function (h) {
+        if (!h || h.id === undefined || h.id === null) return;
+        var id = String(h.id);
+        var ts = Number(h.updatedAt || fallbackTs || 0);
+        if (!hMap[id] || (allowEqual ? ts >= hTsMap[id] : ts > hTsMap[id])) {
+          hMap[id] = cloneJson(h);
+          if (!hMap[id].updatedAt && ts) hMap[id].updatedAt = ts;
+          hTsMap[id] = ts;
+        }
+      });
+    }
+    takeHasil(base.hasil, baseTs, false);
+    takeHasil(inc.hasil, incTs, !!preferIncomingOnTie);
+    out.hasil = Object.keys(hMap).filter(function (id) {
+      var dTs = Number(out.delHasil[id] || 0);
+      return !(dTs && dTs >= Number(hTsMap[id] || 0));
+    }).map(function (id) { return hMap[id]; }).sort(function (a, b) {
+      return Number(a.id || 0) - Number(b.id || 0);
+    });
+
+    // 3. Roster, template, katrol, bank, audit
+    var bSisT = Number(base.sisTs || baseTs), iSisT = Number(inc.sisTs || incTs);
+    var pickIncSis = (iSisT >= bSisT && (inc.sis || []).length) || !(base.sis || []).length;
+    out.sis = cloneJson(pickIncSis ? (inc.sis || []) : (base.sis || []));
+    out.sisTs = Math.max(bSisT, iSisT);
+
+    var tplMap = {};
+    (base.tpl || []).forEach(function (t) { if (t && t.id !== undefined) tplMap[String(t.id)] = cloneJson(t); });
+    (inc.tpl || []).forEach(function (t) { if (t && t.id !== undefined && (incPrimary || !tplMap[String(t.id)])) tplMap[String(t.id)] = cloneJson(t); });
+    out.tpl = Object.keys(tplMap).map(function (k) { return tplMap[k]; });
+
+    var bankMap = {};
+    (base.bank || []).forEach(function (b) { if (b && b.id !== undefined) bankMap[String(b.id)] = cloneJson(b); });
+    (inc.bank || []).forEach(function (b) { if (b && b.id !== undefined && (incPrimary || !bankMap[String(b.id)])) bankMap[String(b.id)] = cloneJson(b); });
+    out.bank = Object.keys(bankMap).map(function (k) { return bankMap[k]; });
+
+    out.kat = Object.assign({}, base.kat || {}, incPrimary ? (inc.kat || {}) : {});
+    if (!incPrimary) out.kat = Object.assign({}, inc.kat || {}, base.kat || {});
+
+    var audSeen = {}, audOut = [];
+    (base.audit || []).concat(inc.audit || []).forEach(function (a) {
+      if (!a) return;
+      var ak = (a.t || 0) + '|' + (a.aksi || '') + '|' + (a.ket || '');
+      if (audSeen[ak]) return;
+      audSeen[ak] = 1;
+      audOut.push(cloneJson(a));
+    });
+    audOut.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    out.audit = audOut.slice(-300);
+
+    out.ts = Math.max(baseTs, incTs);
+    return out;
   }
 
   function ensureKey(S, m) {
@@ -2209,6 +2338,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     keySlot: keySlot,
     hasKeyContent: hasKeyContent,
     defaultState: defaultState,
+    mergeStates: mergeStates,
     ensureKey: ensureKey,
     KPEdit: KPEdit,
     KP: KP,
@@ -2260,6 +2390,9 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
   var lastSavedInfo = null;
   var kunciSaveTimer = null;
   var activeKunciCtx = null;
+  var kcDirty = false;
+  var renderedPgPreview = '';
+  var cloudSyncStatus = '';
 
   function scopeKey() {
     var ctx = global.SEApp && global.SEApp.user ? global.SEApp.user : null;
@@ -2267,8 +2400,11 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
   }
 
   function resetScopeRuntime() {
+    clearTimeout(kunciSaveTimer); kunciSaveTimer = null;
+    clearTimeout(syncTimer); syncTimer = null;
     D = null; orig = null; cur = null; queue = []; pts = []; im = null;
     aut = null; tmode = false; lastSavedInfo = null; activeKunciCtx = null;
+    kcDirty = false; renderedPgPreview = ''; cloudSyncStatus = '';
   }
 
   function loadLocal() {
@@ -2301,6 +2437,9 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       S.lock = S.lock || {};
       S.audit = S.audit || [];
       S.bank = S.bank || [];
+      S.keyTs = S.keyTs || {};
+      S.keyUndo = S.keyUndo || {};
+      S.delHasil = S.delHasil || {};
       S.at = S.at || 'std';
       if (/^SMP Negeri 1 Gondang$/i.test(S.cfg.sekolah)) S.cfg.sekolah = 'SMPN 1 GONDANG';
       B = E.buildBubbles(S);
@@ -2334,8 +2473,32 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     refreshDatalist();
   }
 
+  function nextTs() {
+    S.ts = Math.max(Date.now(), (S.ts || 0) + 1);
+    return S.ts;
+  }
+
+  function snapshotSlotKey(slot) {
+    return (S.keys && S.keys[slot]) ? JSON.parse(JSON.stringify(S.keys[slot])) : null;
+  }
+
+  function markKeyChanged(slot, beforeSnap, reason) {
+    var ts = nextTs();
+    S.keyTs = S.keyTs || {};
+    S.keyTs[slot] = ts;
+    if (beforeSnap && E.hasKeyContent(beforeSnap)) {
+      var afterSnap = S.keys && S.keys[slot];
+      if (JSON.stringify(beforeSnap) !== JSON.stringify(afterSnap)) {
+        S.keyUndo = S.keyUndo || {};
+        S.keyUndo[slot] = { at: ts, desc: reason || 'Kunci sebelumnya', key: beforeSnap };
+      }
+    }
+  }
+
   function saveState(skipCloud) {
-    S.ts = Date.now();
+    clearTimeout(kunciSaveTimer);
+    kunciSaveTimer = null;
+    nextTs();
     var p = ST.set(scopeKey(), S).then(function (ok) {
       if (ok === false) UI.toast('Penyimpanan lokal gagal atau penuh. Ekspor Cadangan JSON.', 'err');
       return ok !== false;
@@ -2384,7 +2547,21 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       }
     };
     if (!silent) setMsg('Menyinkronkan ke Google Sheets...');
-    return API.call(token, 'ljkSync', payload).then(function () {
+    var syncScope = scopeKey();
+    return API.call(token, 'ljkSync', payload).then(function (res) {
+      if (scopeKey() !== syncScope) return false;
+      if (res && res.mergedJson) {
+        try {
+          var srvMerged = JSON.parse(res.mergedJson);
+          S = E.mergeStates(S, srvMerged, true);
+          S.ts = nextTs();
+          B = E.buildBubbles(S);
+          ST.set(syncScope, S);
+          if (global.SEApp && activeKunciCtx && activeKunciCtx.isConnected && global.SEApp.view === 'ljk-kunci') {
+            renderKunciView(activeKunciCtx);
+          }
+        } catch (e) {}
+      }
       setMsg('Tersinkron ke Google Sheets pada ' + new Date().toLocaleTimeString('id-ID'));
       if (!silent) UI.toast('Data LJK berhasil disinkronkan ke Google Sheets.', 'ok');
       if (typeof global.SEApp.refreshSyncBadge === 'function') global.SEApp.refreshSyncBadge();
@@ -2403,34 +2580,44 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       if (manual) UI.toast('Server Google Apps Script belum terhubung.', 'err');
       return Promise.resolve(false);
     }
+    var pullScope = scopeKey();
+    var startPullTs = S.ts || 0;
     if (manual) UI.busy(true, 'Memuat data LJK & daftar siswa...');
     return API.call(token, 'ljkPull', {}).then(function (res) {
+      if (scopeKey() !== pullScope) {
+        if (manual) UI.busy(false);
+        return false;
+      }
       if (res.roster && res.roster.length) {
         smartRoster = res.roster;
         if (!S.sis.length || manual) {
           S.sis = res.roster.map(function (r) { return { no: r.nis || '', nama: r.nama, kelas: r.kelas || '', id: r.id }; });
+          S.sisTs = nextTs();
         }
       }
       if (res.classes) smartClasses = res.classes;
       if (res.subjects) smartSubjects = res.subjects;
+      var localEditedDuringPull = !manual && ((S.ts || 0) > startPullTs);
       if (res.stateJson) {
         try {
           var remote = JSON.parse(res.stateJson);
-          if (manual || ((remote.ts || 0) > (S.ts || 0))) {
-            var def = E.defaultState();
-            S.cfg = Object.assign(def.cfg, remote.cfg || {});
-            ['keys', 'hasil', 'tpl', 'sis', 'thr', 'tv', 'at', 'lp', 'pk', 'kertas', 'ori', 'fm', 'fmJen', 'fmCls', 'jen', 'am', 'amJen', 'tplJen', 'tplMapel', 'tplMapelCustom', 'tplJudul', 'bank', 'foto', 'lw', 'kat', 'katLog', 'pen', 'remCap', 'lock', 'audit'].forEach(function (k) {
-              if (remote[k] !== undefined) S[k] = remote[k];
-            });
-            S.ts = remote.ts || Date.now();
-            B = E.buildBubbles(S);
-            ST.set(scopeKey(), S);
-            if (manual) UI.toast('Data LJK & roster berhasil dimuat dari Google Sheets.', 'ok');
-          } else if ((S.ts || 0) > (remote.ts || 0)) {
+          var merged = E.mergeStates(S, remote, !!manual && !localEditedDuringPull);
+          merged.ts = Math.max(Number(merged.ts || 0), (S.ts || 0) + 1);
+          S = merged;
+          B = E.buildBubbles(S);
+          ST.set(pullScope, S);
+          if (manual) {
+            UI.toast('Data LJK & roster berhasil diselaraskan dengan Google Sheets.', 'ok');
+          } else if (global.SEApp && activeKunciCtx && activeKunciCtx.isConnected && global.SEApp.view === 'ljk-kunci' && !localEditedDuringPull) {
+            renderKunciView(activeKunciCtx);
+          }
+          if (localEditedDuringPull || ((S.ts || 0) > (remote.ts || 0))) {
             syncToCloud(true);
           }
-        } catch (e) {}
-      } else if (!manual && S.hasil.length) {
+        } catch (e) {
+          if (localEditedDuringPull) syncToCloud(true);
+        }
+      } else if (!manual && (S.hasil.length || Object.keys(S.keys || {}).length)) {
         syncToCloud(true);
       }
       if (manual) UI.busy(false);
@@ -2861,11 +3048,13 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     };
     c.querySelector('#ljk-ur').oninput = drawResult;
     c.querySelector('#ljk-pk').onchange = function (e) { cur.pk = e.target.value; drawResult(); };
-    c.querySelector('#ljk-kl').oninput = function () {
+    var onKelasChange = function () {
       if (!cur) return;
       if (cur.man) { renderManualEntry(); drawManualScore(); }
       else drawResult();
     };
+    c.querySelector('#ljk-kl').oninput = onKelasChange;
+    c.querySelector('#ljk-kl').onchange = onKelasChange;
     c.querySelector('#ljk-nm').onchange = function () {
       var val = document.getElementById('ljk-nm').value;
       var q = (S.sis || []).find(function (x) { return x.nama === val; });
@@ -3275,11 +3464,18 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     S.lock = S.lock || {};
     if (S.lock[lk] === undefined) {
       S.lock[lk] = true;
+      S.keyTs = S.keyTs || {};
+      S.keyTs[lk] = nextTs();
       addAudit('Kunci dikunci', 'Otomatis setelah hasil pertama disimpan: ' + mpName + ' (' + (kSpec === lk ? 'Kelas ' + detJen : 'Umum') + ') paket ' + cur.pk);
     }
-    var matchedStu = cur.matchedStudent || (S.sis || []).find(function (x) { return x.nama === namaVal; }) || {};
+    var normK = kelasVal ? E.normClassKey(kelasVal) : '';
+    var matchedStu = cur.matchedStudent || (S.sis || []).find(function (x) {
+      return x.nama === namaVal && (!normK || !x.kelas || E.normClassKey(x.kelas) === normK);
+    }) || (S.sis || []).find(function (x) { return x.nama === namaVal; }) || {};
+    var lastResId = S.hasil.reduce(function (m, x) { return Math.max(m, Number(x.id) || 0); }, 0);
+    var resTs = nextTs();
     var item = {
-      id: Date.now(),
+      id: Math.max(Date.now(), lastResId + 1),
       studentId: matchedStu.id || '',
       nis: matchedStu.no || cur.a.no.replace(/-/g, ''),
       nama: namaVal,
@@ -3287,13 +3483,20 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       mapel: mpName,
       pk: cur.pk,
       tgl: document.getElementById('ljk-tgl').value,
-      a: JSON.parse(JSON.stringify(cur.a))
+      a: JSON.parse(JSON.stringify(cur.a)),
+      updatedAt: resTs
     };
+    var isDup = S.hasil.some(function (h) {
+      return E.normMapelKey(h.mapel) === E.normMapelKey(mpName) &&
+        (h.pk || 'A') === (cur.pk || 'A') &&
+        (!normK || !h.kelas || E.normClassKey(h.kelas) === normK) &&
+        ((item.nis && h.nis && String(h.nis) === String(item.nis)) || String(h.nama || '').trim().toLowerCase() === namaVal.toLowerCase());
+    });
     var sc = E.nilai(item.a, E.KP(S, mpName, item.pk, kelasVal));
     S.hasil.push(item);
     saveState();
     lastSavedInfo = { nama: item.nama, kelas: item.kelas, mapel: item.mapel, tot: sc.tot, count: S.hasil.length };
-    UI.toast('Nilai ' + item.nama + ' (' + sc.tot + ') tersimpan.', 'ok');
+    UI.toast('Nilai ' + item.nama + ' (' + sc.tot + ') tersimpan.' + (isDup ? ' (Catatan: ada entri ganda pada kelas/mapel ini)' : ''), isDup ? '' : 'ok');
 
     var token = global.SEApp ? global.SEApp.token : null;
     if (!cur.man && S.foto !== false && token && API.hasServer() && navigator.onLine) {
@@ -3330,7 +3533,8 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       kelas: document.getElementById('ljk-kl').value,
       mapel: mp, pk: cur.pk,
       tgl: document.getElementById('ljk-tgl').value,
-      a: JSON.parse(JSON.stringify(cur.a))
+      a: JSON.parse(JSON.stringify(cur.a)),
+      updatedAt: nextTs()
     });
     var sa = E.nilai(h.a, E.KP(S, h.mapel, h.pk, h.kelas)).tot;
     var meta = ['nama', 'kelas', 'mapel', 'pk', 'tgl'].filter(function (k) {
@@ -3394,67 +3598,92 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
   /* ==================================================================
      TAB 2: KUNCI JAWABAN, TP & BANK SOAL (`ljk-kunci`)
      ================================================================== */
-  function renderKunciView(c) {
-    var curJen = S.jen || '';
-    var k = E.KPEdit(S, S.cfg.mapel, S.pk, curJen), w = k.w;
-    var lk = isKeyLocked(), ada = S.hasil.some(function (h) {
-      return h.mapel === S.cfg.mapel && (h.pk || 'A') === (S.pk || 'A') && (!curJen || E.gradeFromClass(h.kelas) === curJen);
-    });
-    var statusPills = ['', '7', '8', '9'].map(function (jg) {
-      var sl = E.keySlot(S.cfg.mapel, S.pk, jg);
+  function buildKunciStatusPills(mapel, pk) {
+    return ['', '7', '8', '9'].map(function (jg) {
+      var sl = E.keySlot(mapel, pk, jg);
       var sk = S.keys && S.keys[sl];
       var ok = E.hasKeyContent(sk);
       return '<span class="badge ' + (ok ? 'b-green' : 'b-gray') + '">' + esc(jenLabel(jg)) + (ok ? ' · Terisi' : ' · Kosong') + '</span>';
     }).join(' ');
-    var pgPreview = k.pg.slice(0, k.nPG).map(function (x) { return x || '-'; }).join('').replace(/-+$/, '');
-    var lockHtml = '<div class="card" style="border-color:' + (lk ? 'var(--ok)' : (ada ? 'var(--warn)' : 'var(--bd)')) + '">' +
-      '<h3>' + UI.ico('lock', 15) + ' ' + (lk ? 'Kunci Terkunci' : 'Kunci Terbuka') + ' <span class="hint" style="font-weight:500">(' + esc(S.cfg.mapel) + ' · ' + esc(jenLabel(curJen)) + ' · Paket ' + esc(S.pk || 'A') + ')</span></h3>' +
-      '<p class="hint">' + (lk ? 'Kunci sudah dipakai menilai dan terkunci agar nilai tidak berubah tanpa sengaja. Isi alasan untuk membuka.' : (ada ? 'Sudah ada hasil yang dinilai dengan kunci ini. Perubahan akan menghitung ulang nilai.' : 'Kunci otomatis terkunci setelah hasil pertama disimpan.')) + '</p>' +
-      (lk ? '<label for="ljk-ka">Alasan membuka kunci</label><div class="row-wrap"><input id="ljk-ka" placeholder="mis. koreksi kunci no. 7" style="flex:1"><button class="btn" type="button" id="ljk-kbuka">Buka Kunci</button></div>' : '<button class="btn" type="button" id="ljk-kkunci">Kunci Sekarang</button>') +
-      '</div>';
+  }
 
-    var pgHtml = '';
-    var i, r;
+  function buildKunciSectionsHtml(k, dis) {
+    var pgHtml = '', kkHtml = '', bsHtml = '', isHtml = '', i;
     for (i = 0; i < k.nPG; i++) {
       pgHtml += '<div class="ljk-q"><b>' + (i + 1) + '</b>' + ['A', 'B', 'C', 'D'].map(function (l) {
-        return '<button class="ljk-o' + (k.pg[i] === l ? ' on' : '') + '" type="button" data-t="pg" data-n="' + i + '" data-v="' + l + '">' + l + '</button>';
+        return '<button class="ljk-o' + (k.pg[i] === l ? ' on' : '') + '" type="button" data-t="pg" data-n="' + i + '" data-v="' + l + '"' + dis + '>' + l + '</button>';
       }).join('') + '</div>';
     }
-    var kkHtml = '';
     for (i = 0; i < k.nKK; i++) {
       kkHtml += '<div class="ljk-q"><b>' + (i + 1) + '</b>' + [0, 1, 2, 3].map(function (j) {
-        return '<button class="ljk-o' + (k.kk[i].indexOf(j) >= 0 ? ' on' : '') + '" type="button" data-t="kk" data-n="' + i + '" data-v="' + j + '">' + (j + 1) + '</button>';
+        return '<button class="ljk-o' + (k.kk[i].indexOf(j) >= 0 ? ' on' : '') + '" type="button" data-t="kk" data-n="' + i + '" data-v="' + j + '"' + dis + '>' + (j + 1) + '</button>';
       }).join('') + '</div>';
     }
-    var bsHtml = '';
     for (i = 0; i < k.nBS; i++) {
-      bsHtml += '<div class="ljk-q"><b>' + (i + 1) + '</b><button class="btn sm" type="button" data-t="bl" data-n="' + i + '">' + (k.bl[i] === 'RT' ? 'R/TR' : 'B/S') + '</button>' + [0, 1, 2, 3, 4].map(function (rr) {
-        return '<button class="ljk-o' + (k.bs[i][rr] ? ' on' : '') + '" type="button" data-t="bs" data-n="' + i + '" data-v="' + rr + '">' + labelBS(k, i, k.bs[i][rr]) + '</button>';
+      bsHtml += '<div class="ljk-q"><b>' + (i + 1) + '</b><button class="btn sm" type="button" data-t="bl" data-n="' + i + '"' + dis + '>' + (k.bl[i] === 'RT' ? 'R/TR' : 'B/S') + '</button>' + [0, 1, 2, 3, 4].map(function (rr) {
+        return '<button class="ljk-o' + (k.bs[i][rr] ? ' on' : '') + '" type="button" data-t="bs" data-n="' + i + '" data-v="' + rr + '"' + dis + '>' + labelBS(k, i, k.bs[i][rr]) + '</button>';
       }).join('') + '</div>';
     }
-    var isHtml = '';
     for (i = 0; i < E.nI(k); i++) {
-      isHtml += '<div class="ljk-q"><b>' + (i + 1) + '</b><input data-is="' + i + '" data-f="k" value="' + esc(k.isk[i] || '') + '" placeholder="Kunci jawaban" style="flex:1;min-width:140px"><input type="number" data-is="' + i + '" data-f="s" value="' + k.iss[i] + '" min="0" step="0.5" style="width:80px"></div>';
+      isHtml += '<div class="ljk-q"><b>' + (i + 1) + '</b><input data-is="' + i + '" data-f="k" value="' + esc(k.isk[i] || '') + '" placeholder="Kunci jawaban" style="flex:1;min-width:140px"' + dis + '><input type="number" data-is="' + i + '" data-f="s" value="' + k.iss[i] + '" min="0" step="0.5" style="width:80px"' + dis + '></div>';
     }
+    return { pg: pgHtml, kk: kkHtml, bs: bsHtml, is: isHtml };
+  }
+
+  function refreshKunciGridDom(c) {
+    if (!c) return;
+    var k = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || ''), lk = isKeyLocked(), dis = lk ? ' disabled' : '', w = k.w;
+    var sec = buildKunciSectionsHtml(k, dis);
+    var pills = c.querySelector('#ljk-k-pills');
+    if (pills) pills.innerHTML = buildKunciStatusPills(S.cfg.mapel, S.pk);
+    var wLbl = c.querySelector('#ljk-w-sum');
+    if (wLbl) wLbl.textContent = String((w.pg || 0) + (w.kk || 0) + (w.bs || 0) + (w.ur || 0));
+    var pgB = c.querySelector('#ljk-pg-box'); if (pgB) pgB.innerHTML = sec.pg;
+    var kkB = c.querySelector('#ljk-kk-box'); if (kkB) kkB.innerHTML = sec.kk;
+    var bsB = c.querySelector('#ljk-bs-box'); if (bsB) bsB.innerHTML = sec.bs;
+    var isB = c.querySelector('#ljk-is-box'); if (isB) isB.innerHTML = sec.is;
+  }
+
+  function renderKunciView(c) {
+    var curJen = S.jen || '';
+    var curSlot = E.keySlot(S.cfg.mapel, S.pk, curJen);
+    var k = E.KPEdit(S, S.cfg.mapel, S.pk, curJen), w = k.w;
+    var lk = isKeyLocked(), dis = lk ? ' disabled' : '';
+    var impactedCount = S.hasil.filter(function (h) {
+      return h.mapel === S.cfg.mapel && (h.pk || 'A') === (S.pk || 'A') && (!curJen || E.gradeFromClass(h.kelas) === curJen);
+    }).length;
+    var ada = impactedCount > 0;
+    var undoInfo = S.keyUndo && S.keyUndo[curSlot];
+    var statusPills = buildKunciStatusPills(S.cfg.mapel, S.pk);
+    var pgPreview = k.pg.slice(0, k.nPG).map(function (x) { return x || '-'; }).join('').replace(/-+$/, '');
+    kcDirty = false;
+    renderedPgPreview = pgPreview;
+    var lockHtml = '<div class="card" style="border-color:' + (lk ? 'var(--ok)' : (ada ? 'var(--warn)' : 'var(--bd)')) + '">' +
+      '<h3>' + UI.ico('lock', 15) + ' ' + (lk ? 'Kunci Terkunci' : 'Kunci Terbuka') + ' <span class="hint" style="font-weight:500">(' + esc(S.cfg.mapel) + ' · ' + esc(jenLabel(curJen)) + ' · Paket ' + esc(S.pk || 'A') + ')</span></h3>' +
+      '<p class="hint">' + (lk ? 'Kunci sudah dipakai menilai ' + impactedCount + ' siswa dan terkunci agar nilai tidak berubah tanpa sengaja. Isi alasan di bawah lalu tekan <b>Buka Kunci</b> untuk mengubah/menimpa kunci lama.' : (ada ? 'Ada <b>' + impactedCount + ' hasil siswa</b> yang memakai kunci ini. Perubahan akan menimpa kunci lama dan otomatis menghitung ulang nilainya.' : 'Kunci otomatis terkunci setelah hasil pertama disimpan.')) + '</p>' +
+      (lk ? '<label for="ljk-ka">Alasan membuka kunci</label><div class="row-wrap"><input id="ljk-ka" placeholder="mis. koreksi kunci no. 7" style="flex:1"><button class="btn btn-p" type="button" id="ljk-kbuka">Buka Kunci</button></div>' : '<button class="btn" type="button" id="ljk-kkunci">Kunci Sekarang</button>') +
+      '</div>';
+
+    var sec = buildKunciSectionsHtml(k, dis);
 
     var tpList = k.tp || [];
     var tpHtml = '<div class="card"><h3>Tujuan Pembelajaran (TP)</h3><p class="hint">Tandai tiap TP dengan nomor soal (contoh: 1-5, 8, 10) untuk paket ' + (S.pk === 'B' ? 'B' : 'A') + '.</p>' +
       tpList.map(function (t, idx) {
         var fields = [['pg', 'No. PG'], ['kk', 'No. Kompleks'], ['bs', 'No. B-S/R-TR'], ['is', 'No. Isian']].map(function (f) {
-          return '<div><label>' + f[1] + '</label><input data-tp="' + idx + '" data-f="' + f[0] + '" value="' + esc(t[f[0]] || '') + '"></div>';
+          return '<div><label>' + f[1] + '</label><input data-tp="' + idx + '" data-f="' + f[0] + '" value="' + esc(t[f[0]] || '') + '"' + dis + '></div>';
         }).join('');
         return '<div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px">' +
-          '<div class="row-wrap"><input data-tp="' + idx + '" data-f="kode" value="' + esc(t.kode) + '" style="width:90px"><input data-tp="' + idx + '" data-f="teks" value="' + esc(t.teks) + '" placeholder="Uraian TP / materi" style="flex:1;min-width:160px"><button class="btn sm btn-d" type="button" data-t="tpdel" data-n="' + idx + '">Hapus</button></div>' +
+          '<div class="row-wrap"><input data-tp="' + idx + '" data-f="kode" value="' + esc(t.kode) + '" style="width:90px"' + dis + '><input data-tp="' + idx + '" data-f="teks" value="' + esc(t.teks) + '" placeholder="Uraian TP / materi" style="flex:1;min-width:160px"' + dis + '><button class="btn sm btn-d" type="button" data-t="tpdel" data-n="' + idx + '"' + dis + '>Hapus</button></div>' +
           '<div class="grid4" style="margin-top:6px">' + fields + '</div></div>';
       }).join('') +
-      '<button class="btn" type="button" data-t="tpadd">' + UI.ico('plus', 15) + ' Tambah TP</button></div>';
+      '<button class="btn" type="button" data-t="tpadd"' + dis + '>' + UI.ico('plus', 15) + ' Tambah TP</button></div>';
 
     var bankL = S.bank || [];
     var bankHtml = '<div class="card"><h3>Bank Kunci & TP Lokal</h3><p class="hint">Simpan kunci beserta TP untuk dipakai ulang atau dibagikan ke guru lain via berkas JSON.</p>' +
       '<div class="row-wrap"><input id="ljk-bn" placeholder="mis. IPA Kelas 8 ASAS Ganjil" style="flex:1;min-width:180px"><button class="btn btn-p" type="button" id="ljk-bsimpan">Simpan Kunci Ini</button></div>' +
       (bankL.length ? '<div class="tw" style="margin-top:10px"><table class="tb"><thead><tr><th>Nama</th><th>Mapel</th><th>Aksi</th></tr></thead><tbody>' +
         bankL.map(function (b) {
-          return '<tr><td><b>' + esc(b.nama) + '</b></td><td>' + esc(b.mapel) + '</td><td><button class="btn sm" type="button" data-bpakai="' + b.id + '">Pakai</button> <button class="btn sm btn-d" type="button" data-bhapus="' + b.id + '">Hapus</button></td></tr>';
+          return '<tr><td><b>' + esc(b.nama) + '</b></td><td>' + esc(b.mapel) + '</td><td><button class="btn sm" type="button" data-bpakai="' + b.id + '"' + dis + '>Pakai</button> <button class="btn sm btn-d" type="button" data-bhapus="' + b.id + '">Hapus</button></td></tr>';
         }).join('') + '</tbody></table></div>' : '<p class="hint">Belum ada simpanan.</p>') +
       '<div class="row-wrap" style="margin-top:10px"><button class="btn sm" type="button" id="ljk-bekspor">Unduh Bank (JSON)</button><input type="file" id="ljk-bf" accept=".json,application/json" style="width:auto"></div></div>';
 
@@ -3467,28 +3696,30 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       '<div><label>Jenjang Kelas</label><select id="ljk-kj">' + jenOptions(curJen, 'Umum (Cadangan Semua Kelas)') + '</select></div>' +
       '<div><label>Paket soal</label><select id="ljk-kp"><option' + (S.pk !== 'B' ? ' selected' : '') + '>A</option><option' + (S.pk === 'B' ? ' selected' : '') + '>B</option></select></div>' +
       '</div>' +
-      '<div class="row-wrap" style="margin-top:8px">' + statusPills + '</div>' +
-      '<div class="row-wrap" style="margin-top:8px"><button class="btn btn-p sm" type="button" id="ljk-ksave">' + UI.ico('floppy-disk', 14) + ' Simpan Kunci &amp; Pengaturan</button><button class="btn sm" type="button" id="ljk-salinab">Salin ke Paket B</button>' +
-      (curJen ? '<button class="btn sm" type="button" id="ljk-salinum">Salin dari Umum ke ' + esc(jenLabel(curJen)) + '</button>' : '') +
+      '<div class="row-wrap" id="ljk-k-pills" style="margin-top:8px">' + statusPills + '</div>' +
+      '<div class="row-wrap" style="margin-top:8px"><button class="btn btn-p sm" type="button" id="ljk-ksave"' + dis + '>' + UI.ico('floppy-disk', 14) + ' Simpan Kunci &amp; Pengaturan</button><button class="btn sm" type="button" id="ljk-kpgonly"' + dis + ' title="Nonaktifkan bobot Kompleks/B-S/Isian agar kunci PG bernilai penuh 0-100">Mode PG Saja (100%)</button><button class="btn sm" type="button" id="ljk-salinab">Salin ke Paket B</button>' +
+      (curJen ? '<button class="btn sm" type="button" id="ljk-salinum"' + dis + '>Salin dari Umum ke ' + esc(jenLabel(curJen)) + '</button>' : '') +
+      (undoInfo && undoInfo.key ? '<button class="btn sm" type="button" id="ljk-kundo"' + dis + ' title="Kembalikan kunci sebelum timpa terakhir (' + esc(undoInfo.desc || '') + ')">' + UI.ico('rotate-left', 14) + ' Kembalikan Kunci Sebelumnya</button>' : '') +
       '</div>' +
+      '<p id="ljk-kstatus" class="hint" style="margin:6px 0 0">' + esc(cloudSyncStatus) + '</p>' +
       '<div class="grid4" style="margin-top:6px">' +
-      '<div><label>Jumlah PG (maks 60)</label><input type="number" data-n="nPG" max="60" min="0" value="' + k.nPG + '"></div>' +
-      '<div><label>PG Kompleks (maks 5)</label><input type="number" data-n="nKK" max="5" min="0" value="' + k.nKK + '"></div>' +
-      '<div><label>Benar-Salah (maks 5)</label><input type="number" data-n="nBS" max="5" min="0" value="' + k.nBS + '"></div>' +
-      '<div><label>Maks Uraian (jika isian 0)</label><input type="number" data-n="mu" min="0" value="' + k.mu + '"></div>' +
+      '<div><label>Jumlah PG (maks 60)</label><input type="number" data-n="nPG" max="60" min="0" value="' + k.nPG + '"' + dis + '></div>' +
+      '<div><label>PG Kompleks (maks 5)</label><input type="number" data-n="nKK" max="5" min="0" value="' + k.nKK + '"' + dis + '></div>' +
+      '<div><label>Benar-Salah (maks 5)</label><input type="number" data-n="nBS" max="5" min="0" value="' + k.nBS + '"' + dis + '></div>' +
+      '<div><label>Maks Uraian (jika isian 0)</label><input type="number" data-n="mu" min="0" value="' + k.mu + '"' + dis + '></div>' +
       '</div>' +
-      '<label>Bobot skor (total ' + (w.pg + w.kk + w.bs + w.ur) + '): PG / Kompleks / B-S / Isian-Uraian</label>' +
+      '<label>Bobot skor (total <span id="ljk-w-sum">' + (w.pg + w.kk + w.bs + w.ur) + '</span>): PG / Kompleks / B-S / Isian-Uraian</label>' +
       '<div class="grid4">' +
-      '<input type="number" data-w="pg" value="' + w.pg + '">' +
-      '<input type="number" data-w="kk" value="' + w.kk + '">' +
-      '<input type="number" data-w="bs" value="' + w.bs + '">' +
-      '<input type="number" data-w="ur" value="' + w.ur + '">' +
+      '<input type="number" data-w="pg" value="' + w.pg + '"' + dis + '>' +
+      '<input type="number" data-w="kk" value="' + w.kk + '"' + dis + '>' +
+      '<input type="number" data-w="bs" value="' + w.bs + '"' + dis + '>' +
+      '<input type="number" data-w="ur" value="' + w.ur + '"' + dis + '>' +
       '</div></div>' +
-      '<div class="card"><h3>Ketik Cepat Kunci PG</h3><label for="ljk-kc">Contoh: ABCDDABC (tanda - untuk soal tanpa kunci; otomatis tersimpan saat Terapkan / Simpan / pindah menu)</label><div class="row-wrap"><input id="ljk-kc" autocapitalize="characters" autocomplete="off" value="' + esc(pgPreview) + '" style="flex:1"><button class="btn btn-p" type="button" id="ljk-kcap">Terapkan</button></div></div>' +
-      '<div class="card"><h3>I. Pilihan Ganda</h3><div class="ljk-k">' + pgHtml + '</div></div>' +
-      '<div class="card"><h3>II. Pilihan Ganda Kompleks</h3>' + kkHtml + '</div>' +
-      '<div class="card"><h3>III. Benar-Salah / Relevan-Tidak Relevan</h3><p class="hint">Ketuk B/S di sebelah nomor untuk mengganti mode ke R/TR.</p>' + bsHtml + '</div>' +
-      '<div class="card"><h3>IV. Isian (Nilai per Nomor)</h3><div class="grid2"><div><label>Jumlah isian (maks 20)</label><input type="number" data-n="nIS" min="0" max="20" value="' + (k.nIS || 0) + '"></div></div>' + isHtml + '</div>' +
+      '<div class="card"><h3>Ketik Cepat Kunci PG</h3><label for="ljk-kc">Contoh: ABCDDABC (tanda - untuk soal tanpa kunci; kosongkan lalu Simpan untuk hapus PG)</label><div class="row-wrap"><input id="ljk-kc" autocapitalize="characters" autocomplete="off" value="' + esc(pgPreview) + '" style="flex:1"' + dis + '><button class="btn btn-p" type="button" id="ljk-kcap"' + dis + '>Terapkan</button></div></div>' +
+      '<div class="card"><h3>I. Pilihan Ganda</h3><div class="ljk-k" id="ljk-pg-box">' + sec.pg + '</div></div>' +
+      '<div class="card"><h3>II. Pilihan Ganda Kompleks</h3><div id="ljk-kk-box">' + sec.kk + '</div></div>' +
+      '<div class="card"><h3>III. Benar-Salah / Relevan-Tidak Relevan</h3><p class="hint">Ketuk B/S di sebelah nomor untuk mengganti mode ke R/TR.</p><div id="ljk-bs-box">' + sec.bs + '</div></div>' +
+      '<div class="card"><h3>IV. Isian (Nilai per Nomor)</h3><div class="grid2"><div><label>Jumlah isian (maks 20)</label><input type="number" data-n="nIS" min="0" max="20" value="' + (k.nIS || 0) + '"' + dis + '></div></div><div id="ljk-is-box">' + sec.is + '</div></div>' +
       tpHtml + bankHtml;
 
     bindKunciEvents(c);
@@ -3499,27 +3730,38 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     if (!kcEl || isKeyLocked()) return false;
     var k = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '');
     var raw = (kcEl.value || '').toUpperCase().replace(/[^A-D\-]/g, '').slice(0, 60);
-    if (!raw) return false;
-    var curStr = k.pg.slice(0, k.nPG).map(function (x) { return x || '-'; }).join('').replace(/-+$/, '');
-    if (silent && raw === curStr) return false;
-    auditKeyChange('Ketik cepat kunci PG');
+    var changed = kcDirty || (raw !== renderedPgPreview);
+    if (silent && !changed) return false;
+    if (!raw && !changed) return false;
+    auditKeyChange(raw ? 'Ketik cepat kunci PG (' + raw.length + ' soal)' : 'Kunci PG dikosongkan');
     for (var i = 0; i < raw.length; i++) k.pg[i] = raw[i] === '-' ? '' : raw[i];
-    for (var j = raw.length; j < k.nPG; j++) k.pg[j] = '';
+    for (var j = raw.length; j < 60; j++) k.pg[j] = '';
     k.nPG = raw.length;
+    renderedPgPreview = raw.replace(/-+$/, '');
+    kcDirty = false;
     var pgEl = document.querySelector('[data-n="nPG"]');
     if (pgEl) pgEl.value = k.nPG;
     return true;
   }
 
-  function flushKunciDraft(cRoot) {
+  function clampKeyField(field, val) {
+    var n = Math.max(0, +val || 0);
+    if (field === 'nPG') return Math.min(60, n);
+    if (field === 'nKK' || field === 'nBS') return Math.min(5, n);
+    if (field === 'nIS') return Math.min(20, n);
+    return n;
+  }
+
+  function flushKunciDraft(cRoot, skipSave) {
     var root = cRoot || document.getElementById('content');
     if (!root || !root.querySelector('#ljk-km') || isKeyLocked()) return false;
     var dirty = false;
     var k = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '');
     var nEls = root.querySelectorAll('[data-n]');
     for (var i = 0; i < nEls.length; i++) {
-      var val = Math.max(0, +nEls[i].value || 0);
-      if (k[nEls[i].dataset.n] !== val) { k[nEls[i].dataset.n] = val; dirty = true; }
+      var nf = nEls[i].dataset.n;
+      var val = clampKeyField(nf, nEls[i].value);
+      if (k[nf] !== val) { k[nf] = val; dirty = true; }
     }
     var wEls = root.querySelectorAll('[data-w]');
     for (var j = 0; j < wEls.length; j++) {
@@ -3536,9 +3778,50 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
         if (k.iss[ii] !== isv) { k.iss[ii] = isv; dirty = true; }
       }
     }
+    var tpEls = root.querySelectorAll('[data-tp]');
+    for (var p = 0; p < tpEls.length; p++) {
+      var ti = +tpEls[p].dataset.tp, tf = tpEls[p].dataset.f;
+      if (k.tp[ti] && k.tp[ti][tf] !== tpEls[p].value) { k.tp[ti][tf] = tpEls[p].value; dirty = true; }
+    }
     if (applyQuickKunciPg(true)) dirty = true;
-    if (dirty) saveState();
+    if (dirty && !skipSave) saveState();
     return dirty;
+  }
+
+  function setKunciStatus(msg) {
+    cloudSyncStatus = msg || '';
+    var stEl = document.getElementById('ljk-kstatus');
+    if (stEl) stEl.textContent = cloudSyncStatus;
+  }
+
+  function saveKunciWithFeedback(c, label) {
+    var hasServer = !!(global.SEApp && global.SEApp.token && API.hasServer());
+    clearTimeout(syncTimer);
+    return saveState(true).then(function (ok) {
+      if (!ok) {
+        setKunciStatus('Gagal menyimpan ke penyimpanan perangkat.');
+        return false;
+      }
+      if (hasServer && navigator.onLine) {
+        setKunciStatus(label + ' tersimpan di perangkat — menyinkronkan ke Google Sheets...');
+        return syncToCloud(true).then(function (synced) {
+          var jam = new Date().toLocaleTimeString('id-ID');
+          if (synced) {
+            setKunciStatus(label + ' tersimpan & disinkronkan ke Google Sheets (' + jam + ').');
+            UI.toast(label + ' tersimpan & disinkronkan.', 'ok');
+          } else {
+            setKunciStatus(label + ' tersimpan lokal (' + jam + ') — antre sinkron cloud.');
+            UI.toast(label + ' tersimpan lokal (antre sinkron cloud).', 'ok');
+          }
+          return true;
+        });
+      }
+      if (hasServer) ST.queuePush({ type: 'ljkSync', ts: S.ts });
+      var jamLoc = new Date().toLocaleTimeString('id-ID');
+      setKunciStatus(label + ' tersimpan lokal (' + jamLoc + ')' + (hasServer ? ' · otomatis sinkron saat online' : '') + '.');
+      UI.toast(label + ' tersimpan.', 'ok');
+      return true;
+    });
   }
 
   function bindKunciEvents(c) {
@@ -3548,18 +3831,27 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       kb.onclick = function () {
         var a = (document.getElementById('ljk-ka').value || '').trim();
         if (a.length < 5) return UI.toast('Isi alasan minimal 5 huruf.', 'err');
-        S.lock[lkKey()] = false;
+        var slot = lkKey();
+        S.lock[slot] = false;
+        markKeyChanged(slot, null);
         addAudit('Buka kunci', S.cfg.mapel + ' (' + jenLabel(S.jen) + ') paket ' + (S.pk || 'A') + '. Alasan: ' + a);
+        cloudSyncStatus = 'Kunci dibuka — ubah kunci lalu klik Simpan Kunci & Pengaturan untuk menimpa.';
         saveState();
         UI.toast('Kunci dibuka. Perubahan dicatat.', 'ok');
         renderKunciView(c);
+        var kcFocus = document.getElementById('ljk-kc');
+        if (kcFocus) kcFocus.focus();
       };
     }
     var kk = c.querySelector('#ljk-kkunci');
     if (kk) {
       kk.onclick = function () {
-        S.lock[lkKey()] = true;
+        var slot = lkKey(), beforeSnap = snapshotSlotKey(slot);
+        flushKunciDraft(c, true);
+        S.lock[slot] = true;
+        markKeyChanged(slot, beforeSnap, 'Kunci sebelum dikunci');
         addAudit('Kunci dikunci', S.cfg.mapel + ' (' + jenLabel(S.jen) + ') paket ' + (S.pk || 'A'));
+        cloudSyncStatus = '';
         saveState();
         UI.toast('Kunci dikunci.', 'ok');
         renderKunciView(c);
@@ -3567,40 +3859,84 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     }
     c.querySelector('#ljk-ksave').onclick = function () {
       if (isKeyLocked()) return UI.toast(LOCK_MSG, 'err');
-      flushKunciDraft(c);
+      var slot = lkKey(), beforeSnap = snapshotSlotKey(slot);
+      var changed = flushKunciDraft(c, true);
+      if (changed) {
+        markKeyChanged(slot, beforeSnap, 'Sebelum Simpan Kunci');
+        auditKeyChange('Simpan perubahan kunci');
+      } else {
+        S.keyTs = S.keyTs || {};
+        S.keyTs[slot] = Math.max(Number(S.keyTs[slot] || 0), nextTs());
+      }
       renderKunciView(c);
-      saveState().then(function (ok) {
-        if (ok) UI.toast('Kunci ' + S.cfg.mapel + ' (' + jenLabel(S.jen) + ' · Paket ' + (S.pk || 'A') + ') tersimpan.', 'ok');
-      });
+      saveKunciWithFeedback(c, 'Kunci ' + S.cfg.mapel + ' (' + jenLabel(S.jen) + ' · Paket ' + (S.pk || 'A') + ')');
     };
+    c.querySelector('#ljk-kpgonly').onclick = function () {
+      if (isKeyLocked()) return UI.toast(LOCK_MSG, 'err');
+      var slot = lkKey(), beforeSnap = snapshotSlotKey(slot);
+      flushKunciDraft(c, true);
+      var k = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '');
+      k.nKK = 0; k.nBS = 0; k.nIS = 0; k.mu = 0;
+      k.w = { pg: 100, kk: 0, bs: 0, ur: 0 };
+      markKeyChanged(slot, beforeSnap, 'Sebelum Mode PG Saja');
+      auditKeyChange('Atur ke Mode PG Saja (100%)');
+      renderKunciView(c);
+      saveKunciWithFeedback(c, 'Mode PG Saja 100%');
+    };
+    var undoBtn = c.querySelector('#ljk-kundo');
+    if (undoBtn) {
+      undoBtn.onclick = function () {
+        if (isKeyLocked()) return UI.toast(LOCK_MSG, 'err');
+        var slot = lkKey(), curSnap = snapshotSlotKey(slot);
+        var info = S.keyUndo && S.keyUndo[slot];
+        if (!info || !info.key) return;
+        S.keys[slot] = JSON.parse(JSON.stringify(info.key));
+        E.ensureKey(S, slot);
+        S.keyUndo[slot] = { at: nextTs(), desc: 'Cadangan sebelum pemulihan', key: curSnap };
+        S.keyTs = S.keyTs || {}; S.keyTs[slot] = nextTs();
+        auditKeyChange('Kembalikan kunci sebelumnya');
+        renderKunciView(c);
+        saveKunciWithFeedback(c, 'Kunci sebelumnya dipulihkan');
+      };
+    }
     c.querySelector('#ljk-salinab').onclick = function () {
-      flushKunciDraft(c);
+      flushKunciDraft(c, true);
       var dstSlot = E.keySlot(S.cfg.mapel, 'B', S.jen || '');
       if (S.lock && S.lock[dstSlot]) return UI.toast(LOCK_MSG, 'err');
+      var beforeDst = snapshotSlotKey(dstSlot);
       S.keys[dstSlot] = JSON.parse(JSON.stringify(E.KPEdit(S, S.cfg.mapel, 'A', S.jen || '')));
       S.pk = 'B';
-      saveState();
+      E.ensureKey(S, dstSlot);
+      markKeyChanged(dstSlot, beforeDst, 'Sebelum Salin ke Paket B');
       renderKunciView(c);
+      saveKunciWithFeedback(c, 'Kunci Paket B');
     };
     var salUm = c.querySelector('#ljk-salinum');
     if (salUm) {
       salUm.onclick = function () {
         if (isKeyLocked()) return UI.toast(LOCK_MSG, 'err');
-        S.keys[lkKey()] = JSON.parse(JSON.stringify(E.KPEdit(S, S.cfg.mapel, S.pk, '')));
-        saveState();
-        UI.toast('Kunci disalin dari Umum ke ' + jenLabel(S.jen) + '.', 'ok');
+        var slot = lkKey(), beforeSnap = snapshotSlotKey(slot);
+        S.keys[slot] = JSON.parse(JSON.stringify(E.KPEdit(S, S.cfg.mapel, S.pk, '')));
+        E.ensureKey(S, slot);
+        markKeyChanged(slot, beforeSnap, 'Sebelum Salin dari Umum');
+        auditKeyChange('Timpa dari Umum');
         renderKunciView(c);
+        saveKunciWithFeedback(c, 'Kunci dari Umum ke ' + jenLabel(S.jen));
       };
     }
     c.querySelector('#ljk-kcap').onclick = function () {
       if (isKeyLocked()) return UI.toast(LOCK_MSG, 'err');
-      if (!applyQuickKunciPg(false)) return;
-      saveState();
-      UI.toast('Kunci PG ' + S.cfg.mapel + ' (' + jenLabel(S.jen) + ') diterapkan.', 'ok');
-      renderKunciView(c);
+      var slot = lkKey(), beforeSnap = snapshotSlotKey(slot);
+      var applied = applyQuickKunciPg(false);
+      var kNow = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '');
+      if (!applied && !E.hasKeyContent(kNow)) return UI.toast('Ketik huruf kunci A-D pada kolom di samping.', 'err');
+      markKeyChanged(slot, beforeSnap, 'Sebelum Terapkan PG');
+      refreshKunciGridDom(c);
+      saveKunciWithFeedback(c, 'Kunci PG ' + S.cfg.mapel + ' (' + jenLabel(S.jen) + ')');
     };
     var kcEl = c.querySelector('#ljk-kc');
     if (kcEl) {
+      kcEl.oninput = function () { kcDirty = true; };
       kcEl.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); c.querySelector('#ljk-kcap').click(); } };
     }
     c.querySelector('#ljk-bsimpan').onclick = function () {
@@ -3641,9 +3977,13 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
         var q = S.bank.find(function (x) { return x.id === pakai.dataset.bpakai; });
         if (!q) return;
         if (!pakai.dataset.s) { pakai.dataset.s = '1'; pakai.textContent = 'Ketuk lagi: Timpa'; return; }
-        S.keys[lkKey()] = JSON.parse(JSON.stringify(q.key));
-        saveState();
+        var slot = lkKey(), beforeSnap = snapshotSlotKey(slot);
+        S.keys[slot] = JSON.parse(JSON.stringify(q.key));
+        E.ensureKey(S, slot);
+        markKeyChanged(slot, beforeSnap, 'Sebelum Timpa Bank (' + q.nama + ')');
+        auditKeyChange('Timpa dari Bank Kunci (' + q.nama + ')');
         renderKunciView(c);
+        saveKunciWithFeedback(c, 'Kunci ' + S.cfg.mapel + ' dari Bank');
         return;
       }
       var hapus = e.target.closest('button[data-bhapus]');
@@ -3657,6 +3997,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       var b = e.target.closest('button[data-t]');
       if (!b) return;
       if (isKeyLocked()) return UI.toast(LOCK_MSG, 'err');
+      var slotB = lkKey(), beforeB = snapshotSlotKey(slotB);
       var k = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || ''), n = +b.dataset.n, v = b.dataset.v, typ = b.dataset.t;
       if (typ === 'pg') k.pg[n] = k.pg[n] === v ? '' : v;
       else if (typ === 'kk') {
@@ -3669,6 +4010,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
         var curV = k.bs[n][+v];
         k.bs[n][+v] = curV === '' ? 'B' : (curV === 'B' ? 'S' : '');
       }
+      markKeyChanged(slotB, null);
       auditKeyChange('Kunci diubah (' + typ + ')');
       saveState();
       renderKunciView(c);
@@ -3676,33 +4018,62 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 
     c.oninput = function (e) {
       var t = e.target;
+      if (t.id === 'ljk-kc' || t.id === 'ljk-bn' || t.id === 'ljk-ka' || t.id === 'ljk-bf') return;
       if (isKeyLocked()) return;
       if (t.dataset.tp !== undefined) {
         E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '').tp[+t.dataset.tp][t.dataset.f] = t.value;
       } else if (t.dataset.is !== undefined && t.dataset.f === 'k') {
         E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '').isk[+t.dataset.is] = t.value;
       } else return;
+      markKeyChanged(lkKey(), null);
       clearTimeout(kunciSaveTimer);
       kunciSaveTimer = setTimeout(function () { saveState(); }, 400);
     };
 
     c.onchange = function (e) {
       var t = e.target;
-      if (t.id === 'ljk-km') { flushKunciDraft(c); S.cfg.mapel = t.value; }
-      else if (t.id === 'ljk-kj') { flushKunciDraft(c); S.jen = t.value; }
-      else if (t.id === 'ljk-kp') { flushKunciDraft(c); S.pk = t.value; }
-      else if (t.id === 'ljk-bf' || t.id === 'ljk-bn' || t.id === 'ljk-ka') return;
-      else if (isKeyLocked()) { UI.toast(LOCK_MSG, 'err'); }
-      else if (t.id === 'ljk-kc') { applyQuickKunciPg(false); }
-      else if (t.dataset.tp !== undefined) E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '').tp[+t.dataset.tp][t.dataset.f] = t.value;
-      else if (t.dataset.is !== undefined) {
+      if (t.id === 'ljk-km') { flushKunciDraft(c); cloudSyncStatus = ''; S.cfg.mapel = t.value; saveState(); renderKunciView(c); return; }
+      if (t.id === 'ljk-kj') { flushKunciDraft(c); cloudSyncStatus = ''; S.jen = t.value; saveState(); renderKunciView(c); return; }
+      if (t.id === 'ljk-kp') { flushKunciDraft(c); cloudSyncStatus = ''; S.pk = t.value; saveState(); renderKunciView(c); return; }
+      if (t.id === 'ljk-bf' || t.id === 'ljk-bn' || t.id === 'ljk-ka') return;
+      if (isKeyLocked()) { UI.toast(LOCK_MSG, 'err'); renderKunciView(c); return; }
+      var slotC = lkKey(), beforeC = snapshotSlotKey(slotC);
+      if (t.id === 'ljk-kc') {
+        if (applyQuickKunciPg(false)) { markKeyChanged(slotC, beforeC, 'Sebelum ketik cepat PG'); refreshKunciGridDom(c); saveState(); }
+        return;
+      }
+      if (t.dataset.tp !== undefined) {
+        E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '').tp[+t.dataset.tp][t.dataset.f] = t.value;
+        markKeyChanged(slotC, null);
+        saveState();
+        return;
+      }
+      if (t.dataset.is !== undefined) {
         var kq = E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || ''), ii = +t.dataset.is;
         if (t.dataset.f === 'k') kq.isk[ii] = t.value; else kq.iss[ii] = Math.max(0, +t.value || 0);
-      } else if (t.dataset.n) E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '')[t.dataset.n] = Math.max(0, +t.value);
-      else if (t.dataset.w) E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '').w[t.dataset.w] = +t.value;
-      if (!isKeyLocked() && t.id !== 'ljk-km' && t.id !== 'ljk-kj' && t.id !== 'ljk-kp') auditKeyChange('Pengaturan kunci diubah');
-      saveState();
-      renderKunciView(c);
+        markKeyChanged(slotC, null);
+        auditKeyChange('Kunci isian diubah');
+        refreshKunciGridDom(c);
+        saveState();
+        return;
+      }
+      if (t.dataset.n) {
+        var cv = clampKeyField(t.dataset.n, t.value);
+        t.value = cv;
+        E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '')[t.dataset.n] = cv;
+        markKeyChanged(slotC, null);
+        auditKeyChange('Jumlah soal diubah (' + t.dataset.n + ')');
+        refreshKunciGridDom(c);
+        saveState();
+        return;
+      }
+      if (t.dataset.w) {
+        E.KPEdit(S, S.cfg.mapel, S.pk, S.jen || '').w[t.dataset.w] = +t.value || 0;
+        markKeyChanged(slotC, null);
+        auditKeyChange('Bobot kunci diubah');
+        refreshKunciGridDom(c);
+        saveState();
+      }
     };
   }
 
@@ -3919,6 +4290,8 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
         if (hx && hx.foto && global.SEApp && global.SEApp.token && API.hasServer() && navigator.onLine) {
           API.call(global.SEApp.token, 'ljkDeletePhoto', { fileId: hx.foto }).catch(function () {});
         }
+        S.delHasil = S.delHasil || {};
+        S.delHasil[String(id)] = nextTs();
         S.hasil = S.hasil.filter(function (x) { return x.id != id; });
         saveState();
         renderHasilView(c);
@@ -4501,6 +4874,7 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       }).map(function (a) {
         return /^[\d\- ]+$/.test(a[0]) && a.length > 1 ? { no: a[0].replace(/\D/g, ''), nama: a[1], kelas: a[2] || '' } : { no: '', nama: a[0], kelas: a[1] || '' };
       });
+      S.sisTs = nextTs();
       saveState();
       refreshDatalist();
       document.getElementById('ljk-sism').textContent = S.sis.length + ' siswa tersimpan.';
@@ -4534,6 +4908,9 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     c.querySelector('#ljk-rs').onclick = function (e) {
       var b = e.currentTarget;
       if (!b.dataset.s) { b.dataset.s = '1'; b.textContent = 'Ketuk lagi untuk hapus semua'; return; }
+      var delTs = nextTs();
+      S.delHasil = S.delHasil || {};
+      (S.hasil || []).forEach(function (x) { if (x && x.id !== undefined) S.delHasil[String(x.id)] = delTs; });
       S.hasil = []; saveState();
       UI.toast('Semua hasil LJK lokal dihapus.');
       renderAturView(c);
@@ -6237,7 +6614,8 @@ VIEWS.aigen = function () {
     var sv = $('#g_save'); if (sv) sv.onclick = function () {
       var items = collect(true); if (!items.length) return toast('Tidak ada soal.', 'err');
       if (!$('#g_set').value.trim()) return toast('Isi nama paket soal.', 'err');
-      safe(api('bankBatchSave', { subject_id: $('#g_sub').value, set_name: $('#g_set').value.trim(), items: items }), 'Menyimpan ke Bank Soal…').then(function (x) { if (x) { toast(x.saved + ' soal masuk paket “' + $('#g_set').value.trim() + '”.', 'ok'); draft = []; render(); } });
+      var gr = $('#g_grade').value || '', grNum = /IX/i.test(gr) ? '9' : (/VIII/i.test(gr) ? '8' : (/VII/i.test(gr) ? '7' : ''));
+      safe(api('bankBatchSave', { subject_id: $('#g_sub').value, set_name: $('#g_set').value.trim(), grade_level: grNum, items: items }), 'Menyimpan ke Bank Soal…').then(function (x) { if (x) { toast(x.saved + ' soal masuk paket “' + $('#g_set').value.trim() + '”.', 'ok'); draft = []; render(); } });
     };
   }
   function collect(forSave) {
@@ -6306,13 +6684,13 @@ function importPreview(res, o) {
   var warn = res.warnings && res.warnings.length ? '<div class="card" style="border-color:#fcd34d;background:#fffbeb;margin-top:12px"><b><i class="fa-solid fa-triangle-exclamation"></i> ' + res.warnings.length + ' catatan — periksa & perbaiki di bawah sebelum menyimpan:</b><ul style="margin:6px 0 0;padding-left:20px;line-height:1.6;max-height:140px;overflow:auto">' + res.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' : '';
   modal({
     title: 'Pratinjau Impor — ' + res.total + ' soal terbaca', wide: 1, okText: 'Simpan ke Bank Soal',
-    body: '<div class="grid2"><div><label>Mata pelajaran *</label><select class="inp" id="ip_sub">' + opts(S.boot.subjects, o.defaultSubject || S.sel.bs || '', 'id', 'name', '— pilih —') + '</select></div><div><label>Nama paket soal * <span class="hint" style="display:inline">(pengelompok di Bank Soal)</span></label><input class="inp" id="ip_set" list="ip_setl" value="' + esc(o.defaultSet || '') + '" placeholder="mis. PH 1 Teks Prosedur Kelas VII">' + setDatalist('ip_setl') + '</div></div>' + warn + '<div id="ip_items">' + draftHtml(res.items) + '</div>',
+    body: '<div class="grid3"><div><label>Mata pelajaran *</label><select class="inp" id="ip_sub">' + opts(S.boot.subjects, o.defaultSubject || S.sel.bs || '', 'id', 'name', '— pilih —') + '</select></div><div><label>Nama paket soal * <span class="hint" style="display:inline">(pengelompok di Bank Soal)</span></label><input class="inp" id="ip_set" list="ip_setl" value="' + esc(o.defaultSet || '') + '" placeholder="mis. PH 1 Teks Prosedur Kelas VII">' + setDatalist('ip_setl') + '</div><div><label>Jenjang Kelas (opsional)</label><select class="inp" id="ip_grade"><option value="">Umum / Semua</option><option value="7"' + (S.sel.bg === '7' ? ' selected' : '') + '>Kelas 7</option><option value="8"' + (S.sel.bg === '8' ? ' selected' : '') + '>Kelas 8</option><option value="9"' + (S.sel.bg === '9' ? ' selected' : '') + '>Kelas 9</option></select></div></div>' + warn + '<div id="ip_items">' + draftHtml(res.items) + '</div>',
     onOk: function (m) {
-      var sub = $('#ip_sub', m.el).value, set = $('#ip_set', m.el).value.trim();
+      var sub = $('#ip_sub', m.el).value, set = $('#ip_set', m.el).value.trim(), gr = ($('#ip_grade', m.el) || {}).value || '';
       if (!sub) throw new Error('Pilih mata pelajaran.'); if (!set) throw new Error('Isi nama paket soal.');
       var items = draftCollect($('#ip_items', m.el)); if (!items.length) throw new Error('Tidak ada soal untuk disimpan.');
       busy(true, 'Menyimpan ke Bank Soal…');
-      return api('bankBatchSave', { subject_id: sub, set_name: set, items: items }).then(function (r) { busy(false); toast(r.saved + ' soal masuk ke paket “' + set + '”.', 'ok'); S.sel.bs = sub; if (o.onDone) o.onDone(set); }, function (e) { busy(false); throw e; });
+      return api('bankBatchSave', { subject_id: sub, set_name: set, grade_level: gr, items: items }).then(function (r) { busy(false); toast(r.saved + ' soal masuk ke paket “' + set + '”.', 'ok'); S.sel.bs = sub; if (gr) S.sel.bg = gr; if (o.onDone) o.onDone(set); }, function (e) { busy(false); throw e; });
     }
   });
 }
@@ -6451,9 +6829,10 @@ function examFromSetModal(grp) {
 }
 VIEWS.bank = function () {
   var c = $('#content'), rows = [], sel = {}, G = [], reqSeq = 0;
+  var GRADES = [{ v: '7', l: 'Kelas 7 (VII)' }, { v: '8', l: 'Kelas 8 (VIII)' }, { v: '9', l: 'Kelas 9 (IX)' }];
   c.innerHTML = pageHead('Bank Soal', 'Setiap soal tergabung dalam <b>paket soal</b> bernama, sehingga bank terpetakan rapi. Impor dari Excel/Word/PDF/Google Form atau buat dengan AI.',
     '<button class="btn" id="b_imp"><i class="fa-solid fa-file-import"></i> Impor Soal</button><button class="btn" id="b_doc"><i class="fa-solid fa-download"></i> Unduh Soal (<span id="b_n">0</span>)</button><button class="btn" data-go="aigen"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generator</button><button class="btn btn-p" id="b_add"><i class="fa-solid fa-plus"></i> Soal Baru</button>') +
-    '<div class="toolbar"><div style="min-width:210px"><label>Paket soal</label><select class="inp" id="b_p"></select></div><div><label>Mapel</label><select class="inp" id="b_s">' + opts(S.boot.subjects, S.sel.bs || '', 'id', 'name', 'Semua') + '</select></div><div><label>Tipe</label><select class="inp" id="b_t">' + opts(QTYPES.map(function (t) { return { v: t, l: QLABEL[t] }; }), '', 'v', 'l', 'Semua') + '</select></div><div><label>Level</label><select class="inp" id="b_l">' + opts(LEVELS, '', 'v', 'l', 'Semua') + '</select></div><div><label>Mutu</label><select class="inp" id="b_q">' + opts(['Layak Simpan', 'Perlu Revisi', 'Ditolak'].map(function (x) { return { v: x, l: x }; }), '', 'v', 'l', 'Semua') + '</select></div><div style="flex:1"><label>Cari</label><input class="inp" id="b_x" placeholder="kata kunci soal / wacana / materi"></div></div><div id="b_list"></div>';
+    '<div class="toolbar"><div style="min-width:210px"><label>Paket soal</label><select class="inp" id="b_p"></select></div><div><label>Mapel</label><select class="inp" id="b_s">' + opts(S.boot.subjects, S.sel.bs || '', 'id', 'name', 'Semua') + '</select></div><div><label>Jenjang</label><select class="inp" id="b_g">' + opts(GRADES, S.sel.bg || '', 'v', 'l', 'Semua') + '</select></div><div><label>Tipe</label><select class="inp" id="b_t">' + opts(QTYPES.map(function (t) { return { v: t, l: QLABEL[t] }; }), '', 'v', 'l', 'Semua') + '</select></div><div><label>Level</label><select class="inp" id="b_l">' + opts(LEVELS, '', 'v', 'l', 'Semua') + '</select></div><div><label>Mutu</label><select class="inp" id="b_q">' + opts(['Layak Simpan', 'Perlu Revisi', 'Ditolak'].map(function (x) { return { v: x, l: x }; }), '', 'v', 'l', 'Semua') + '</select></div><div style="flex:1"><label>Cari</label><input class="inp" id="b_x" placeholder="kata kunci soal / wacana / materi"></div></div><div id="b_list"></div>';
   function alive() { return !!(c && c.isConnected && $('#b_p') && $('#b_list')); }
   function fillSets() {
     var bp = $('#b_p'); if (!bp) return;
@@ -6463,8 +6842,8 @@ VIEWS.bank = function () {
   function load() {
     if (!alive()) return Promise.resolve();
     var req = ++reqSeq;
-    S.sel.bs = $('#b_s').value; S.sel.bp = $('#b_p').value;
-    return safe(Promise.all([loadSets(), api('bankList', { set_name: $('#b_p').value, subject_id: $('#b_s').value, type: $('#b_t').value, level: $('#b_l').value, status: $('#b_q').value, q: $('#b_x').value })]), 'Memuat bank soal…').then(function (r) {
+    S.sel.bs = $('#b_s').value; S.sel.bp = $('#b_p').value; S.sel.bg = ($('#b_g') || {}).value || '';
+    return safe(Promise.all([loadSets(), api('bankList', { set_name: $('#b_p').value, subject_id: $('#b_s').value, grade_level: S.sel.bg, type: $('#b_t').value, level: $('#b_l').value, status: $('#b_q').value, q: $('#b_x').value })]), 'Memuat bank soal…').then(function (r) {
       if (!r || !alive() || req !== reqSeq) return;
       rows = r[1] || []; var keep = S.sel.bp; fillSets(); var bp = $('#b_p'); if (bp) { bp.value = keep; if (bp.value !== keep) bp.value = ''; } draw();
     });
@@ -6477,33 +6856,33 @@ VIEWS.bank = function () {
     if (!rows.length) { bl.innerHTML = '<div class="card empty"><i class="fa-regular fa-folder-open"></i>Bank soal kosong. Gunakan <b>Impor Soal</b>, AI Generator, atau Soal Baru.</div>'; return; }
     var head = '<thead><tr><th class="c"></th><th class="c">No</th><th>Soal</th><th>Tipe</th><th>Level</th><th class="c">P</th><th class="c">D</th><th>Mutu</th><th class="c">Dipakai</th><th>Aksi</th></tr></thead>';
     bl.innerHTML = '<div class="hint">' + rows.length + ' soal dalam ' + G.length + ' paket' + (rows.length >= 1200 ? ' (ditampilkan 1200 pertama)' : '') + '</div><div class="tw"><table class="tb">' + head + '<tbody>' + G.map(function (g, gi) {
-      return '<tr><td colspan="10" style="background:#eef2ff;border-bottom:1px solid #c7d2fe"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#3730a3"><i class="fa-solid fa-box-archive"></i> ' + esc(g.name || '(Tanpa paket)') + '</b><span class="hint" style="margin:0">' + g.rows.length + ' soal • ' + esc(g.rows[0].subject_name) + '</span><span>' + (g.name ? '<button class="btn sm btn-g" data-ga="exam|' + gi + '"><i class="fa-solid fa-clipboard-list"></i> Buat Paket Ujian</button> ' : '') + '<button class="btn sm" data-ga="sel|' + gi + '">Pilih semua</button> <button class="btn sm" data-ga="dl|' + gi + '"><i class="fa-solid fa-download"></i> Unduh paket</button> ' + (g.name ? '<button class="btn sm" data-ga="ren|' + gi + '"><i class="fa-solid fa-pen"></i> Ubah nama</button>' : '') + '</span></div></td></tr>' +
+      return '<tr><td colspan="10" style="background:#eef2ff;border-bottom:1px solid #c7d2fe"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#3730a3"><i class="fa-solid fa-box-archive"></i> ' + esc(g.name || '(Tanpa paket)') + '</b><span class="hint" style="margin:0">' + g.rows.length + ' soal • ' + esc(g.rows[0].subject_name) + (g.rows[0].grade_level ? ' • Kelas ' + esc(g.rows[0].grade_level) : '') + '</span><span>' + (g.name ? '<button class="btn sm btn-g" data-ga="exam|' + gi + '"><i class="fa-solid fa-clipboard-list"></i> Buat Paket Ujian</button> ' : '') + '<button class="btn sm" data-ga="sel|' + gi + '">Pilih semua</button> <button class="btn sm" data-ga="dl|' + gi + '"><i class="fa-solid fa-download"></i> Unduh paket</button> ' + (g.name ? '<button class="btn sm" data-ga="ren|' + gi + '"><i class="fa-solid fa-pen"></i> Ubah nama</button>' : '') + '</span></div></td></tr>' +
         g.rows.map(function (r, i) {
-          return '<tr><td class="c"><input type="checkbox" data-s="' + r.id + '"' + (sel[r.id] ? ' checked' : '') + '></td><td class="c">' + (i + 1) + '</td><td>' + (r.stimulus ? '<div class="hint" style="margin:0 0 3px"><i class="fa-solid fa-link"></i> ' + esc(r.stimulus.title) + ' • ' + r.stimulus.word_count + ' kata</div>' : '') + '<div style="max-width:480px">' + esc(r.question_text.slice(0, 150)) + (r.question_text.length > 150 ? '…' : '') + '</div>' + (r.material_topic ? '<div class="hint" style="margin:3px 0 0">' + esc(r.material_topic) + '</div>' : '') + '</td><td>' + badge(QLABEL[r.question_type], QCOLOR[r.question_type]) + '</td><td>' + esc((r.cognitive_level || '').replace('_', ' ')) + '</td><td class="c">' + fmtNum(r.difficulty_index, 2) + '</td><td class="c">' + fmtNum(r.discrimination_index, 2) + '</td><td>' + (r.quality_status ? badge(r.quality_status, r.quality_status === 'Layak Simpan' ? 'green' : (r.quality_status === 'Ditolak' ? 'red' : 'amber')) : '-') + '</td><td class="c">' + r.used + '</td><td style="white-space:nowrap"><button class="btn sm" data-v="' + r.id + '" title="Lihat"><i class="fa-solid fa-eye"></i></button> ' + (r.can_edit ? '<button class="btn sm" data-e="' + r.id + '"><i class="fa-solid fa-pen"></i></button> ' : '') + '<button class="btn sm" data-c="' + r.id + '" title="Duplikat"><i class="fa-solid fa-copy"></i></button> ' + (r.can_edit ? '<button class="btn sm btn-d" data-d="' + r.id + '"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
+          return '<tr><td class="c"><input type="checkbox" data-s="' + r.id + '"' + (sel[r.id] ? ' checked' : '') + '></td><td class="c">' + (i + 1) + '</td><td>' + (r.stimulus ? '<div class="hint" style="margin:0 0 3px"><i class="fa-solid fa-link"></i> ' + esc(r.stimulus.title) + ' • ' + r.stimulus.word_count + ' kata</div>' : '') + '<div style="max-width:480px">' + esc(r.question_text.slice(0, 150)) + (r.question_text.length > 150 ? '…' : '') + '</div>' + ((r.material_topic || r.grade_level) ? '<div class="hint" style="margin:3px 0 0">' + (r.grade_level ? badge('Kelas ' + r.grade_level, 'blue') + ' ' : '') + esc(r.material_topic || '') + '</div>' : '') + '</td><td>' + badge(QLABEL[r.question_type], QCOLOR[r.question_type]) + '</td><td>' + esc((r.cognitive_level || '').replace('_', ' ')) + '</td><td class="c">' + fmtNum(r.difficulty_index, 2) + '</td><td class="c">' + fmtNum(r.discrimination_index, 2) + '</td><td>' + (r.quality_status ? badge(r.quality_status, r.quality_status === 'Layak Simpan' ? 'green' : (r.quality_status === 'Ditolak' ? 'red' : 'amber')) : '-') + '</td><td class="c">' + r.used + '</td><td style="white-space:nowrap"><button class="btn sm" data-v="' + r.id + '" title="Lihat"><i class="fa-solid fa-eye"></i></button> ' + (r.can_edit ? '<button class="btn sm" data-e="' + r.id + '"><i class="fa-solid fa-pen"></i></button> ' : '') + '<button class="btn sm" data-c="' + r.id + '" title="Duplikat"><i class="fa-solid fa-copy"></i></button> ' + (r.can_edit ? '<button class="btn sm btn-d" data-d="' + r.id + '"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
         }).join('');
     }).join('') + '</tbody></table></div>';
   }
   function view(q) { modal({ title: QLABEL[q.question_type] + ' — ' + (q.set_name || 'Tanpa paket'), body: (q.stimulus ? '<div class="stim" style="margin-top:10px"><b>' + esc(q.stimulus.title) + '</b><br>' + nl2br(q.stimulus.content_text) + '</div>' : '') + '<p style="font-weight:600;line-height:1.6">' + nl2br(q.question_text) + '</p>' + qSummary(q) + (q.explanation_text ? '<div class="hint" style="margin-top:10px"><b>Pembahasan:</b> ' + esc(q.explanation_text) + '</div>' : '') + (q.question_indicator ? '<div class="hint"><b>Indikator:</b> ' + esc(q.question_indicator) + '</div>' : ''), hideOk: 1, cancelText: 'Tutup' }); }
   function edit(id) {
-    var q = id ? rows.filter(function (r) { return r.id === id; })[0] : { subject_id: $('#b_s').value, question_type: 'PG_BIASA', set_name: ($('#b_p').value && $('#b_p').value !== '__none') ? $('#b_p').value : '' }, stims = [];
+    var q = id ? rows.filter(function (r) { return r.id === id; })[0] : { subject_id: $('#b_s').value, grade_level: ($('#b_g') || {}).value || '', question_type: 'PG_BIASA', set_name: ($('#b_p').value && $('#b_p').value !== '__none') ? $('#b_p').value : '' }, stims = [];
     function stimOpts(cur) { return '<option value="">— Tanpa wacana —</option><option value="__new">+ Wacana baru</option>' + stims.map(function (s) { return '<option value="' + s.id + '"' + (s.id === cur ? ' selected' : '') + '>' + esc(s.title) + ' (' + s.word_count + ' kata)</option>'; }).join(''); }
     function loadStims(subj, cur) { return api('stimulusList', { subject_id: subj }).then(function (l) { stims = l; $('#bq_stim').innerHTML = stimOpts(cur); fillStim(); }); }
     function fillStim() { var v = $('#bq_stim').value, box = $('#bq_stbox'); box.classList.toggle('hidden', !v); if (v && v !== '__new') { var s = stims.filter(function (x) { return x.id === v; })[0]; if (s) { $('#bq_st_t').value = s.title; $('#bq_st_c').value = s.content_text; wc(); } } else if (v === '__new') { $('#bq_st_t').value = ''; $('#bq_st_c').value = ''; wc(); } }
     function wc() { $('#bq_wc').textContent = words($('#bq_st_c').value) + ' kata'; }
     modal({
       title: id ? 'Ubah Soal' : 'Soal Baru', wide: 1,
-      body: '<div class="grid2"><div><label>Nama paket soal * <span class="hint" style="display:inline">(pengelompok di Bank Soal)</span></label><input class="inp" id="bq_set" list="bq_setl" value="' + esc(q.set_name || '') + '" placeholder="mis. PH 1 Teks Prosedur Kelas VII">' + setDatalist('bq_setl') + '</div><div><label>Mata pelajaran *</label><select class="inp" id="bq_sub">' + opts(S.boot.subjects, q.subject_id, 'id', 'name', '— pilih —') + '</select></div></div><div class="grid2"><div style="grid-column:1/-1"><label>Wacana (dapat dipakai bersama beberapa soal)</label><select class="inp" id="bq_stim"></select></div></div>' +
+      body: '<div class="grid3"><div><label>Nama paket soal * <span class="hint" style="display:inline">(pengelompok di Bank Soal)</span></label><input class="inp" id="bq_set" list="bq_setl" value="' + esc(q.set_name || '') + '" placeholder="mis. PH 1 Teks Prosedur Kelas VII">' + setDatalist('bq_setl') + '</div><div><label>Mata pelajaran *</label><select class="inp" id="bq_sub">' + opts(S.boot.subjects, q.subject_id, 'id', 'name', '— pilih —') + '</select></div><div><label>Jenjang Kelas (opsional)</label><select class="inp" id="bq_grade">' + opts(GRADES, q.grade_level || '', 'v', 'l', 'Umum / Semua') + '</select></div></div><div class="grid2"><div style="grid-column:1/-1"><label>Wacana (dapat dipakai bersama beberapa soal)</label><select class="inp" id="bq_stim"></select></div></div>' +
         '<div id="bq_stbox" class="hidden stim" style="margin-top:10px"><label style="margin-top:0">Judul wacana</label><input class="inp" id="bq_st_t"><label>Teks wacana <span class="hint" id="bq_wc" style="display:inline"></span></label><textarea class="inp" id="bq_st_c" rows="6"></textarea><div class="hint">Mengubah wacana yang sudah ada akan berlaku untuk semua soal yang memakainya.</div></div><div id="bq_qe">' + qeHtml(q) + '</div>',
       onOpen: function (m) { loadStims(q.subject_id, q.stimulus_id || ''); $('#bq_sub', m.el).onchange = function () { loadStims(this.value, ''); }; $('#bq_stim', m.el).onchange = fillStim; $('#bq_st_c', m.el).oninput = wc; },
       onOk: function (m) {
-        var qq = qeRead($('.qe', m.el)); qq.subject_id = $('#bq_sub').value; qq.set_name = $('#bq_set').value.trim(); if (id) qq.id = id;
+        var qq = qeRead($('.qe', m.el)); qq.subject_id = $('#bq_sub').value; qq.set_name = $('#bq_set').value.trim(); qq.grade_level = ($('#bq_grade') || {}).value || ''; if (id) qq.id = id;
         if (!qq.set_name) throw new Error('Isi nama paket soal.');
         var v = $('#bq_stim').value, st = null; if (v) { st = { title: $('#bq_st_t').value.trim() || 'Wacana', content_text: $('#bq_st_c').value.trim() }; if (v !== '__new') st.id = v; }
         return api('bankSave', { question: qq, stimulus: st }).then(function () { toast('Soal tersimpan di paket “' + qq.set_name + '”.', 'ok'); return load(); });
       }
     });
   }
-  ['b_p', 'b_s', 'b_t', 'b_l', 'b_q'].forEach(function (i) { $('#' + i).onchange = load; }); var tm; $('#b_x').oninput = function () { clearTimeout(tm); tm = setTimeout(load, 400); };
+  ['b_p', 'b_s', 'b_g', 'b_t', 'b_l', 'b_q'].forEach(function (i) { $('#' + i).onchange = load; }); var tm; $('#b_x').oninput = function () { clearTimeout(tm); tm = setTimeout(load, 400); };
   $('#b_add').onclick = function () { edit(); };
   $('#b_imp').onclick = function () { importModal(function () { load(); }); };
   $('#b_doc').onclick = function () { bankDownloadModal(Object.keys(sel), ($('#b_p').value) || ''); };
@@ -8666,14 +9045,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.12';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.14';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.12';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.14';
     });
   }
 
@@ -8760,13 +9139,32 @@ function finish(r) {
   });
   global.addEventListener('offline', refreshSyncBadge);
 
+  function showUpdateBanner() {
+    if (document.getElementById('se-upd-banner')) return;
+    var bar = document.createElement('div');
+    bar.id = 'se-upd-banner';
+    bar.style.cssText = 'position:fixed;right:14px;bottom:76px;z-index:9999;background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.28);display:flex;align-items:center;gap:10px;font-size:13px;max-width:92vw';
+    bar.innerHTML = '<span>Versi baru aplikasi siap.</span>' +
+      '<button type="button" id="se-upd-reload" class="btn btn-p sm" style="padding:5px 10px">Muat Ulang</button>' +
+      '<button type="button" id="se-upd-close" class="btn sm" style="padding:4px 8px;background:transparent;color:#cbd5e1;border-color:#475569">Nanti</button>';
+    document.body.appendChild(bar);
+    var rel = document.getElementById('se-upd-reload');
+    var cls = document.getElementById('se-upd-close');
+    if (rel) rel.onclick = function () { global.location.reload(); };
+    if (cls) cls.onclick = function () { bar.remove(); };
+  }
+
+  global.__seNotifyUpdate = showUpdateBanner;
+  if (global.__sePendingUpdate) showUpdateBanner();
+
   global.SEApp = {
     get token() { return APP.token; },
     get user() { return APP.user; },
     get view() { return APP.view; },
     go: go,
     logout: logout,
-    refreshSyncBadge: refreshSyncBadge
+    refreshSyncBadge: refreshSyncBadge,
+    showUpdateBanner: showUpdateBanner
   };
 
   /* Boot Aplikasi */
@@ -8850,10 +9248,23 @@ function finish(r) {
         }).catch(function () {});
       } else {
         var hadSw = !!navigator.serviceWorker.controller;
+        function notifyUpd() {
+          if (typeof window.__seNotifyUpdate === 'function') window.__seNotifyUpdate();
+          else window.__sePendingUpdate = true;
+        }
         navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (hadSw && !window.__swReloading) { window.__swReloading = true; location.reload(); }
+          if (hadSw) notifyUpd();
         });
-        navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js').then(function (r) {
+          r.addEventListener('updatefound', function () {
+            var nw = r.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) notifyUpd();
+            });
+          });
+          r.update();
+        }).catch(function () {});
       }
     }
   </script>
