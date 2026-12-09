@@ -5086,6 +5086,48 @@ function trackCacheKey(k) {
     global.SEStorage.set(idxKey, list);
   }).catch(function () {});
 }
+function clearReadCaches(includeBoot) {
+  if (!global.SEStorage) return Promise.resolve();
+  global.SEStorage.memInvalidate('api_');
+  var tasks = [];
+  if (includeBoot && global.SEStorage.del) {
+    tasks.push(global.SEStorage.del(seCacheKey('bootstrap', {})).catch(function () {}));
+  }
+  var idxKey = 'se26_ckeys_' + seScope();
+  tasks.push(
+    global.SEStorage.get(idxKey).then(function (keys) {
+      var list = Array.isArray(keys) ? keys : [];
+      if (!list.length) return;
+      return Promise.all(list.map(function (k) {
+        return global.SEStorage.del ? global.SEStorage.del(k).catch(function () {}) : Promise.resolve();
+      })).then(function () {
+        return global.SEStorage.del ? global.SEStorage.del(idxKey).catch(function () {}) : Promise.resolve();
+      });
+    }).catch(function () {})
+  );
+  return Promise.all(tasks);
+}
+function invalidateSummaryPersistedCaches() {
+  if (!global.SEStorage || !global.SEStorage.del) return Promise.resolve();
+  var idxKey = 'se26_ckeys_' + seScope();
+  return global.SEStorage.get(idxKey).then(function (keys) {
+    var list = Array.isArray(keys) ? keys : [];
+    var dropRe = /_(dashboard|crudList|homeroomsDirectory|teachersDirectory|pemantauan|presenceMonthly|monthlyReport|legerGet)_/;
+    var keep = [], drops = [];
+    list.forEach(function (k) {
+      if (dropRe.test(k)) drops.push(global.SEStorage.del(k).catch(function () {}));
+      else keep.push(k);
+    });
+    if (!drops.length) return;
+    drops.push(global.SEStorage.set(idxKey, keep).catch(function () {}));
+    return Promise.all(drops);
+  }).catch(function () {});
+}
+function syncLjkRoster() {
+  return (global.LjkModule && global.LjkModule.pullFromCloud && navigator.onLine)
+    ? global.LjkModule.pullFromCloud(false).catch(function () {})
+    : Promise.resolve();
+}
 function applyGradePatchToObj(sheetObj, payload) {
   if (!sheetObj || !sheetObj.sheet || !payload || String(sheetObj.sheet.id) !== String(payload.sheet_id)) return sheetObj;
   if (payload.kkm !== undefined && payload.kkm !== null && payload.kkm !== '') {
@@ -5162,6 +5204,10 @@ function patchLocalCache(action, payload) {
           if (!Array.isArray(arr)) return;
           var rec = JSON.parse(JSON.stringify(action === 'crudSave' ? payload.data : payload.journal));
           if (!rec.id) rec.id = 'OFF_' + Date.now().toString(36);
+          if (action === 'crudSave' && payload.table === 'students') {
+            var clsFilter = /"class_id":"([^"]+)"/.exec(ck);
+            if (clsFilter && clsFilter[1] !== '__ORPHAN__' && String(rec.class_id || '') !== String(clsFilter[1])) return;
+          }
           var hit = false;
           for (var i = 0; i < arr.length; i++) {
             if (String(arr[i].id) === String(rec.id)) { arr[i] = Object.assign({}, arr[i], rec); hit = true; break; }
@@ -5247,7 +5293,7 @@ function flushOfflineQueue() {
   }).then(function (sent) {
     S._flushing = false;
     if (sent > 0) {
-      global.SEStorage.memInvalidate('api_');
+      clearReadCaches(false);
       toast(sent + ' perubahan offline berhasil disinkronkan ke server.', 'ok');
       if (global.SEApp && global.SEApp.refreshSyncBadge) global.SEApp.refreshSyncBadge();
     }
@@ -5326,6 +5372,7 @@ function api(action, payload) {
       }
     }
     if (action === 'gradeSave' && payload && payload.sheet_id) patchLocalCache('gradeSave', payload);
+    else if (MUTATE_ACTIONS[action]) invalidateSummaryPersistedCaches();
     return data;
   }, function (err) {
     if (isNetErr(err)) {
@@ -5693,7 +5740,11 @@ function crudPage(cfg) {
       onOk: function (m) {
         var d = readForm(m.body, cfg.fields); if (id) d.id = id;
         if (cfg.extra) Object.assign(d, cfg.extra());
-        return api('crudSave', { table: cfg.table, data: d }).then(function () { toast('Tersimpan.', 'ok'); return refreshBoot().then(load); });
+        return api('crudSave', { table: cfg.table, data: d }).then(function () {
+          toast('Tersimpan.', 'ok');
+          if (cfg.table === 'classes' || cfg.table === 'students') syncLjkRoster();
+          return refreshBoot().then(load);
+        });
       }
     });
   }
@@ -5704,7 +5755,13 @@ function crudPage(cfg) {
   root.onclick = function (ev) {
     var e = ev.target.closest('[data-e]'), d = ev.target.closest('[data-d]');
     if (e) edit(e.dataset.e);
-    if (d) confirmBox('Hapus data ini? Tindakan tidak dapat dibatalkan.', function () { return api('crudDelete', { table: cfg.table, id: d.dataset.d }).then(function () { toast('Terhapus.', 'ok'); return refreshBoot().then(load); }); }, 'Hapus');
+    if (d) confirmBox('Hapus data ini? Tindakan tidak dapat dibatalkan.', function () {
+      return api('crudDelete', { table: cfg.table, id: d.dataset.d }).then(function () {
+        toast('Terhapus.', 'ok');
+        if (cfg.table === 'classes' || cfg.table === 'students') syncLjkRoster();
+        return refreshBoot().then(load);
+      });
+    }, 'Hapus');
     if (cfg.onClick) cfg.onClick(ev, rows, load);
   };
   if (cfg.onToolbar) cfg.onToolbar(load);
@@ -5715,19 +5772,62 @@ function crudPage(cfg) {
    3. DASHBOARD
    ==================================================================== */
 VIEWS.dashboard = function () {
-  var c = $('#content'), ro = isRO();
+  var c = $('#content'), ro = isRO(), sup = isSup();
   c.innerHTML = '<div class="empty"><div class="spin"></div></div>';
   return api('dashboard').then(function (d) {
-    var cards = [['Siswa', d.counts.students, 'users', '#6366f1'], ['Kelas', d.counts.classes, 'chalkboard', '#0ea5e9'], ['Jurnal bulan ini', d.counts.journals, 'book-open', '#10b981'], ['Butir Bank Soal', d.counts.questions, 'database', '#f59e0b'], ['Paket Ujian', d.counts.packages, 'clipboard-list', '#8b5cf6'], ['Sedang Ujian', d.counts.live, 'tower-broadcast', '#ef4444']];
+    var dc = d.counts || {};
+    var stuSub = (dc.students_l !== undefined) ? ('<br><small style="color:#64748b">L: ' + dc.students_l + ' · P: ' + dc.students_p + '</small>') : '';
+    if (!sup && dc.students_school !== undefined && dc.students_school !== dc.students) {
+      stuSub += '<br><small style="color:#4338ca">Sekolah: ' + dc.students_school + ' total</small>';
+    } else if (sup && (dc.orphan_students || 0) > 0) {
+      stuSub += '<br><small style="color:#b45309">+' + dc.orphan_students + ' tanpa kelas</small>';
+    }
+    var clsSub = (!sup && dc.classes_school !== undefined && dc.classes_school !== dc.classes)
+      ? '<br><small style="color:#64748b">dari ' + dc.classes_school + ' kelas</small>'
+      : '';
+    var cards = [
+      [sup ? 'Siswa Aktif' : 'Siswa Ampuan', dc.students, 'users', '#6366f1', stuSub],
+      [sup ? 'Kelas' : 'Kelas Ampuan', dc.classes, 'chalkboard', '#0ea5e9', clsSub],
+      ['Jurnal bulan ini', dc.journals, 'book-open', '#10b981', ''],
+      ['Butir Bank Soal', dc.questions, 'database', '#f59e0b', ''],
+      ['Paket Ujian', dc.packages, 'clipboard-list', '#8b5cf6', ''],
+      ['Sedang Ujian', dc.live, 'tower-broadcast', '#ef4444', '']
+    ];
     var hdrActions = ro
       ? '<button class="btn" data-go="pemantauan"><i class="fa-solid fa-user-check"></i> Pemantauan Sekolah</button><button class="btn btn-p" data-go="plans"><i class="fa-solid fa-folder-open"></i> Dokumen Perangkat Guru</button>'
       : '<button class="btn btn-sky" data-go="ljk-scan"><i class="fa-solid fa-camera"></i> Pindai LJK</button><button class="btn" data-go="journal"><i class="fa-solid fa-plus"></i> Jurnal Baru</button><button class="btn btn-p" data-go="aigen"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Soal AI</button>';
+    var recapRows = Array.isArray(d.student_recap) ? d.student_recap : [];
+    var recapHtml = recapRows.length ? ('<div class="card" style="margin-bottom:12px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">' +
+      '<div><h3 style="margin:0">' + (sup ? 'Rekap Siswa per Kelas' : 'Rekap Siswa Kelas Ampuan') + '</h3>' +
+      '<div class="hint" style="margin:2px 0 0">Total tampil: <b>' + dc.students + '</b> siswa' + (dc.students_l !== undefined ? ' (L: ' + dc.students_l + ' · P: ' + dc.students_p + ')' : '') +
+      (!sup && dc.students_school !== undefined ? ' · Total seluruh sekolah: <b>' + dc.students_school + '</b> siswa' : '') + ' · Klik kelas untuk buka daftar siswa.</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      ((sup && (dc.orphan_students || 0) > 0) ? '<button type="button" class="btn sm" data-stcls="__ORPHAN__" style="border-color:#f59e0b;background:#fffbeb;color:#b45309"><i class="fa-solid fa-triangle-exclamation"></i> ' + dc.orphan_students + ' Tanpa Kelas</button>' : '') +
+      '<button type="button" class="btn sm" data-go="students"><i class="fa-solid fa-users"></i> Siswa & Peserta</button>' +
+      '<button type="button" class="btn sm" data-go="homerooms"><i class="fa-solid fa-user-tie"></i> Wali Kelas</button>' +
+      '</div></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+      recapRows.map(function (r) {
+        return '<button type="button" data-stcls="' + esc(r.id) + '" style="text-align:left;border:1px solid ' + (r.is_homeroom ? '#86efac' : '#e2e8f0') + ';background:' + (r.is_homeroom ? '#f0fdf4' : '#f8fafc') + ';border-radius:10px;padding:8px 11px;min-width:124px;cursor:pointer;font:inherit">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>' + esc(r.name) + '</b><span style="font-weight:800;color:#4338ca">' + r.total + '</span></div>' +
+          '<div class="hint" style="margin:2px 0 0;font-size:11px">L: ' + (r.l || 0) + ' · P: ' + (r.p || 0) + (r.is_homeroom ? ' · <span style="color:#15803d;font-weight:700">Wali</span>' : '') + '</div>' +
+          '</button>';
+      }).join('') +
+      '</div></div>') : '';
     c.innerHTML = pageHead('Selamat datang, ' + esc(S.boot.name), 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
-      '<div class="kpi-grid">' + cards.map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + '</span></div></div>'; }).join('') + '</div>' +
+      '<div class="kpi-grid">' + cards.map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + (x[4] || '') + '</span></div></div>'; }).join('') + '</div>' +
+      recapHtml +
       '<div class="grid2"><div class="card"><h3>Kehadiran Siswa Bulan Ini</h3><div style="height:240px;margin-top:8px"><canvas id="ch1"></canvas></div></div><div class="card"><h3>Jurnal Mengajar per Hari</h3><div style="height:240px;margin-top:8px"><canvas id="ch2"></canvas></div></div></div>' +
       '<div class="grid2" style="margin-top:12px"><div class="card"><h3>Jurnal Terbaru</h3>' + (d.recent.length ? d.recent.map(function (j) { return '<div style="padding:9px 0;border-bottom:1px solid #f1f5f9"><b>' + esc(j.topic) + '</b><div class="hint" style="margin:2px 0 0">' + fmtDate(j.date) + ' • ' + esc(j.cls || '') + ' • ' + esc(j.subject || '') + '</div></div>'; }).join('') : '<div class="empty">Belum ada jurnal bulan ini.</div>') + '</div>' +
       '<div class="card"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div></div>';
-    c.onclick = function (ev) { var g = ev.target.closest('[data-go]'), m = ev.target.closest('[data-mon]'); if (g) go(g.dataset.go); if (m) { S.sel.proctor = m.dataset.mon; go('proctor'); } };
+    c.onclick = function (ev) {
+      var stBtn = ev.target.closest('[data-stcls]');
+      if (stBtn) { S.sel.stClass = stBtn.dataset.stcls; go('students'); return; }
+      var g = ev.target.closest('[data-go]'), m = ev.target.closest('[data-mon]');
+      if (g) go(g.dataset.go);
+      if (m) { S.sel.proctor = m.dataset.mon; go('proctor'); }
+    };
     mkChart('ch1', { type: 'doughnut', data: { labels: ['Hadir', 'Sakit', 'Izin', 'Alpa'], datasets: [{ data: [d.attendance.H, d.attendance.S, d.attendance.I, d.attendance.A], backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'], borderWidth: 0 }] }, options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right' } } } });
     mkChart('ch2', { type: 'bar', data: { labels: d.journalsPerDay.labels.map(function (x) { return x.slice(8); }), datasets: [{ label: 'Jurnal', data: d.journalsPerDay.values, backgroundColor: '#6366f1', borderRadius: 6 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
   });
@@ -5851,7 +5951,7 @@ VIEWS.classes = function () {
     onClick: function (ev, rows, load) { if (ev.target.closest('#cimp')) importWaliModal(rows, load); },
     sort: function (a, b) { return String(a.name).localeCompare(String(b.name), 'id', { numeric: true }); },
     fields: [{ k: 'name', label: 'Nama Kelas', req: 1, ph: 'VII A' }, { k: 'grade_level', label: 'Tingkat', type: 'select', options: [{ v: 7, l: 'Kelas 7' }, { v: 8, l: 'Kelas 8' }, { v: 9, l: 'Kelas 9' }] }, { k: 'phase', label: 'Fase', def: 'D' }, { k: 'academic_year', label: 'Tahun Ajaran' }, { k: 'homeroom_teacher', label: 'Wali Kelas', ph: 'Nama wali kelas' }, { k: 'homeroom_nip', label: 'NIP Wali Kelas' }],
-    cols: [{ h: 'Kelas', f: function (r) { return '<b>' + esc(r.name) + '</b>'; } }, { h: 'Tingkat', f: function (r) { return r.grade_level; }, c: 1 }, { h: 'Fase', f: function (r) { return esc(r.phase); }, c: 1 }, { h: 'Tahun Ajaran', f: function (r) { return esc(r.academic_year); } }, { h: 'Wali Kelas', f: function (r) { return '<b>' + esc(r.homeroom_teacher || '-') + '</b>' + (r.homeroom_nip ? '<div class="hint" style="margin:0">NIP. ' + esc(r.homeroom_nip) + '</div>' : ''); } }]
+    cols: [{ h: 'Kelas', f: function (r) { return '<b>' + esc(r.name) + '</b>'; } }, { h: 'Tingkat', f: function (r) { return r.grade_level; }, c: 1 }, { h: 'Fase', f: function (r) { return esc(r.phase); }, c: 1 }, { h: 'Siswa', f: function (r) { return r.student_total === undefined ? '<span class="hint">-</span>' : '<b>' + r.student_total + '</b><div class="hint" style="margin:0">L: ' + (r.student_l || 0) + ' · P: ' + (r.student_p || 0) + '</div>'; }, c: 1 }, { h: 'Tahun Ajaran', f: function (r) { return esc(r.academic_year); } }, { h: 'Wali Kelas', f: function (r) { return '<b>' + esc(r.homeroom_teacher || '-') + '</b>' + (r.homeroom_nip ? '<div class="hint" style="margin:0">NIP. ' + esc(r.homeroom_nip) + '</div>' : ''); } }]
   });
 };
 VIEWS.subjects = function () {
@@ -6194,7 +6294,7 @@ VIEWS.homerooms = function () {
     '<button class="btn" id="hw_xl"><i class="fa-solid fa-file-excel"></i> Excel</button><button class="btn" id="hw_pr"><i class="fa-solid fa-print"></i> Cetak / PDF</button>';
   c.innerHTML = '<div id="hw_root">' + pageHead('Data Wali Kelas', isA ? 'Penetapan wali kelas VII–IX, keterhubungan akun guru untuk Rapor & Siswa, serta ekspor rekap.' : 'Daftar wali kelas VII–IX beserta jumlah siswa binaan.', hdrBtns) +
     '<div class="toolbar"><div><label>Tingkat</label><select class="inp" id="hw_g"><option value="">Semua Tingkat</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div>' +
-    '<div><label>Status Wali</label><select class="inp" id="hw_st"><option value="all">Semua Kelas</option><option value="LINKED">Terhubung Akun Guru</option><option value="NEED_FIX">Belum Ada / Belum Cocok Akun</option><option value="EMPTY">Belum Ada Wali Kelas</option></select></div>' +
+    '<div><label>Filter Kelas & Wali</label><select class="inp" id="hw_st"><option value="all">Semua Kelas</option>' + (!sup ? '<option value="IN_SCOPE">Kelas Ampuan Saya</option>' : '') + '<option value="LINKED">Terhubung Akun Guru</option><option value="NEED_FIX">Belum Ada / Belum Cocok Akun</option><option value="EMPTY">Belum Ada Wali Kelas</option></select></div>' +
     '<div style="flex:1;min-width:200px"><label>Cari Kelas / Wali / NIP</label><input class="inp" id="hw_q" placeholder="Contoh: VII A, Budi, 1985…"></div></div>' +
     '<div id="hw_kpi"></div><div id="hw_body"><div class="empty"><div class="spin"></div></div></div></div>';
   var root = $('#hw_root');
@@ -6204,6 +6304,7 @@ VIEWS.homerooms = function () {
     var g = ($('#hw_g') || {}).value || '', st = ($('#hw_st') || {}).value || 'all', q = (($('#hw_q') || {}).value || '').toLowerCase().trim();
     return (D.rows || []).filter(function (r) {
       if (g && String(r.grade_level) !== String(g)) return false;
+      if (st === 'IN_SCOPE' && !r.in_scope && !r.is_my_homeroom) return false;
       if (st === 'LINKED' && r.link_status !== 'LINKED') return false;
       if (st === 'EMPTY' && r.link_status !== 'EMPTY') return false;
       if (st === 'NEED_FIX' && r.link_status === 'LINKED') return false;
@@ -6265,16 +6366,21 @@ VIEWS.homerooms = function () {
   function draw() {
     if (!alive() || !D) return;
     var t = D.totals || {};
+    var stuLabel = (!sup && t.students_school !== undefined)
+      ? ('Siswa Ampuan' + (t.students_school !== t.students ? ('<br><small style="color:#64748b">Sekolah: ' + (t.students_school || 0) + '</small>') : ''))
+      : ('Total Siswa' + (sup && (t.orphan_students || 0) > 0 ? ('<br><small style="color:#b45309">+' + t.orphan_students + ' tanpa kelas</small>') : ''));
     $('#hw_kpi').innerHTML = '<div class="kpi-grid">' + [
-      ['Total Kelas', t.total || 0, 'chalkboard', '#4f46e5'],
+      ['Total Kelas' + (!sup && t.scope_classes !== undefined ? ('<br><small style="color:#4338ca">Ampuan: ' + t.scope_classes + ' kelas</small>') : ''), t.total || 0, 'chalkboard', '#4f46e5'],
       ['Sudah Ada Wali', t.assigned || 0, 'user-tie', '#10b981'],
       ['Belum Ada Wali', t.empty || 0, 'triangle-exclamation', (t.empty || 0) ? '#dc2626' : '#16a34a'],
-      ['Total Siswa', t.students || 0, 'users', '#0ea5e9']
+      [stuLabel, t.students || 0, 'users', '#0ea5e9']
     ].map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + '</span></div></div>'; }).join('') + '</div>';
     var list = filteredRows();
+    var sumStu = 0, sumL = 0, sumP = 0;
+    list.forEach(function (r) { sumStu += Number(r.student_total || 0); sumL += Number(r.student_l || 0); sumP += Number(r.student_p || 0); });
     var cols = [
       { h: 'No', f: function (r, i) { return i + 1; }, c: 1 },
-      { h: 'Kelas', f: function (r) { return '<b>' + esc(r.name) + '</b>' + (r.is_my_homeroom ? ' ' + badge('Perwalian Anda', 'green') : '') + '<div class="hint" style="margin:2px 0 0">Kelas ' + esc(r.grade_level) + ' • Fase ' + esc(r.phase || 'D') + (r.academic_year ? ' • ' + esc(r.academic_year) : '') + '</div>'; } },
+      { h: 'Kelas', f: function (r) { return '<b>' + esc(r.name) + '</b>' + (r.is_my_homeroom ? ' ' + badge('Perwalian Anda', 'green') : (!sup && r.in_scope ? ' ' + badge('Ampuan Anda', 'blue') : '')) + '<div class="hint" style="margin:2px 0 0">Kelas ' + esc(r.grade_level) + ' • Fase ' + esc(r.phase || 'D') + (r.academic_year ? ' • ' + esc(r.academic_year) : '') + '</div>'; } },
       { h: 'Siswa', f: function (r) { return '<b>' + r.student_total + '</b><div class="hint" style="margin:2px 0 0">L: ' + r.student_l + ' • P: ' + r.student_p + '</div>'; }, c: 1 },
       { h: 'Wali Kelas', f: function (r) { return r.homeroom_teacher ? ('<b>' + esc(r.homeroom_teacher) + '</b><div class="hint" style="margin:2px 0 0">' + (r.homeroom_nip ? 'NIP. ' + esc(r.homeroom_nip) : 'Tanpa NIP') + '</div>') : '<span class="hint">Belum ditetapkan</span>'; } },
       { h: 'Koneksi Akun', f: statusBadge }
@@ -6282,8 +6388,11 @@ VIEWS.homerooms = function () {
     if (isA) {
       cols.push({ h: 'Aksi', f: function (r) { return '<button class="btn sm" type="button" data-assign="' + r.id + '"><i class="fa-solid fa-pen"></i> Atur Wali</button>'; } });
     }
+    var orphanBtn = (sup && (t.orphan_students || 0) > 0)
+      ? ' <button type="button" class="btn sm" id="hw_orphan_go" style="margin-left:6px;border-color:#f59e0b;background:#fffbeb;color:#b45309"><i class="fa-solid fa-triangle-exclamation"></i> ' + t.orphan_students + ' siswa belum punya kelas valid</button>'
+      : '';
     $('#hw_body').innerHTML = (D._compat ? compatDirectoryBanner() : '') +
-      '<div class="hint" style="margin-bottom:6px">' + list.length + ' kelas ditampilkan · ' + (t.linked || 0) + ' wali terhubung ke akun guru</div>' +
+      '<div class="hint" style="margin-bottom:6px">' + list.length + ' kelas ditampilkan (' + sumStu + ' siswa · L: ' + sumL + ' · P: ' + sumP + ') · ' + (t.linked || 0) + ' wali terhubung ke akun guru' + orphanBtn + '</div>' +
       tbl(cols, list, { empty: 'Tidak ada kelas yang sesuai filter.' });
   }
   function loadFallback() {
@@ -6291,7 +6400,13 @@ VIEWS.homerooms = function () {
     var stuP = api('crudList', { table: 'students', filter: { class_id: '' } }).catch(function () { return []; });
     var usrP = isA ? api('crudList', { table: 'users' }).catch(function () { return (S.boot && S.boot.teachers) || []; }) : Promise.resolve((S.boot && S.boot.teachers) || []);
     return Promise.all([clsP, stuP, usrP]).then(function (res) {
-      var classes = (res[0] || []).slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'id', { numeric: true }); });
+      var myScopeMap = {};
+      classList().forEach(function (cl) { if (cl && cl.id) myScopeMap[cl.id] = true; });
+      var allSrc = allClassList();
+      var baseClasses = (allSrc.length && allSrc.length >= (res[0] || []).length) ? allSrc : (res[0] || []);
+      var classes = baseClasses.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'id', { numeric: true }); });
+      var validCls = {};
+      classes.forEach(function (cl) { if (cl && cl.id) validCls[cl.id] = true; });
       var students = res[1] || [], users = res[2] || [];
       var byId = {}, byNip = {}, byNm = {};
       users.forEach(function (u) {
@@ -6301,16 +6416,20 @@ VIEWS.homerooms = function () {
         var mk = normDirNm(u.name);
         if (mk) byNm[mk] = byNm[mk] ? 'MULTI' : u;
       });
-      var stuCounts = {};
+      var stuCounts = {}, orphanCount = 0;
       students.forEach(function (s) {
+        if (!validCls[s.class_id]) { orphanCount++; return; }
         var o = stuCounts[s.class_id] || (stuCounts[s.class_id] = { total: 0, l: 0, p: 0 });
         o.total++;
         if (String(s.gender).toUpperCase() === 'L') o.l++;
         else if (String(s.gender).toUpperCase() === 'P') o.p++;
       });
-      var linked = 0, assigned = 0, empty = 0, totStu = 0;
+      var linked = 0, assigned = 0, empty = 0, totSchool = 0, totScope = 0, scopeCls = 0;
       var rows = classes.map(function (cl) {
-        var cnt = stuCounts[cl.id] || { total: 0, l: 0, p: 0 }; totStu += cnt.total;
+        var cnt = stuCounts[cl.id] || { total: 0, l: 0, p: 0 };
+        var inSc = sup ? true : !!myScopeMap[cl.id];
+        totSchool += cnt.total;
+        if (inSc) { totScope += cnt.total; scopeCls++; }
         var m = (cl.homeroom_teacher_id && byId[cl.homeroom_teacher_id]) || (cl.homeroom_nip && byNip[normDirNip(cl.homeroom_nip)]) || null;
         if (!m && cl.homeroom_teacher && byNm[normDirNm(cl.homeroom_teacher)] && byNm[normDirNm(cl.homeroom_teacher)] !== 'MULTI') {
           m = byNm[normDirNm(cl.homeroom_teacher)];
@@ -6324,7 +6443,7 @@ VIEWS.homerooms = function () {
           homeroom_teacher: cl.homeroom_teacher || (m ? m.name : ''), homeroom_nip: cl.homeroom_nip || (m ? (m.nip || '') : ''),
           homeroom_teacher_id: cl.homeroom_teacher_id || (m ? m.id : ''), link_status: st,
           student_total: cnt.total, student_l: cnt.l, student_p: cnt.p,
-          is_my_homeroom: !!(S.boot && S.boot.role === 'GURU' && isHomeroomClass(cl.id)), can_edit: isA
+          in_scope: inSc, is_my_homeroom: !!(S.boot && S.boot.role === 'GURU' && isHomeroomClass(cl.id)), can_edit: isA
         };
       });
       var eligible = isA ? users.filter(function (u) { return u.is_active !== false && u.role !== 'KEPSEK'; }).map(function (u) { return { id: u.id, name: u.name || '', nip: u.nip || '', role: u.role }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'id'); }) : [];
@@ -6332,7 +6451,7 @@ VIEWS.homerooms = function () {
       return {
         _compat: true, rows: rows, teachers: eligible, school: sch,
         period: { academic_year: sch.academic_year || '', semester: sch.semester || 'Ganjil' },
-        totals: { total: rows.length, assigned: assigned, linked: linked, empty: empty, students: totStu }
+        totals: { total: rows.length, assigned: assigned, linked: linked, empty: empty, students: sup ? totSchool : totScope, students_school: totSchool, students_scope: totScope, scope_classes: scopeCls, orphan_students: orphanCount }
       };
     });
   }
@@ -6377,6 +6496,7 @@ VIEWS.homerooms = function () {
   };
   c.onclick = function (ev) {
     if (handleDirBannerClick(ev, load)) return;
+    if (ev.target.closest('#hw_orphan_go')) { S.sel.stClass = '__ORPHAN__'; go('students'); return; }
     var b = ev.target.closest('[data-assign]');
     if (b && D) {
       var row = (D.rows || []).filter(function (x) { return x.id === b.dataset.assign; })[0];
@@ -6429,23 +6549,40 @@ function printCards(list, url) {
   printHtml(kop(sch) + '<div style="text-align:center;font-weight:800;font-size:13px;margin-bottom:8px">KARTU PESERTA UJIAN ONLINE (CBT)</div><div class="cards-wrap">' + rowsHtml + '</div>', false, 'Kartu-Peserta-CBT');
 }
 VIEWS.students = function () {
-  var rows = [], isA = isAdmin(), ro = isRO();
+  var rows = [], isA = isAdmin(), ro = isRO(), sup = isSup();
   var hrIds = (S.boot && S.boot.homeroom_class_ids) || [];
   var canManageAny = isA || (!ro && hrIds.length > 0);
   var editableClasses = isA ? classList() : classList().filter(function (cl) { return hrIds.indexOf(cl.id) >= 0; });
   var c = $('#content');
+  var clsIds = classList().map(function (cl) { return cl.id; });
+  if (S.sel.stClass && S.sel.stClass !== '__ORPHAN__' && clsIds.indexOf(S.sel.stClass) < 0) S.sel.stClass = '';
+  if (S.sel.stClass === '__ORPHAN__' && !sup) S.sel.stClass = '';
   var hdrBtns = (canManageAny ? '<button class="btn" id="slink"><i class="fa-solid fa-link"></i> Tautan Siswa</button><button class="btn" id="simp"><i class="fa-solid fa-file-import"></i> Impor Excel/CSV</button><button class="btn" id="sgen"><i class="fa-solid fa-key"></i> Generate Akun</button>' : '') +
     '<button class="btn" id="scard"><i class="fa-solid fa-id-card"></i> Cetak Kartu</button>' +
     (canManageAny ? '<button class="btn btn-p" id="sadd"><i class="fa-solid fa-plus"></i> Tambah</button>' : '');
-  c.innerHTML = pageHead('Siswa & Peserta Ujian', isSup() ? 'Data seluruh siswa sekolah, akun ujian, kartu peserta, dan status blokir.' : 'Daftar siswa pada kelas yang menjadi tanggung jawab Anda.', hdrBtns) +
-    '<div class="toolbar"><div><label>Kelas</label><select class="inp" id="scl">' + opts(classList(), S.sel.stClass || '', 'id', 'name', 'Semua kelas') + '</select></div><div style="flex:1"><label>Cari</label><input class="inp" id="sq" placeholder="Nama / NIS / username"></div></div><div id="slist"></div>';
+  var clsOpts = opts(classList(), S.sel.stClass || '', 'id', 'name', 'Semua kelas') +
+    (sup ? '<option value="__ORPHAN__"' + (S.sel.stClass === '__ORPHAN__' ? ' selected' : '') + '>Belum Punya Kelas / Invalid</option>' : '');
+  c.innerHTML = pageHead('Siswa & Peserta Ujian', sup ? 'Data seluruh siswa sekolah, akun ujian, kartu peserta, dan status blokir.' : 'Daftar siswa pada kelas yang menjadi tanggung jawab Anda.', hdrBtns) +
+    '<div class="toolbar"><div><label>Kelas</label><select class="inp" id="scl">' + clsOpts + '</select></div><div style="flex:1"><label>Cari</label><input class="inp" id="sq" placeholder="Nama / NIS / username"></div></div><div id="slist"></div>';
   function canManageStudent(r) { return isA || (!ro && isHomeroomClass(r.class_id)); }
+  function afterStudentMutation() {
+    var syncLjk = syncLjkRoster();
+    return refreshBoot().catch(function () {}).then(function () { return Promise.all([load(), syncLjk]); });
+  }
   function load() { return safe(api('crudList', { table: 'students', filter: { class_id: $('#scl').value } }), 'Memuat siswa…').then(function (r) { rows = (r || []).sort(function (a, b) { return className(a.class_id).localeCompare(className(b.class_id), 'id', { numeric: true }) || a.name.localeCompare(b.name); }); draw(); }); }
   function cur() { var q = $('#sq').value.toLowerCase(); return rows.filter(function (r) { return !q || (r.name + r.nis + r.exam_username).toLowerCase().indexOf(q) >= 0; }); }
   function draw() {
-    var list = cur();
+    var list = cur(), lCnt = 0, pCnt = 0, orphanCnt = 0;
+    list.forEach(function (r) {
+      var g = String(r.gender || '').toUpperCase();
+      if (g === 'L') lCnt++;
+      else if (g === 'P') pCnt++;
+      if (r._orphan || !r.class_id || className(r.class_id) === '-') orphanCnt++;
+    });
     var cols = [
-      { h: 'No', f: function (r, i) { return i + 1; }, c: 1 }, { h: 'NIS', f: function (r) { return esc(r.nis); } }, { h: 'Nama', f: function (r) { return '<b>' + esc(r.name) + '</b>'; } }, { h: 'Kelas', f: function (r) { return esc(className(r.class_id)); } }, { h: 'L/P', f: function (r) { return esc(r.gender); }, c: 1 },
+      { h: 'No', f: function (r, i) { return i + 1; }, c: 1 }, { h: 'NIS', f: function (r) { return esc(r.nis); } }, { h: 'Nama', f: function (r) { return '<b>' + esc(r.name) + '</b>'; } },
+      { h: 'Kelas', f: function (r) { var cn = className(r.class_id); return (r._orphan || !r.class_id || cn === '-') ? badge('Belum Valid', 'amber') : esc(cn); } },
+      { h: 'L/P', f: function (r) { return esc(r.gender); }, c: 1 },
       { h: 'Username', f: function (r) { return '<code>' + esc(r.exam_username) + '</code>'; } }, { h: 'Password', f: function (r) { return '<code>' + esc(r.exam_password) + '</code>'; } }, { h: 'HP Wali', f: function (r) { return esc(r.parent_phone); } },
       { h: 'Status', f: function (r) { return r.is_blocked ? badge('Diblokir', 'red') : badge('Aktif', 'green'); } },
       { h: 'Aksi', f: function (r) {
@@ -6454,14 +6591,15 @@ VIEWS.students = function () {
         return '<button class="btn sm" data-e="' + r.id + '"><i class="fa-solid fa-pen"></i></button> ' + cardBtn + ' <button class="btn sm" data-b="' + r.id + '" title="Blokir/buka"><i class="fa-solid fa-' + (r.is_blocked ? 'lock-open' : 'ban') + '"></i></button> <button class="btn sm" data-p="' + r.id + '" title="Reset password"><i class="fa-solid fa-rotate"></i></button> <button class="btn sm btn-d" data-d="' + r.id + '"><i class="fa-solid fa-trash"></i></button>';
       } }
     ];
-    var emptyHtml = !isSup() && !classList().length ? classScopeHint() : '';
-    $('#slist').innerHTML = emptyHtml + '<div class="hint">' + list.length + ' siswa</div>' + tbl(cols, list, { empty: isSup() ? 'Belum ada siswa. Impor dari Excel atau tambah manual.' : 'Belum ada siswa pada kelas tanggung jawab Anda.' });
+    var emptyHtml = !sup && !classList().length ? classScopeHint() : '';
+    var orphanNote = orphanCnt ? ' · <span style="color:#b45309;font-weight:700"><i class="fa-solid fa-triangle-exclamation"></i> ' + orphanCnt + ' siswa belum punya kelas valid</span>' : '';
+    $('#slist').innerHTML = emptyHtml + '<div class="hint" style="margin-bottom:6px"><b>' + list.length + '</b> siswa ditampilkan (L: ' + lCnt + ' · P: ' + pCnt + ')' + orphanNote + '</div>' + tbl(cols, list, { empty: sup ? 'Belum ada siswa. Impor dari Excel atau tambah manual.' : 'Belum ada siswa pada kelas tanggung jawab Anda.' });
   }
   var F = [{ k: 'name', label: 'Nama Lengkap', req: 1, full: 1 }, { k: 'class_id', label: 'Kelas', type: 'select', req: 1, options: function () { return editableClasses.map(function (x) { return { v: x.id, l: x.name }; }); } }, { k: 'gender', label: 'L/P', type: 'select', blank: '-', options: [{ v: 'L', l: 'Laki-laki' }, { v: 'P', l: 'Perempuan' }] }, { k: 'nis', label: 'NIS' }, { k: 'nisn', label: 'NISN' }, { k: 'parent_phone', label: 'No. WhatsApp Wali', ph: '08xxxxxxxxxx' }, { k: 'exam_username', label: 'Username ujian', hint: 'Kosongkan untuk dibuat otomatis (NIS).' }, { k: 'exam_password', label: 'Password ujian' }, { k: 'is_blocked', label: 'Blokir akun ujian', type: 'checkbox' }];
   function edit(id) {
-    var o = id ? rows.filter(function (r) { return r.id === id; })[0] : { class_id: (isA ? $('#scl').value : (editableClasses[0] ? editableClasses[0].id : '')) };
+    var o = id ? rows.filter(function (r) { return r.id === id; })[0] : { class_id: (isA ? ($('#scl').value === '__ORPHAN__' ? '' : $('#scl').value) : (editableClasses[0] ? editableClasses[0].id : '')) };
     if (o && !isA && !isHomeroomClass(o.class_id)) return toast('Hanya Admin atau Wali Kelas yang dapat mengubah siswa kelas ini.', 'err');
-    modal({ title: id ? 'Ubah Siswa' : 'Tambah Siswa', body: formHtml(F, o), onOk: function (m) { var d = readForm(m.body, F); if (id) d.id = id; return api('crudSave', { table: 'students', data: d }).then(function () { toast('Tersimpan.', 'ok'); return load(); }); } });
+    modal({ title: id ? 'Ubah Siswa' : 'Tambah Siswa', body: formHtml(F, o), onOk: function (m) { var d = readForm(m.body, F); if (id) d.id = id; return api('crudSave', { table: 'students', data: d }).then(function () { toast('Tersimpan.', 'ok'); return afterStudentMutation(); }); } });
   }
   $('#scl').onchange = function () { S.sel.stClass = this.value; load(); }; $('#sq').oninput = draw;
   if ($('#sadd')) $('#sadd').onclick = function () { edit(); };
@@ -6474,11 +6612,11 @@ VIEWS.students = function () {
         onOpen: function (m) { m.el.addEventListener('click', function (ev) { var b = ev.target.closest('[data-copy]'); if (!b) return; var i = $('#' + b.dataset.copy, m.el); i.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (!ok && navigator.clipboard) navigator.clipboard.writeText(i.value); toast('Tautan disalin.', 'ok'); }); } });
     });
   };
-  if ($('#sgen')) $('#sgen').onclick = function () { confirmBox('Buat akun untuk siswa yang belum punya username/password' + ($('#scl').value ? ' pada kelas terpilih' : '') + '?', function () { return api('studentsCreds', { class_id: $('#scl').value }).then(function (r) { toast(r.updated + ' akun dibuat.', 'ok'); return load(); }); }); };
+  if ($('#sgen')) $('#sgen').onclick = function () { var fCls = $('#scl').value === '__ORPHAN__' ? '' : $('#scl').value; confirmBox('Buat akun untuk siswa yang belum punya username/password' + (fCls ? ' pada kelas terpilih' : '') + '?', function () { return api('studentsCreds', { class_id: fCls }).then(function (r) { toast(r.updated + ' akun dibuat.', 'ok'); return afterStudentMutation(); }); }); };
   if ($('#simp')) $('#simp').onclick = function () {
     modal({
       title: 'Impor Siswa dari Excel / CSV', wide: 1,
-      body: '<p class="hint">Salin sel dari Excel (kolom: <b>NIS, NISN, Nama, Kelas, L/P, No HP Wali</b>) lalu tempel di bawah, atau pilih berkas .csv/.txt. Baris pertama boleh judul kolom. ' + (isA ? 'Kelas yang belum ada dibuat otomatis.' : 'Hanya kelas perwalian Anda yang diizinkan.') + ' NIS yang sudah ada akan diperbarui.</p>' +
+      body: '<p class="hint">Salin sel dari Excel (kolom: <b>NIS, NISN, Nama, Kelas, L/P, No HP Wali</b>) lalu tempel di bawah, atau pilih berkas .csv/.txt. Baris pertama boleh judul kolom. ' + (isA ? 'Kelas yang belum ada dibuat otomatis.' : 'Hanya kelas perwalian Anda yang diizinkan.') + ' NIS/nama kelas yang sudah ada akan diperbarui.</p>' +
         '<div class="grid2"><div><label>Berkas CSV/TXT</label><input type="file" id="imf" accept=".csv,.txt,.tsv" class="inp"></div><div><label>Paksa semua ke kelas (opsional)</label><select class="inp" id="imc">' + opts(editableClasses, editableClasses.length === 1 ? editableClasses[0].id : '', 'id', 'name', '— sesuai kolom Kelas —') + '</select></div></div>' +
         '<label>Tempel data</label><textarea class="inp" id="imt" rows="9" placeholder="2026001&#9;&#9;Ahmad Fauzan&#9;VII A&#9;L&#9;081234567890"></textarea><div class="hint" id="imi"></div>' +
         '<button class="btn sm" id="imtp" type="button"><i class="fa-solid fa-download"></i> Unduh template CSV</button>',
@@ -6487,7 +6625,7 @@ VIEWS.students = function () {
         $('#imt', m.el).oninput = function () { $('#imi', m.el).textContent = parseStudentText(this.value).length + ' baris terdeteksi.'; };
         $('#imtp', m.el).onclick = function () { dlBlob('template-siswa.csv', new Blob(['\ufeffNIS,NISN,Nama,Kelas,L/P,No HP Wali\n2026001,0012345678,Contoh Siswa,VII A,L,081234567890\n'], { type: 'text/csv' })); };
       },
-      onOk: function (m) { var r = parseStudentText($('#imt', m.el).value); if (!r.length) throw new Error('Tidak ada data.'); return api('studentsImport', { rows: r, class_id: $('#imc', m.el).value }).then(function (x) { toast(x.added + ' ditambah, ' + x.updated + ' diperbarui' + (x.errors.length ? ', ' + x.errors.length + ' galat' : '') + '.', x.errors.length ? 'err' : 'ok'); if (x.errors.length) alert(x.errors.join('\n')); return refreshBoot().then(load); }); }
+      onOk: function (m) { var r = parseStudentText($('#imt', m.el).value); if (!r.length) throw new Error('Tidak ada data.'); return api('studentsImport', { rows: r, class_id: $('#imc', m.el).value }).then(function (x) { toast(x.added + ' ditambah, ' + x.updated + ' diperbarui' + (x.errors.length ? ', ' + x.errors.length + ' galat' : '') + '.', x.errors.length ? 'err' : 'ok'); if (x.errors.length) alert(x.errors.join('\n')); return afterStudentMutation(); }); }
     });
   };
   c.onclick = function (ev) {
@@ -6498,7 +6636,7 @@ VIEWS.students = function () {
     if (e) edit(e.dataset.e);
     if (b) { var s = byId(b.dataset.b); safe(api('crudSave', { table: 'students', data: { id: s.id, name: s.name, class_id: s.class_id, is_blocked: !s.is_blocked } })).then(load); }
     if (p) { var s2 = byId(p.dataset.p); safe(api('crudSave', { table: 'students', data: { id: s2.id, name: s2.name, class_id: s2.class_id, exam_password: String(Math.floor(100000 + Math.random() * 900000)) } })).then(function () { toast('Password peserta direset.', 'ok'); load(); }); }
-    if (d) confirmBox('Hapus siswa ini?', function () { return api('crudDelete', { table: 'students', id: d.dataset.d }).then(load); }, 'Hapus');
+    if (d) confirmBox('Hapus siswa ini?', function () { return api('crudDelete', { table: 'students', id: d.dataset.d }).then(afterStudentMutation); }, 'Hapus');
   };
   return load();
 };
@@ -9153,6 +9291,7 @@ function finish(r) {
     state: S,
     api: api,
     clearView: clearView,
+    clearReadCaches: clearReadCaches,
     refreshBoot: refreshBoot,
     flushOfflineQueue: flushOfflineQueue,
     getQueueCount: getQueueCount,
@@ -9596,14 +9735,32 @@ function finish(r) {
     document.getElementById('hdr-install').onclick = UI.promptInstall;
     document.getElementById('hdr-refresh').onclick = function () {
       ST.memInvalidate();
-      if (navigator.onLine) {
-        Promise.all([
-          LJK.flushOfflineQueue(),
-          SE.flushOfflineQueue ? SE.flushOfflineQueue() : Promise.resolve(0)
-        ]).then(refreshSyncBadge);
+      if (!navigator.onLine) {
+        UI.toast('Menampilkan data cache offline...', 'ok');
+        go(APP.view || 'dashboard');
+        return;
       }
-      UI.toast(navigator.onLine ? 'Menyegarkan data & sinkronisasi...' : 'Menampilkan data cache offline...', 'ok');
-      go(APP.view || 'dashboard');
+      UI.toast('Menyegarkan data & sinkronisasi...', 'ok');
+      var flushP = Promise.all([
+        LJK.flushOfflineQueue(),
+        SE.flushOfflineQueue ? SE.flushOfflineQueue() : Promise.resolve(0)
+      ]);
+      flushP.then(function () {
+        return SE.clearReadCaches ? SE.clearReadCaches(true) : Promise.resolve();
+      }).then(function () {
+        if (APP.offlineOnly || !APP.token) return null;
+        return SE.refreshBoot().then(function (b) {
+          APP.boot = b;
+          APP.user = { id: b.userId || '', name: b.name, role: b.role, nip: b.nip || '' };
+          if (b.role !== 'KEPSEK' && b.role !== 'SISWA' && LJK.pullFromCloud) {
+            LJK.applyBootDefaults(b);
+            return LJK.pullFromCloud(false);
+          }
+        });
+      }).catch(function () {}).then(function () {
+        refreshSyncBadge();
+        go(APP.view || (APP.boot && APP.boot.role === 'KEPSEK' ? 'pemantauan' : 'dashboard'));
+      });
     };
     document.getElementById('hdr-theme').onclick = toggleTheme;
     document.getElementById('hdr-acc').onclick = openAccountModal;
@@ -9702,14 +9859,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.19';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.20';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.19';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.20';
     });
   }
 
