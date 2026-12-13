@@ -5695,6 +5695,24 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
       var list = getAllScored();
       return { count: list.length, mapel: S.cfg.mapel };
     },
+    getScoredResults: function () {
+      return loadLocal().then(function () {
+        return getAllScored().map(function (x) {
+          return {
+            id: String(x.id || ''),
+            studentId: String(x.studentId || ''),
+            nis: String(x.nis || ''),
+            nama: String(x.nama || ''),
+            kelas: String(x.kelas || ''),
+            mapel: String(x.mapel || ''),
+            pk: String(x.pk || 'A'),
+            tgl: String(x.tgl || ''),
+            raw: Number((x.n && x.n.tot) !== undefined ? x.n.tot : (x.fin || 0)) || 0,
+            fin: Number(x.fin !== undefined ? x.fin : 0) || 0
+          };
+        });
+      });
+    },
     views: {
       'ljk-scan': function (c) { return loadLocal().then(function () { if (!global.SEApp || global.SEApp.view === 'ljk-scan') renderScanView(c); }); },
       'ljk-kunci': function (c) { return loadLocal().then(function () { if (!global.SEApp || global.SEApp.view === 'ljk-kunci') renderKunciView(c); }); },
@@ -9317,6 +9335,383 @@ function mapGradeHeader(raw) {
 function normGradeName(s) {
   return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
+function normGradeClass(s) {
+  if (global.LjkEngine && typeof global.LjkEngine.normClassKey === 'function') return global.LjkEngine.normClassKey(s);
+  return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(KELAS|KLS)/, '').replace(/^IX/, '9').replace(/^VIII/, '8').replace(/^VII/, '7');
+}
+function normGradeMapel(s) {
+  if (global.LjkEngine && typeof global.LjkEngine.normMapelKey === 'function') return global.LjkEngine.normMapelKey(s);
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function matchLjkRowToStudent(item, students, targetClsNorm) {
+  if (!item) return null;
+  if (item.kelas && targetClsNorm && normGradeClass(item.kelas) !== targetClsNorm) return null;
+  var sid = String(item.studentId || '').trim(), nis = String(item.nis || '').trim(), nm = normGradeName(item.nama);
+  for (var i = 0; i < students.length; i++) {
+    var s = students[i];
+    if (sid && s.id === sid) return s;
+    if (nis && String(s.nis || '').trim() === nis) return s;
+    if (nm && normGradeName(s.name) === nm) return s;
+  }
+  return null;
+}
+function loadLjkScoreRows(targetTid, forceCloud) {
+  var selfUid = (S.boot && S.boot.user_id) || '';
+  var useLocal = !!(global.LjkModule && typeof global.LjkModule.getScoredResults === 'function' && (!targetTid || targetTid === selfUid || !isSup()));
+  var localJob = useLocal ? global.LjkModule.getScoredResults().catch(function () { return []; }) : Promise.resolve([]);
+  var hasSrv = !!(navigator.onLine && global.SEApi && typeof global.SEApi.hasServer === 'function' && global.SEApi.hasServer());
+  var cloudJob = hasSrv
+    ? api('ljkListScores', { teacher_id: targetTid || '' }).then(function (r) { return (r && Array.isArray(r.rows)) ? r.rows : null; }).catch(function () { return null; })
+    : Promise.resolve(null);
+  return Promise.all([localJob, cloudJob]).then(function (res) {
+    var local = res[0] || [], cloud = res[1];
+    if (cloud === null && hasSrv && useLocal && (forceCloud || !local.length) && global.LjkModule && typeof global.LjkModule.pullFromCloud === 'function') {
+      return global.LjkModule.pullFromCloud(false).then(function () {
+        return global.LjkModule.getScoredResults().catch(function () { return local; });
+      }).catch(function () { return local; });
+    }
+    var merged = [], seen = {};
+    var addRow = function (r) {
+      if (!r) return;
+      var k = r.id ? ('id:' + r.id) : ('k:' + normGradeMapel(r.mapel) + '|' + normGradeClass(r.kelas) + '|' + (r.pk || 'A') + '|' + (r.nis || normGradeName(r.nama)));
+      if (seen[k]) return;
+      seen[k] = 1;
+      merged.push(r);
+    };
+    if (useLocal) local.forEach(addRow);
+    if (Array.isArray(cloud)) cloud.forEach(addRow);
+    return merged;
+  });
+}
+function groupLjkScoreRows(rows, clsName, subjName) {
+  var targetCls = normGradeClass(clsName), targetSub = normGradeMapel(subjName), byKey = {};
+  (rows || []).forEach(function (r) {
+    var mk = normGradeMapel(r.mapel), ck = normGradeClass(r.kelas), pk = r.pk || 'A';
+    var k = mk + '|' + ck + '|' + pk;
+    if (!byKey[k]) {
+      byKey[k] = {
+        key: k, mapel: r.mapel || 'Umum', kelas: r.kelas || '', pk: pk,
+        subMatch: !!(targetSub && mk && mk === targetSub),
+        clsMatch: !ck || !targetCls || ck === targetCls,
+        items: []
+      };
+    }
+    byKey[k].items.push(r);
+  });
+  return Object.keys(byKey).map(function (k) { return byKey[k]; }).sort(function (a, b) {
+    var sa = (a.subMatch ? 2 : 0) + (a.clsMatch ? 1 : 0);
+    var sb = (b.subMatch ? 2 : 0) + (b.clsMatch ? 1 : 0);
+    if (sb !== sa) return sb - sa;
+    return (a.mapel + ' ' + a.kelas + ' ' + a.pk).localeCompare(b.mapel + ' ' + b.kelas + ' ' + b.pk, 'id', { numeric: true });
+  });
+}
+function parseManualPasteText(text, students) {
+  var lines = String(text || '').replace(/\r/g, '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+  var out = {}, byKey = {};
+  students.forEach(function (s) {
+    if (s.nis) byKey[String(s.nis).trim().toUpperCase()] = s;
+    byKey[normGradeName(s.name)] = s;
+  });
+  var seqIdx = 0, applied = 0, invalid = 0;
+  lines.forEach(function (line) {
+    var parts = line.split(/[\t;|]+/);
+    if (parts.length === 1 && /,/.test(line) && !/^\d+,\d+$/.test(line)) parts = line.split(',');
+    var targetStu = null, rawVal = '';
+    if (parts.length >= 2) {
+      var idRaw = parts[0].trim();
+      targetStu = byKey[idRaw.toUpperCase()] || byKey[normGradeName(idRaw)] || null;
+      rawVal = parts[parts.length - 1].trim();
+    } else {
+      targetStu = students[seqIdx++] || null;
+      rawVal = parts[0].trim();
+    }
+    if (!targetStu) return;
+    var num = Number(rawVal.replace(',', '.'));
+    if (rawVal === '' || isNaN(num) || num < 0 || num > 100) { invalid++; return; }
+    out[targetStu.id] = Math.round(num * 100) / 100;
+    applied++;
+  });
+  return { values: out, applied: applied, invalid: invalid };
+}
+function openPullGradeModal(G, optsArg) {
+  var optsA = optsArg || {}, dirty = optsA.dirty || {}, targetTid = optsA.teacherId || (G.sheet && G.sheet.teacher_id) || '';
+  var drawAll = optsA.drawAll || function () {}, saveNow = optsA.saveNow || function () { return Promise.resolve(); };
+  var markCfgDirty = optsA.markCfgDirty || function () {};
+  var students = G.students || [], hdr = G.header || {};
+  var targetClsName = (hdr.cls && hdr.cls.name) || '', targetSubName = (hdr.subject && hdr.subject.name) || '', targetSubId = (hdr.subject && hdr.subject.id) || '';
+  var targetClsNorm = normGradeClass(targetClsName);
+  var colList = gradeCols().map(function (k) { return { v: k.c, l: k.label }; });
+  var state = { src: 'ljk', pkgs: [], ljkRows: [], ljkGroups: [], cbtErr: '', draftManual: {} };
+
+  function loadSources(forceCloud) {
+    var pkgJob = api('pkgList').then(function (l) {
+      state.cbtErr = '';
+      state.pkgs = (l || []).filter(function (p) { return p.status !== 'DRAFT'; }).sort(function (a, b) {
+        var am = a.subject_id === targetSubId ? 1 : 0, bm = b.subject_id === targetSubId ? 1 : 0;
+        if (bm !== am) return bm - am;
+        return String(a.title || '').localeCompare(String(b.title || ''), 'id');
+      });
+    }).catch(function (e) { state.pkgs = []; state.cbtErr = (e && e.message) || 'Daftar paket CBT tidak tersedia (mode offline).'; });
+    var ljkJob = loadLjkScoreRows(targetTid, forceCloud).then(function (rows) {
+      state.ljkRows = rows || [];
+      state.ljkGroups = groupLjkScoreRows(state.ljkRows, targetClsName, targetSubName);
+    });
+    return Promise.all([pkgJob, ljkJob]);
+  }
+
+  busy(true, 'Memuat sumber nilai (LJK & CBT)…');
+  loadSources(false).then(function () {
+    busy(false);
+    var colOpts = opts(colList, 'SAS', 'v', 'l');
+    var m = modal({
+      title: 'Tarik / Isi Nilai ke Buku Nilai', wide: 1, okText: 'Isikan ke Kolom',
+      body:
+        '<div class="tabs" id="ge_tabs" style="margin-top:6px">' +
+        '<button type="button" class="on" data-src="ljk"><i class="fa-solid fa-camera"></i> Koreksi LJK</button>' +
+        '<button type="button" data-src="cbt"><i class="fa-solid fa-laptop-file"></i> CBT (Ujian Online)</button>' +
+        '<button type="button" data-src="manual"><i class="fa-solid fa-pen-to-square"></i> Tulis Sendiri</button>' +
+        '</div>' +
+        '<div class="grid2" style="margin-top:8px;align-items:end">' +
+        '<div><label>Isikan ke kolom Buku Nilai</label><select class="inp" id="ge_c">' + colOpts + '</select></div>' +
+        '<div style="padding-bottom:6px"><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="ge_ow" checked> Timpa nilai kolom yang sudah terisi</label></div>' +
+        '</div>' +
+        '<div data-sp="ljk" style="margin-top:10px">' +
+        '<p class="hint" style="margin:0 0 8px">Ambil hasil koreksi LJK (dari perangkat ini maupun Cloud Sheets) ke kolom terpilih.</p>' +
+        '<div class="grid2"><div><label>Hasil Koreksi LJK (Mapel / Kelas / Paket)</label><select class="inp" id="ge_ljk_grp"></select></div>' +
+        '<div><label>Jenis skor LJK yang diambil</label><select class="inp" id="ge_ljk_mode"><option value="fin">Nilai Akhir (sesudah Katrol / Remedial)</option><option value="raw">Nilai Awal (Murni OMR)</option></select></div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="ge_ljk_sync"><i class="fa-solid fa-rotate"></i> Muat Ulang LJK Cloud</button><span class="hint" id="ge_ljk_prev" style="margin:0"></span></div>' +
+        '</div>' +
+        '<div data-sp="cbt" class="hidden" style="margin-top:10px">' +
+        '<p class="hint" style="margin:0 0 8px">Ambil nilai akhir ujian online (CBT) siswa yang status ujiannya selesai.</p>' +
+        '<label>Paket ujian (CBT)</label><select class="inp" id="ge_p"></select>' +
+        '<div class="hint" id="ge_cbt_info" style="margin-top:6px"></div>' +
+        '</div>' +
+        '<div data-sp="manual" class="hidden" style="margin-top:10px">' +
+        '<div class="grid2"><div><label>Nama Sumber / Penilaian (Tulis Sendiri)</label><input class="inp" id="ge_m_label" placeholder="mis. Ulangan Harian 1 / Praktik / Tugas Proyek"></div>' +
+        '<div><label>Tanggal Kolom (opsional, dd/mm)</label><input class="inp" id="ge_m_date" maxlength="8" placeholder="mis. 15/12"></div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 8px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px">' +
+        '<span style="font-size:12px;font-weight:700">Isi Cepat:</span>' +
+        '<input type="number" min="0" max="100" class="inp sm" id="ge_m_uni" placeholder="Nilai (0-100)" style="width:110px">' +
+        '<button type="button" class="btn sm" id="ge_m_fill_empty">Isi Kosong</button>' +
+        '<button type="button" class="btn sm" id="ge_m_fill_all">Isi Semua</button>' +
+        '<button type="button" class="btn sm" id="ge_m_paste_btn"><i class="fa-solid fa-paste"></i> Tempel Daftar</button>' +
+        '<span class="hint" id="ge_m_stat" style="margin:0 0 0 auto"></span></div>' +
+        '<div id="ge_m_paste_box" class="hidden" style="margin-bottom:8px">' +
+        '<textarea class="inp" id="ge_m_paste" rows="3" placeholder="Tempel satu angka per baris sesuai urutan siswa (mis. 85&#10;90&#10;78) atau format NIS/Nama;Nilai"></textarea>' +
+        '<div style="margin-top:6px;display:flex;gap:8px;align-items:center"><button type="button" class="btn sm btn-p" id="ge_m_paste_go">Terapkan Tempelen</button><span class="hint" style="margin:0">Mendukung salinan kolom langsung dari Excel / WhatsApp.</span></div></div>' +
+        '<div class="tw" style="max-height:260px;overflow:auto"><table class="tb"><thead><tr><th style="width:36px">No</th><th style="width:86px">NIS</th><th>Nama Siswa</th><th class="c" style="width:80px">Saat Ini</th><th class="c" style="width:110px">Nilai Baru</th></tr></thead><tbody id="ge_m_tb"></tbody></table></div>' +
+        '</div>',
+      onOpen: function (mm) {
+        var el = mm.el;
+        function renderCbt() {
+          var sel = $('#ge_p', el);
+          sel.innerHTML = opts(state.pkgs.map(function (p) {
+            return { v: p.id, l: (p.subject_id === targetSubId ? '★ ' : '') + p.title + ' — ' + p.subject_name + ' [' + p.status + ']' };
+          }), '', 'v', 'l', '— pilih paket CBT —');
+          $('#ge_cbt_info', el).textContent = state.cbtErr || (state.pkgs.length ? (state.pkgs.length + ' paket ujian tersedia. Paket bertanda ★ sesuai mata pelajaran aktif.') : 'Belum ada paket ujian aktif/selesai.');
+        }
+        function activeLjkItems() {
+          var val = $('#ge_ljk_grp', el).value;
+          if (!val) return [];
+          if (val === '__ALL_MATCH__') {
+            var arr = [];
+            state.ljkGroups.forEach(function (g) { if (g.clsMatch && g.subMatch) arr = arr.concat(g.items); });
+            if (!arr.length) state.ljkGroups.forEach(function (g) { if (g.clsMatch) arr = arr.concat(g.items); });
+            return arr;
+          }
+          var g = state.ljkGroups.filter(function (x) { return x.key === val; })[0];
+          return g ? g.items : [];
+        }
+        function renderLjkPreview() {
+          var items = activeLjkItems(), matched = 0, sample = [];
+          var seenStu = {};
+          items.forEach(function (it) {
+            var s = matchLjkRowToStudent(it, students, targetClsNorm);
+            if (s && !seenStu[s.id]) { seenStu[s.id] = 1; matched++; if (sample.length < 3) sample.push(s.name + ' (' + Math.round(Number(it.fin) || 0) + ')'); }
+          });
+          $('#ge_ljk_prev', el).textContent = !state.ljkGroups.length
+            ? 'Belum ada hasil Koreksi LJK yang tersimpan/tersinkron.'
+            : (matched + ' dari ' + students.length + ' siswa kelas ' + (targetClsName || '-') + ' cocok' + (sample.length ? ' — mis. ' + sample.join(', ') : '.'));
+        }
+        function renderLjk() {
+          var grps = state.ljkGroups, hasMatch = grps.filter(function (g) { return g.clsMatch && g.subMatch; }).length > 1;
+          var list = (hasMatch ? [{ v: '__ALL_MATCH__', l: '★ Semua hasil LJK ' + (targetSubName || '') + ' (' + (targetClsName || '') + ')' }] : [])
+            .concat(grps.map(function (g) {
+              return { v: g.key, l: (g.subMatch && g.clsMatch ? '★ ' : '') + g.mapel + ' — ' + (g.kelas || 'Tanpa Kelas') + ' · Paket ' + g.pk + ' (' + g.items.length + ' siswa)' };
+            }));
+          var def = list[0] && (grps[0] && grps[0].clsMatch) ? list[0].v : '';
+          $('#ge_ljk_grp', el).innerHTML = opts(list, def, 'v', 'l', list.length ? '— pilih hasil LJK —' : '— belum ada hasil LJK —');
+          renderLjkPreview();
+        }
+        function curCode() { return $('#ge_c', el).value; }
+        function refreshManualStat() {
+          var filled = $$('.ge-mi', el).filter(function (inp) { return inp.value.trim() !== ''; }).length;
+          $('#ge_m_stat', el).textContent = filled + ' / ' + students.length + ' siswa terisi';
+        }
+        function renderManualRows(keepDraft) {
+          var code = curCode();
+          var dMap = (G.sheet && G.sheet.config && G.sheet.config.dates) || {};
+          if (!keepDraft) $('#ge_m_date', el).value = dMap[code] || '';
+          var tbody = students.map(function (s, idx) {
+            var cur = (s.scores || {})[code];
+            var curStr = (cur === undefined || cur === null || cur === '') ? '–' : esc(cur);
+            var val = (keepDraft && Object.prototype.hasOwnProperty.call(state.draftManual, s.id)) ? state.draftManual[s.id] : ((cur === undefined || cur === null) ? '' : String(cur));
+            return '<tr><td class="c">' + (idx + 1) + '</td><td>' + esc(s.nis || '-') + '</td><td><b>' + esc(s.name) + '</b></td><td class="c hint">' + curStr + '</td><td class="c"><input type="text" inputmode="decimal" class="inp sm ge-mi" data-sid="' + s.id + '" value="' + esc(val) + '" placeholder="0-100" style="width:90px;text-align:center"></td></tr>';
+          }).join('');
+          $('#ge_m_tb', el).innerHTML = tbody || '<tr><td colspan="5" class="empty">Belum ada siswa pada kelas ini.</td></tr>';
+          refreshManualStat();
+        }
+        function switchTab(src) {
+          state.src = src;
+          $$('#ge_tabs button', el).forEach(function (b) { b.classList.toggle('on', b.dataset.src === src); });
+          $$('[data-sp]', el).forEach(function (p) { p.classList.toggle('hidden', p.dataset.sp !== src); });
+        }
+
+        renderLjk();
+        renderCbt();
+        renderManualRows(false);
+        if (!state.ljkGroups.length && state.pkgs.length) switchTab('cbt');
+
+        $('#ge_tabs', el).onclick = function (ev) { var b = ev.target.closest('button[data-src]'); if (b) switchTab(b.dataset.src); };
+        $('#ge_c', el).onchange = function () { state.draftManual = {}; renderManualRows(false); };
+        $('#ge_ljk_grp', el).onchange = renderLjkPreview;
+        $('#ge_ljk_sync', el).onclick = function () {
+          var b = this; b.disabled = true; b.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Menyinkronkan…';
+          loadSources(true).then(function () { renderLjk(); renderCbt(); toast('Sumber nilai LJK & CBT diperbarui.', 'ok'); })
+            .catch(function (e) { toast((e && e.message) || 'Gagal memuat ulang.', 'err'); })
+            .then(function () { b.disabled = false; b.innerHTML = '<i class="fa-solid fa-rotate"></i> Muat Ulang LJK Cloud'; });
+        };
+        $('#ge_m_tb', el).addEventListener('input', function (ev) {
+          var t = ev.target; if (!t.classList || !t.classList.contains('ge-mi')) return;
+          state.draftManual[t.dataset.sid] = t.value;
+          var raw = t.value.replace(',', '.').trim(), num = Number(raw);
+          t.style.background = (raw !== '' && (isNaN(num) || num < 0 || num > 100)) ? '#fee2e2' : '';
+          refreshManualStat();
+        });
+        $('#ge_m_tb', el).addEventListener('keydown', function (ev) {
+          var t = ev.target; if (!t.classList || !t.classList.contains('ge-mi')) return;
+          if (ev.key === 'Enter' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            var list = $$('.ge-mi', el), i = list.indexOf(t), nxt = list[ev.key === 'ArrowUp' ? i - 1 : i + 1];
+            if (nxt) { nxt.focus(); nxt.select(); }
+          }
+        });
+        function fillUniform(onlyEmpty) {
+          var raw = $('#ge_m_uni', el).value.replace(',', '.').trim(), num = Number(raw);
+          if (raw === '' || isNaN(num) || num < 0 || num > 100) return toast('Masukkan nilai seragam antara 0 sampai 100.', 'err');
+          var n = 0;
+          $$('.ge-mi', el).forEach(function (inp) {
+            if (onlyEmpty && inp.value.trim() !== '') return;
+            inp.value = String(num); inp.style.background = ''; state.draftManual[inp.dataset.sid] = inp.value; n++;
+          });
+          refreshManualStat();
+          toast(n + ' siswa diisi nilai ' + num + '.', 'ok');
+        }
+        $('#ge_m_fill_empty', el).onclick = function () { fillUniform(true); };
+        $('#ge_m_fill_all', el).onclick = function () { fillUniform(false); };
+        $('#ge_m_paste_btn', el).onclick = function () { $('#ge_m_paste_box', el).classList.toggle('hidden'); };
+        $('#ge_m_paste_go', el).onclick = function () {
+          var res = parseManualPasteText($('#ge_m_paste', el).value, students);
+          if (!res.applied) return toast('Tidak ada nilai valid (0–100) yang terbaca.', 'err');
+          $$('.ge-mi', el).forEach(function (inp) {
+            if (Object.prototype.hasOwnProperty.call(res.values, inp.dataset.sid)) {
+              inp.value = String(res.values[inp.dataset.sid]); inp.style.background = ''; state.draftManual[inp.dataset.sid] = inp.value;
+            }
+          });
+          refreshManualStat();
+          toast(res.applied + ' nilai diterapkan' + (res.invalid ? ' (' + res.invalid + ' baris dilewati)' : '') + '.', 'ok');
+        };
+      },
+      onOk: function (mm) {
+        var el = mm.el, code = $('#ge_c', el).value, overwrite = $('#ge_ow', el).checked;
+        if (state.src === 'cbt') {
+          var pid = $('#ge_p', el).value; if (!pid) throw new Error('Pilih paket ujian CBT terlebih dahulu.');
+          return api('gradeFromExam', { package_id: pid }).then(function (r) {
+            var n = 0;
+            students.forEach(function (s) {
+              s.scores = s.scores || {};
+              if (r.scores[s.id] === undefined) return;
+              if (!overwrite && s.scores[code] !== undefined && s.scores[code] !== null && s.scores[code] !== '') return;
+              s.scores[code] = r.scores[s.id]; dirty[s.id] = 1; n++;
+            });
+            if (!n) throw new Error('Tidak ada nilai siswa kelas ini pada paket CBT tersebut.');
+            drawAll();
+            return saveNow().then(function (sv) {
+              toast(n + ' nilai CBT (“' + r.title + '”) diisikan ke kolom ' + code + (sv && sv.offlineQueued ? ' (tersimpan offline).' : '.'), 'ok');
+            });
+          });
+        }
+        if (state.src === 'ljk') {
+          var grpKey = $('#ge_ljk_grp', el).value; if (!grpKey) throw new Error('Pilih hasil Koreksi LJK terlebih dahulu.');
+          var scoreMode = $('#ge_ljk_mode', el).value || 'fin';
+          var pool = [];
+          if (grpKey === '__ALL_MATCH__') {
+            state.ljkGroups.forEach(function (g) { if (g.clsMatch && g.subMatch) pool = pool.concat(g.items); });
+            if (!pool.length) state.ljkGroups.forEach(function (g) { if (g.clsMatch) pool = pool.concat(g.items); });
+          } else {
+            var gSel = state.ljkGroups.filter(function (g) { return g.key === grpKey; })[0];
+            pool = gSel ? gSel.items : [];
+          }
+          var n = 0, usedStu = {};
+          pool.forEach(function (it) {
+            var stu = matchLjkRowToStudent(it, students, targetClsNorm);
+            if (!stu || usedStu[stu.id]) return;
+            usedStu[stu.id] = 1;
+            stu.scores = stu.scores || {};
+            if (!overwrite && stu.scores[code] !== undefined && stu.scores[code] !== null && stu.scores[code] !== '') return;
+            var val = Math.max(0, Math.min(100, Math.round(Number(scoreMode === 'raw' ? it.raw : it.fin) || 0)));
+            stu.scores[code] = val; dirty[stu.id] = 1; n++;
+          });
+          if (!n) throw new Error('Tidak ada nilai LJK yang cocok atau perlu diperbarui pada kolom ' + code + '.');
+          drawAll();
+          return saveNow().then(function (sv) {
+            toast(n + ' nilai Koreksi LJK diisikan ke kolom ' + code + (sv && sv.offlineQueued ? ' (tersimpan offline).' : '.'), 'ok');
+          });
+        }
+        // Sumber Tulis Sendiri
+        var inputs = $$('.ge-mi', el), bad = [], parsedMap = {};
+        inputs.forEach(function (inp) {
+          var raw = inp.value.replace(',', '.').trim();
+          if (raw === '') { parsedMap[inp.dataset.sid] = null; return; }
+          var num = Number(raw);
+          if (isNaN(num) || num < 0 || num > 100) {
+            var nmStu = (students.filter(function (x) { return x.id === inp.dataset.sid; })[0] || {}).name || inp.dataset.sid;
+            bad.push(nmStu);
+          } else parsedMap[inp.dataset.sid] = Math.round(num * 100) / 100;
+        });
+        if (bad.length) throw new Error('Nilai harus angka 0–100 (periksa: ' + bad.slice(0, 3).join(', ') + ').');
+        var touched = 0;
+        students.forEach(function (s) {
+          s.scores = s.scores || {};
+          var v = parsedMap[s.id], prev = s.scores[code], hasPrev = prev !== undefined && prev !== null && prev !== '';
+          if (v === null) {
+            if (overwrite && hasPrev) { delete s.scores[code]; dirty[s.id] = 1; touched++; }
+          } else {
+            if (!overwrite && hasPrev) return;
+            if (Number(prev) !== Number(v) || !hasPrev) { s.scores[code] = v; dirty[s.id] = 1; touched++; }
+          }
+        });
+        var dtVal = ($('#ge_m_date', el).value || '').trim();
+        G.sheet.config = G.sheet.config || {};
+        var datesObj = G.sheet.config.dates || (G.sheet.config.dates = {});
+        var dtChanged = dtVal !== String(datesObj[code] || '');
+        if (dtChanged) {
+          if (dtVal) datesObj[code] = dtVal; else delete datesObj[code];
+          markCfgDirty();
+        }
+        if (!touched && !dtChanged) throw new Error('Belum ada perubahan nilai atau tanggal pada kolom ' + code + '.');
+        var srcName = ($('#ge_m_label', el).value || '').trim();
+        drawAll();
+        return saveNow().then(function (sv) {
+          toast((touched ? touched + ' nilai manual' : 'Tanggal kolom') + (srcName ? ' (“' + srcName + '”)' : '') + ' diterapkan ke ' + code + (sv && sv.offlineQueued ? ' (tersimpan offline).' : '.'), 'ok');
+        });
+      }
+    });
+  }).catch(function (e) {
+    busy(false);
+    toast((e && e.message) || 'Gagal membuka pengisian nilai.', 'err');
+  });
+}
 function downloadGradeTemplate(G) {
   return withLibs(['xlsx'], function () { return !!window.XLSX; }, 'Excel', function () {
     var cols = gradeCols();
@@ -9478,7 +9873,7 @@ VIEWS.grades = function () {
   var defT = ro && !saved.t && tList[0] ? tList[0].id : (saved.t || '');
   var H0 = { school: sch, teacher: { name: S.boot.name, nip: S.boot.nip || '' }, cls: { name: '', homeroom: '', homeroom_nip: '' }, subject: { name: '' }, academic_year: sch.academic_year || '', semester: sch.semester || 'Ganjil', kkm: (S.boot.settings || {}).kkm_default || 75 };
   var actHtml = '<span class="hint" id="g_stat" style="margin:0 6px 0 0"></span>' +
-    (ro ? '' : '<button class="btn" id="g_exam" disabled><i class="fa-solid fa-link"></i> Tarik dari Ujian</button><button class="btn" id="g_tpl" disabled><i class="fa-solid fa-download"></i> Template Excel</button><button class="btn btn-g" id="g_imp" disabled><i class="fa-solid fa-upload"></i> Impor Excel</button>') +
+    (ro ? '' : '<button class="btn" id="g_exam" disabled><i class="fa-solid fa-link"></i> Tarik Nilai</button><button class="btn" id="g_tpl" disabled><i class="fa-solid fa-download"></i> Template Excel</button><button class="btn btn-g" id="g_imp" disabled><i class="fa-solid fa-upload"></i> Impor Excel</button>') +
     '<button class="btn" id="g_xl" disabled><i class="fa-solid fa-file-excel"></i> Excel</button><button class="btn" id="g_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button>' +
     (ro ? '' : '<button class="btn btn-p" id="g_sv" disabled><i class="fa-solid fa-floppy-disk"></i> Simpan</button>');
   c.innerHTML = '<div id="g_root">' + pageHead('Penilaian', sup ? 'Daftar nilai formatif, sumatif lingkup materi, dan SAS. Pilih Guru, Kelas, dan Mapel untuk meninjau.' : 'Daftar nilai formatif, sumatif lingkup materi, dan sumatif akhir semester. Identitas guru, sekolah, tahun ajaran, dan KKM terisi otomatis dari akun Anda.', actHtml) +
@@ -9576,21 +9971,13 @@ VIEWS.grades = function () {
   $('#g_pr').onclick = function () { saveNow().then(function () { printHtml(exportHtml(), true, 'Daftar-Nilai-' + G.header.subject.name + '-' + G.header.cls.name); }); };
   $('#g_xl').onclick = function () { exportXls('Daftar-Nilai-' + G.header.subject.name + '-' + G.header.cls.name, exportHtml()); };
   if ($('#g_exam')) $('#g_exam').onclick = function () {
-    api('pkgList').then(function (l) {
-      var rel = l.filter(function (p) { return p.status !== 'DRAFT'; });
-      var colOpts = opts(gradeCols().map(function (k) { return { v: k.c, l: k.label }; }), 'S1', 'v', 'l');
-      modal({
-        title: 'Tarik Nilai dari Hasil Ujian (CBT)', okText: 'Isikan ke Kolom',
-        body: '<p class="hint" style="margin-top:12px">Nilai akhir ujian setiap siswa diisikan ke kolom yang dipilih. Siswa yang belum selesai ujian dibiarkan. Nilai tetap dapat diedit.</p><label>Paket ujian</label><select class="inp" id="ge_p">' + opts(rel.map(function (p) { return { v: p.id, l: p.title + ' — ' + p.subject_name + ' [' + p.status + ']' }; }), '', 'v', 'l', '— pilih paket —') + '</select><label>Isikan ke kolom</label><select class="inp" id="ge_c">' + colOpts + '</select>',
-        onOk: function () {
-          var pid = $('#ge_p').value, code = $('#ge_c').value; if (!pid) throw new Error('Pilih paket ujian.');
-          return api('gradeFromExam', { package_id: pid }).then(function (r) {
-            var n = 0; G.students.forEach(function (s) { if (r.scores[s.id] !== undefined) { s.scores[code] = r.scores[s.id]; dirty[s.id] = 1; n++; } });
-            if (!n) throw new Error('Tidak ada nilai siswa kelas ini pada paket tersebut.');
-            drawAll(); later(); toast(n + ' nilai dari “' + r.title + '” diisikan.', 'ok');
-          });
-        }
-      });
+    if (!G) return;
+    openPullGradeModal(G, {
+      dirty: dirty,
+      teacherId: $('#g_t') ? $('#g_t').value : '',
+      drawAll: drawAll,
+      saveNow: saveNow,
+      markCfgDirty: function () { cfgDirty = true; }
     });
   };
   /* ---- interaksi tabel ---- */
@@ -10937,14 +11324,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.22';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.23';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.22';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.23';
     });
   }
 
