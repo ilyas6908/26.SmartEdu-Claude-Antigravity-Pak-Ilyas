@@ -6767,11 +6767,24 @@ function usersImportResult(r) {
     }
   });
 }
-function formatUserClasses(val) {
+function formatUserClasses(val, preLabel) {
   var raw = String(val || '').trim();
   if (!raw) return '<span class="hint">Otomatis (Jadwal/Wali)</span>';
   if (/^(ALL|SEMUA|\*)$/i.test(raw)) return badge('Semua Kelas', 'green');
-  var names = raw.split(/[,;|]+/).map(function (x) { return className(x.trim()); }).filter(function (x) { return x && x !== '-'; });
+  var pre = String(preLabel || '').trim();
+  if (pre && pre !== 'Belum dipilih' && pre !== 'Otomatis' && pre !== 'Otomatis (Jadwal/Wali)') {
+    return esc(pre);
+  }
+  var tokens = raw.split(/[,;|]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var names = [], unknownCount = 0;
+  tokens.forEach(function (tok) {
+    var nm = className(tok);
+    if (nm && nm !== '-') names.push(nm);
+    else if (/^[a-f0-9-]{8,}$/i.test(tok)) unknownCount++;
+    else names.push(tok);
+  });
+  if (unknownCount && !names.length) return '<span class="hint">' + unknownCount + ' kelas (diatur Admin)</span>';
+  if (unknownCount) return esc(names.join(', ')) + ' <span class="hint">(+' + unknownCount + ' kelas lain)</span>';
   return names.length ? esc(names.join(', ')) : esc(raw);
 }
 VIEWS.users = function () {
@@ -6901,7 +6914,7 @@ VIEWS.teachers = function () {
         if (!r.jp_count) return '<span class="hint">Belum ada jadwal</span>';
         return '<div>' + r.subjects.map(function (s) { return badge(s, 'blue'); }).join(' ') + '</div><div class="hint" style="margin:3px 0 0">' + esc(r.schedule_classes.join(', ')) + ' (' + r.jp_count + ' JP/pek)</div>';
       } },
-      { h: 'Kelas Tanggung Jawab', f: function (r) { return r._scopeUnknown ? '<span class="hint">Perlu update GAS</span>' : formatUserClasses(r.assigned_classes); } }
+      { h: 'Kelas Tanggung Jawab', f: function (r) { return r._scopeUnknown ? '<span class="hint">Perlu update GAS</span>' : formatUserClasses(r.assigned_classes, r.assigned_label); } }
     ];
     if (sup) {
       cols.push({ h: 'Status', f: function (r) { return badge(r.is_active ? 'Aktif' : 'Nonaktif', r.is_active ? 'green' : 'gray') + (r.has_ljk_pin ? '<div style="margin-top:3px">' + badge('PIN LJK', 'amber') + '</div>' : ''); } });
@@ -11324,14 +11337,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.23';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.2.24';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.23';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.2.24';
     });
   }
 
