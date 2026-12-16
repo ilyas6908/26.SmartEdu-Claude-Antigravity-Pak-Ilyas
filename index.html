@@ -839,11 +839,460 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
 .jd-brr td { background: #fffbeb; color: #92400e; font-weight: 700; text-align: center; letter-spacing: 0.06em; font-size: 11px; padding: 6px; }
 .jd-br { letter-spacing: 0.04em; }
 
+/* ============================================================================
+   PORTAL BAR ATAS, CALENDAR GRID 1 BULAN, LOGO SLIDER & FLOATING WHATSAPP CTA
+   ============================================================================ */
+.hdr-portals {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  flex-shrink: 0;
+}
+.hdr-portals-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hdr-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  min-height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--bd-strong);
+  background: var(--surface-2);
+  color: var(--tx);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.hdr-portal-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.hdr-portal-pill.tone-indigo { border-color: rgba(79, 70, 229, 0.28); color: #3730a3; background: rgba(79, 70, 229, 0.08); }
+.hdr-portal-pill.tone-indigo:hover { background: rgba(79, 70, 229, 0.16); border-color: #4f46e5; }
+.hdr-portal-pill.tone-sky { border-color: rgba(11, 143, 214, 0.3); color: #0369a1; background: rgba(11, 143, 214, 0.09); }
+.hdr-portal-pill.tone-sky:hover { background: rgba(11, 143, 214, 0.17); border-color: #0b8fd6; }
+.hdr-portal-pill.tone-emerald { border-color: rgba(5, 150, 105, 0.3); color: #047857; background: rgba(5, 150, 105, 0.09); }
+.hdr-portal-pill.tone-emerald:hover { background: rgba(5, 150, 105, 0.17); border-color: #059669; }
+[data-theme="dark"] .hdr-portal-pill.tone-indigo { color: #c7d2fe; background: rgba(99, 102, 241, 0.16); }
+[data-theme="dark"] .hdr-portal-pill.tone-sky { color: #bae6fd; background: rgba(14, 165, 233, 0.16); }
+[data-theme="dark"] .hdr-portal-pill.tone-emerald { color: #a7f3d0; background: rgba(16, 185, 129, 0.16); }
+
+.hdr-portal-dd { display: none; position: relative; }
+.hdr-portal-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 224px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--bd);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hdr-portal-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--tx);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+.hdr-portal-menu a:hover { background: var(--surface-2); color: var(--p); }
+@media (max-width: 1180px) {
+  .hdr-portals-inline { display: none; }
+  .hdr-portal-dd { display: inline-flex; }
+}
+@media (max-width: 480px) {
+  .hdr-portal-lbl { display: none; }
+}
+
+/* Calendar Grid 1 Bulan Interaktif Modern (Min–Sab, 7 kolom) */
+.cal1m {
+  background: var(--surface);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.cal1m-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.cal1m-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+  margin: 0;
+}
+.cal1m-sub { font-size: 11.5px; color: var(--mu); margin-top: 1px; }
+.cal1m-nav { display: inline-flex; align-items: center; gap: 6px; }
+.cal1m-arrow { width: 32px; min-width: 32px; padding: 0; }
+.cal1m-dow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.cal1m-dow > div {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mu);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 0;
+}
+.cal1m-dow > div.is-sun { color: #dc2626; }
+.cal1m-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+button.cal1m-day {
+  position: relative;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--tx);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  transition: all 0.18s ease;
+}
+button.cal1m-day:hover {
+  background: rgba(79, 70, 229, 0.11);
+  border-color: rgba(79, 70, 229, 0.35);
+  transform: translateY(-1px);
+}
+button.cal1m-day.is-out {
+  opacity: 0.42;
+  background: transparent;
+}
+button.cal1m-day.is-sun:not(.is-selected) { color: #dc2626; }
+button.cal1m-day.is-hol:not(.is-selected) { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+button.cal1m-day.is-cb:not(.is-selected) { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+button.cal1m-day.is-ls:not(.is-selected) { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+button.cal1m-day.is-today:not(.is-selected) {
+  border-color: var(--p);
+  background: rgba(79, 70, 229, 0.08);
+  color: var(--p);
+  font-weight: 800;
+}
+[data-theme="dark"] button.cal1m-day.is-hol:not(.is-selected) { background: rgba(239, 68, 68, 0.22); color: #fecaca; border-color: rgba(239, 68, 68, 0.4); }
+[data-theme="dark"] button.cal1m-day.is-cb:not(.is-selected) { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
+[data-theme="dark"] button.cal1m-day.is-ls:not(.is-selected) { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.4); }
+button.cal1m-day.is-selected,
+button.cal1m-day.is-selected:hover {
+  background: var(--p);
+  border-color: var(--p);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.34);
+  transform: translateY(-1px);
+  opacity: 1;
+}
+.cal1m-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--sky);
+}
+button.cal1m-day.is-hol .cal1m-dot { background: #dc2626; }
+button.cal1m-day.is-cb .cal1m-dot { background: #d97706; }
+button.cal1m-day.is-ls .cal1m-dot { background: #9333ea; }
+button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
+
+.cal1m-detail {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--bd);
+}
+.cal1m-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cal1m-detail-lbl { font-size: 11px; color: var(--mu); font-weight: 600; }
+.cal1m-detail-date { font-size: 14px; font-weight: 700; color: var(--tx); }
+.cal1m-evlist { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.cal1m-evrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Infinite Logo Slider (CSS Marquee + Gradient Edge Mask + Hover Pause) */
+.logo-slider-wrap {
+  background: var(--surface);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  margin: 14px 0;
+  overflow: hidden;
+}
+.logo-slider-wrap.is-compact { padding: 10px 12px; margin: 14px 0 0; }
+.logo-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mu);
+}
+.logo-slider-head span { display: inline-flex; align-items: center; gap: 6px; color: var(--tx); }
+.logo-slider-head small { font-size: 11px; font-weight: 500; color: var(--mu); }
+.logo-marquee {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  padding: 4px 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+}
+.logo-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: seLogoMarquee var(--marquee-dur, 34s) linear infinite;
+  will-change: transform;
+}
+.logo-marquee:hover .logo-marquee-track,
+.logo-marquee:focus-within .logo-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes seLogoMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.logo-marquee-group {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding-right: 12px;
+  flex-shrink: 0;
+}
+.logo-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--bd);
+  background: var(--surface-2);
+  color: var(--tx);
+  text-decoration: none;
+  min-width: 188px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.logo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--p);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.logo-card-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.logo-card-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+  background: var(--p);
+}
+.logo-card-ico.tone-sky { background: #0284c7; }
+.logo-card-ico.tone-indigo { background: #4f46e5; }
+.logo-card-ico.tone-emerald { background: #059669; }
+.logo-card-ico.tone-amber { background: #d97706; }
+.logo-card-ico.tone-purple { background: #7c3aed; }
+.logo-card-ico.tone-blue { background: #2563eb; }
+.logo-card-txt { display: flex; flex-direction: column; min-width: 0; }
+.logo-card-txt b { font-size: 12.5px; line-height: 1.2; white-space: nowrap; }
+.logo-card-txt span { font-size: 10.5px; color: var(--mu); white-space: nowrap; }
+
+/* Floating WhatsApp CTA Pojok Kanan Bawah */
+.wa-cta {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + var(--sab));
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.wa-fab {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: #25d366;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.42);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.wa-fab:hover {
+  background: #1ebe5b;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 30px rgba(37, 211, 102, 0.5);
+}
+.wa-cta.is-open .wa-fab {
+  background: #0f172a;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.32);
+}
+.wa-fab-ico { display: inline-flex; align-items: center; justify-content: center; }
+.wa-ico-close { display: none; }
+.wa-cta.is-open .wa-ico-open { display: none; }
+.wa-cta.is-open .wa-ico-close { display: inline-flex; }
+.wa-fab-pulse {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #fff;
+}
+.wa-cta.is-open .wa-fab-pulse { display: none; }
+.wa-bubble {
+  width: min(334px, calc(100vw - 28px));
+  background: var(--surface);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: pop 0.18s ease;
+}
+.wa-b-head {
+  background: linear-gradient(135deg, #075e54, #128c7e);
+  color: #fff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wa-b-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.wa-b-head b { display: block; font-size: 13.5px; line-height: 1.2; color: #fff; }
+.wa-b-head span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #dcfce7; }
+.wa-online-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; }
+.wa-b-close {
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.wa-b-close:hover { background: rgba(255, 255, 255, 0.28); }
+.wa-b-body { padding: 12px 14px 14px; }
+.wa-msg {
+  background: var(--surface-2);
+  border: 1px solid var(--bd);
+  border-radius: 12px 12px 12px 4px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-bottom: 9px;
+}
+.wa-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.wa-chip {
+  border: 1px solid rgba(37, 211, 102, 0.35);
+  background: rgba(37, 211, 102, 0.09);
+  color: #047857;
+  border-radius: 99px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.wa-chip:hover { background: rgba(37, 211, 102, 0.18); }
+[data-theme="dark"] .wa-chip { color: #86efac; }
+.wa-send-btn {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #25d366;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.wa-send-btn:hover { background: #1ebe5b; transform: translateY(-1px); }
+@media (max-width: 959px) {
+  .wa-cta { right: 14px; bottom: calc(74px + var(--sab)); }
+}
+
 /* Print Area */
 #print-area { display: none; }
 @media print {
   html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; margin: 0 !important; background: #fff !important; }
   body > *:not(#print-area) { display: none !important; }
+  #wa-cta-root, .hdr-portals { display: none !important; }
   #print-area { display: block !important; position: static !important; overflow: visible !important; height: auto !important; max-height: none !important; width: 100% !important; color: #000; background: #fff; }
   #print-area table { page-break-inside: auto; border-collapse: collapse; width: 100%; font-size: 11px; }
   #print-area tr { page-break-inside: avoid; break-inside: avoid; }
@@ -1356,6 +1805,11 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     'arrow-up': '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
     'arrow-down': '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
     'xmark': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+    'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    'building': '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+    'message-circle': '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    'whatsapp': '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.5 8.8c.2-.5.4-.5.6-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.4.5c-.1.1-.2.3-.1.5.3.6.9 1.4 1.8 1.9.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .7-.4 1.3-1.1 1.6-.6.2-1.4.2-2.6-.3-1.6-.7-2.9-2.1-3.5-3.6-.5-1.1-.4-1.9-.1-2.6z"/>',
     'flag': '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
     'id-card': '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4"/><path d="M14 14h4"/>',
     'paper-plane': '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
@@ -1389,9 +1843,8 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     'clipboard': 'clipboard-list',
     'link': 'cloud-check',
     'google': 'cloud-check',
-    'whatsapp': 'paper-plane',
     'pause': 'clock-rotate-left',
-    'arrow-up-right-from-square': 'arrow-right'
+    'arrow-up-right-from-square': 'external-link'
   };
 
   function ico(name, size) {
@@ -1578,6 +2031,366 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     return '<div class="card"><h3>' + ico('smartphone', 16) + ' Pasang di Multi-Device (HP, Tablet, iOS, PC)</h3><p class="hint" style="margin-top:6px">' + msg + '</p></div>';
   }
 
+  /* ============================================================================
+     KOMPONEN EKOSISTEM BAR ATAS, CALENDAR GRID 1 BULAN, LOGO SLIDER & WA CTA
+     ============================================================================ */
+  var PORTALS = [
+    { id: 'asn', label: 'ASN DIGITAL', desc: 'Portal Layanan ASN BKN', url: 'https://asndigital.bkn.go.id/', icon: 'user-shield', tone: 'indigo' },
+    { id: 'gtk', label: 'INFO GTK', desc: 'Info Validasi Tunjangan & GTK', url: 'https://info.gtk.kemendikdasmen.go.id/', icon: 'chalkboard-user', tone: 'sky' },
+    { id: 'rpk', label: 'Rumah Pendidikan', desc: 'Portal Rumah Pendidikan Kemendikdasmen', url: 'https://rumah.pendidikan.go.id/', icon: 'school', tone: 'emerald' }
+  ];
+
+  var CAL_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var CAL_DAYS_FULL = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var CAL_DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+  function calYmd(dt) {
+    return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+  }
+
+  /**
+   * Render sistem Calendar Grid 1 bulan interaktif berdesain modern (Min–Sab, 7 kolom).
+   * @param {HTMLElement|string} target Container element atau selector CSS.
+   * @param {object} [opts] { year, month, selectedDate, eventsMap, fiveDayWeek, onSelect, showDetail, actionHtml }
+   */
+  function calendarGrid1M(target, opts) {
+    var root = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!root) return null;
+    opts = opts || {};
+    var now = new Date();
+    var todayKey = calYmd(now);
+    var initDate = opts.selectedDate && /^\d{4}-\d{2}-\d{2}$/.test(opts.selectedDate)
+      ? opts.selectedDate
+      : todayKey;
+    var parts = initDate.split('-');
+    var state = {
+      year: opts.year !== undefined ? Number(opts.year) : Number(parts[0]),
+      month: opts.month !== undefined ? Number(opts.month) : (Number(parts[1]) - 1),
+      selected: initDate,
+      eventsMap: opts.eventsMap || {},
+      fiveDayWeek: !!opts.fiveDayWeek
+    };
+
+    function shiftMonth(delta) {
+      var d = new Date(state.year, state.month + delta, 1);
+      state.year = d.getFullYear();
+      state.month = d.getMonth();
+      render();
+    }
+
+    function renderDetail() {
+      if (opts.showDetail === false) return '';
+      var p = state.selected.split('-');
+      var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      var evs = state.eventsMap[state.selected] || [];
+      var hol = evs.filter(function (e) { return e.is_holiday; })[0];
+      var dow = dt.getDay();
+      var isWeekend = dow === 0 || (state.fiveDayWeek && dow === 6);
+      var statusBadge = hol
+        ? '<span class="badge b-red">' + esc(hol.title || 'Hari Libur') + '</span>'
+        : (isWeekend
+          ? '<span class="badge b-gray">Akhir Pekan</span>'
+          : '<span class="badge b-green">Hari Efektif</span>');
+      var todayTag = state.selected === todayKey ? '<span class="badge b-indigo">Hari Ini</span>' : '';
+      var evList = evs.length
+        ? '<div class="cal1m-evlist">' + evs.map(function (e) {
+            var dotCls = e.type === 'LIBUR_NASIONAL' ? 'b-red' : (e.type === 'CUTI_BERSAMA' ? 'b-amber' : (e.type === 'LIBUR_SEKOLAH' ? 'b-purple' : 'b-blue'));
+            return '<div class="cal1m-evrow"><span class="badge ' + dotCls + '">' + esc(e.title) + '</span>' + (e.notes ? '<span class="hint" style="margin:0">' + esc(e.notes) + '</span>' : '') + '</div>';
+          }).join('') + '</div>'
+        : '<div class="hint" style="margin:4px 0 0">' + (Object.keys(state.eventsMap).length ? 'Tidak ada catatan libur atau agenda khusus pada tanggal ini.' : 'Klik tanggal lain untuk melihat detail hari, atau buka Kalender Akademik.') + '</div>';
+      return '<div class="cal1m-detail">' +
+        '<div class="cal1m-detail-top"><div><div class="cal1m-detail-lbl">Tanggal Dipilih</div><b class="cal1m-detail-date">' +
+        CAL_DAYS_FULL[dow] + ', ' + dt.getDate() + ' ' + CAL_MONTHS[dt.getMonth()] + ' ' + dt.getFullYear() +
+        '</b></div><div class="row-wrap" style="gap:5px">' + todayTag + statusBadge + '</div></div>' +
+        evList +
+        (opts.actionHtml || '') +
+        '</div>';
+    }
+
+    function render() {
+      var first = new Date(state.year, state.month, 1);
+      var startDow = first.getDay(); // 0 = Minggu (Min–Sab)
+      var gridStart = new Date(state.year, state.month, 1 - startDow);
+      var cells = [];
+      for (var i = 0; i < 42; i++) {
+        var cur = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        var key = calYmd(cur);
+        var inMonth = cur.getMonth() === state.month;
+        var dow = cur.getDay();
+        var evs = state.eventsMap[key] || [];
+        var hol = evs.filter(function (e) { return e.is_holiday; })[0];
+        var hasAgenda = evs.some(function (e) { return !e.is_holiday; });
+        var cls = ['cal1m-day'];
+        if (!inMonth) cls.push('is-out');
+        if (dow === 0) cls.push('is-sun');
+        if (dow === 6) cls.push('is-sat');
+        if (key === todayKey) cls.push('is-today');
+        if (key === state.selected) cls.push('is-selected');
+        if (hol) cls.push(hol.type === 'CUTI_BERSAMA' ? 'is-cb' : (hol.type === 'LIBUR_SEKOLAH' ? 'is-ls' : 'is-hol'));
+        else if (hasAgenda) cls.push('has-evt');
+        var dotHtml = (hol || hasAgenda)
+          ? '<span class="cal1m-dot"></span>'
+          : '';
+        var tip = evs.length ? (' title="' + esc(evs.map(function (e) { return e.title; }).join(' • ')) + '"') : '';
+        cells.push(
+          '<button type="button" class="' + cls.join(' ') + '" data-cal-date="' + key + '" data-in-month="' + (inMonth ? '1' : '0') + '" aria-pressed="' + (key === state.selected ? 'true' : 'false') + '"' + tip + '>' +
+          '<span>' + cur.getDate() + '</span>' + dotHtml + '</button>'
+        );
+      }
+
+      if (!root.querySelector('.cal1m')) {
+        root.innerHTML =
+          '<div class="cal1m">' +
+          '<div class="cal1m-head">' +
+          '<div><h4 class="cal1m-title"></h4><div class="cal1m-sub">Kalender Interaktif · Min – Sab</div></div>' +
+          '<div class="cal1m-nav">' +
+          '<button type="button" class="btn sm cal1m-today-btn" data-cal-nav="today">Hari Ini</button>' +
+          '<button type="button" class="btn sm cal1m-arrow" data-cal-nav="-1" aria-label="Bulan sebelumnya">' + ico('chevron-left', 15) + '</button>' +
+          '<button type="button" class="btn sm cal1m-arrow" data-cal-nav="1" aria-label="Bulan berikutnya">' + ico('chevron-right', 15) + '</button>' +
+          '</div></div>' +
+          '<div class="cal1m-dow">' + CAL_DAYS_SHORT.map(function (d, idx) {
+            return '<div class="' + (idx === 0 ? 'is-sun' : (idx === 6 ? 'is-sat' : '')) + '">' + d + '</div>';
+          }).join('') + '</div>' +
+          '<div class="cal1m-grid"></div>' +
+          '<div class="cal1m-detail-slot"></div>' +
+          '</div>';
+      }
+      var titleEl = root.querySelector('.cal1m-title');
+      var gridEl = root.querySelector('.cal1m-grid');
+      var detailSlot = root.querySelector('.cal1m-detail-slot');
+      if (titleEl) titleEl.textContent = CAL_MONTHS[state.month] + ' ' + state.year;
+      if (gridEl) gridEl.innerHTML = cells.join('');
+      if (detailSlot) detailSlot.innerHTML = renderDetail();
+    }
+
+    root.onclick = function (ev) {
+      var navBtn = ev.target.closest('[data-cal-nav]');
+      if (navBtn) {
+        var dir = navBtn.getAttribute('data-cal-nav');
+        if (dir === 'today') {
+          var n = new Date();
+          state.year = n.getFullYear();
+          state.month = n.getMonth();
+          state.selected = calYmd(n);
+          render();
+          if (opts.onSelect) opts.onSelect(state.selected, state.eventsMap[state.selected] || []);
+        } else {
+          shiftMonth(Number(dir));
+        }
+        return;
+      }
+      var dayBtn = ev.target.closest('[data-cal-date]');
+      if (dayBtn) {
+        var picked = dayBtn.getAttribute('data-cal-date');
+        var dp = picked.split('-');
+        state.selected = picked;
+        state.year = Number(dp[0]);
+        state.month = Number(dp[1]) - 1;
+        render();
+        if (opts.onSelect) opts.onSelect(picked, state.eventsMap[picked] || []);
+      }
+    };
+
+    render();
+    return {
+      setEventsMap: function (m) { state.eventsMap = m || {}; render(); },
+      setSelected: function (dateStr) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+        var p = dateStr.split('-');
+        state.selected = dateStr;
+        state.year = Number(p[0]);
+        state.month = Number(p[1]) - 1;
+        render();
+      },
+      getState: function () { return { year: state.year, month: state.month, selected: state.selected }; }
+    };
+  }
+
+  function defaultPartners(school) {
+    school = school || {};
+    var schName = school.school_name || 'SMP Negeri 1 Gondang';
+    var schCity = school.city || 'Dinas Pendidikan';
+    var schLogo = school.logo_url || 'assets/logo-sekolah.png';
+    return [
+      { name: schName, sub: 'Satuan Pendidikan', img: schLogo },
+      { name: schCity, sub: 'Pemerintah Daerah', img: 'assets/logo-kab.png' },
+      { name: 'Kemendikdasmen', sub: 'Info GTK Terintegrasi', icon: 'chalkboard-user', tone: 'sky', url: 'https://info.gtk.kemendikdasmen.go.id/' },
+      { name: 'BKN · ASN Digital', sub: 'Layanan Kepegawaian', icon: 'user-shield', tone: 'indigo', url: 'https://asndigital.bkn.go.id/' },
+      { name: 'Rumah Pendidikan', sub: 'Ekosistem Belajar Nasional', icon: 'school', tone: 'emerald', url: 'https://rumah.pendidikan.go.id/' },
+      { name: 'Dapodik Terpadu', sub: 'Sinkronisasi Data Sekolah', icon: 'database', tone: 'amber' },
+      { name: 'Kurikulum Merdeka', sub: 'Asesmen & Rapor Digital', icon: 'award', tone: 'purple' },
+      { name: 'Google Workspace', sub: 'Cloud Apps Script Engine', icon: 'cloud-check', tone: 'blue' }
+    ];
+  }
+
+  /**
+   * Render komponen Infinite Logo Slider horizontal dengan CSS marquee halus,
+   * efek pudar kiri-kanan (gradient mask), dan pause-on-hover.
+   */
+  function logoSlider(items, opts) {
+    opts = opts || {};
+    var list = (Array.isArray(items) && items.length) ? items : defaultPartners(opts.school);
+    var dur = Number(opts.durationSec) || 34;
+    var title = opts.title !== undefined ? opts.title : 'Ekosistem & Mitra Pendidikan Terintegrasi';
+    var compact = opts.compact ? ' is-compact' : '';
+
+    function renderGroup(isDup) {
+      return '<div class="logo-marquee-group"' + (isDup ? ' aria-hidden="true"' : '') + '>' +
+        list.map(function (it) {
+          var media = it.img
+            ? '<img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" class="logo-card-img">'
+            : '<span class="logo-card-ico tone-' + esc(it.tone || 'indigo') + '">' + ico(it.icon || 'building', 18) + '</span>';
+          var inner = media + '<div class="logo-card-txt"><b>' + esc(it.name) + '</b>' + (it.sub ? '<span>' + esc(it.sub) + '</span>' : '') + '</div>';
+          if (it.url) {
+            return '<a class="logo-card" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer"' + (isDup ? ' tabindex="-1"' : '') + '>' + inner + '</a>';
+          }
+          return '<div class="logo-card">' + inner + '</div>';
+        }).join('') +
+        '</div>';
+    }
+
+    return '<section class="logo-slider-wrap' + compact + '" aria-label="' + esc(title || 'Mitra Pendidikan') + '">' +
+      (title ? '<div class="logo-slider-head"><span>' + ico('globe', 14) + ' ' + esc(title) + '</span><small>Arahkan kursor untuk berhenti sejenak</small></div>' : '') +
+      '<div class="logo-marquee">' +
+      '<div class="logo-marquee-track" style="--marquee-dur:' + dur + 's">' +
+      renderGroup(false) + renderGroup(true) +
+      '</div></div></section>';
+  }
+
+  function normalizeWaPhone(raw) {
+    var digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.indexOf('0') === 0) return '62' + digits.slice(1);
+    return digits;
+  }
+
+  var waState = { el: null, phoneRaw: '08315882350', visible: true, getContext: null };
+
+  /**
+   * Pasang komponen Floating WhatsApp CTA di pojok kanan bawah halaman
+   * dengan gelembung sapaan interaktif yang dapat dibuka-tutup saat ikon WA diklik.
+   */
+  function mountWhatsAppCta(opts) {
+    opts = opts || {};
+    if (opts.phone) waState.phoneRaw = opts.phone;
+    if (typeof opts.getContext === 'function') waState.getContext = opts.getContext;
+    var intl = normalizeWaPhone(waState.phoneRaw);
+    if (!intl) return null;
+
+    var wrap = document.getElementById('wa-cta-root');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'wa-cta-root';
+      document.body.appendChild(wrap);
+    }
+    if (wrap.dataset.ready === '1') {
+      waState.el = wrap;
+      setWhatsAppVisible(opts.visible !== false);
+      return wrap;
+    }
+
+    var dispPhone = opts.displayPhone || '0831-5882-350';
+    var defaultGreeting = opts.greeting || 'Halo Admin SmartEdu, saya membutuhkan bantuan terkait aplikasi.';
+    wrap.className = 'wa-cta';
+    wrap.dataset.ready = '1';
+    wrap.innerHTML =
+      '<div class="wa-bubble" id="wa-bubble" role="dialog" aria-label="Sapaan WhatsApp" aria-hidden="true" hidden>' +
+      '<div class="wa-b-head">' +
+      '<div class="wa-b-av">' + ico('whatsapp', 20) + '</div>' +
+      '<div style="flex:1;min-width:0"><b>Layanan Bantuan SmartEdu</b><span><i class="wa-online-dot"></i> WhatsApp · ' + esc(dispPhone) + '</span></div>' +
+      '<button type="button" class="wa-b-close" id="wa-b-close" aria-label="Tutup gelembung sapaan">' + ico('xmark', 16) + '</button>' +
+      '</div>' +
+      '<div class="wa-b-body">' +
+      '<div class="wa-msg">' +
+      '<div><b>Halo Bapak/Ibu!</b> Ada yang bisa kami bantu hari ini?</div>' +
+      '<div style="margin-top:4px;color:var(--mu);font-size:12px">Konsultasi akun, sinkronisasi GAS, LJK OMR, maupun CBT tersedia langsung lewat WhatsApp.</div>' +
+      '</div>' +
+      '<div class="wa-chips">' +
+      '<button type="button" class="wa-chip" data-wa-preset="Halo Admin SmartEdu, saya butuh bantuan login / akun guru.">Bantuan Login</button>' +
+      '<button type="button" class="wa-chip" data-wa-preset="Halo Admin SmartEdu, saya ingin konsultasi sinkronisasi server GAS.">Sinkron GAS</button>' +
+      '<button type="button" class="wa-chip" data-wa-preset="Halo Admin SmartEdu, mohon bantuan terkait fitur LJK / CBT.">Info LJK &amp; CBT</button>' +
+      '</div>' +
+      '<label for="wa-cta-msg" style="margin:6px 0 4px">Pesan Anda</label>' +
+      '<textarea id="wa-cta-msg" class="inp sm" rows="2">' + esc(defaultGreeting) + '</textarea>' +
+      '<a id="wa-send-link" class="wa-send-btn" href="https://wa.me/' + intl + '" target="_blank" rel="noopener noreferrer">' +
+      ico('whatsapp', 17) + ' <span>Chat via WhatsApp</span>' +
+      '</a>' +
+      '</div>' +
+      '</div>' +
+      '<button type="button" class="wa-fab" id="wa-fab-btn" aria-label="Buka sapaan WhatsApp" aria-expanded="false" aria-controls="wa-bubble">' +
+      '<span class="wa-fab-ico wa-ico-open">' + ico('whatsapp', 26) + '</span>' +
+      '<span class="wa-fab-ico wa-ico-close">' + ico('xmark', 22) + '</span>' +
+      '<span class="wa-fab-pulse" aria-hidden="true"></span>' +
+      '</button>';
+
+    var bubble = document.getElementById('wa-bubble');
+    var fab = document.getElementById('wa-fab-btn');
+    var closeBtn = document.getElementById('wa-b-close');
+    var msgEl = document.getElementById('wa-cta-msg');
+    var sendLink = document.getElementById('wa-send-link');
+
+    function syncHref() {
+      var txt = (msgEl.value || '').trim() || defaultGreeting;
+      var ctx = waState.getContext ? waState.getContext() : '';
+      var finalMsg = ctx ? (txt + '\n[' + ctx + ']') : txt;
+      sendLink.href = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(finalMsg);
+    }
+
+    function setOpen(open) {
+      wrap.classList.toggle('is-open', !!open);
+      bubble.hidden = !open;
+      bubble.setAttribute('aria-hidden', open ? 'false' : 'true');
+      fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        syncHref();
+        setTimeout(function () { if (msgEl && open) msgEl.focus(); }, 60);
+      }
+    }
+
+    fab.onclick = function () { setOpen(!wrap.classList.contains('is-open')); };
+    closeBtn.onclick = function () { setOpen(false); };
+    msgEl.oninput = syncHref;
+    sendLink.onclick = syncHref;
+    wrap.addEventListener('click', function (ev) {
+      var chip = ev.target.closest('[data-wa-preset]');
+      if (chip) {
+        msgEl.value = chip.getAttribute('data-wa-preset') || '';
+        syncHref();
+      }
+    });
+    if (!document.__seWaEscBound) {
+      document.__seWaEscBound = true;
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && waState.el && waState.el.classList.contains('is-open')) {
+          waState.el.classList.remove('is-open');
+          var b = document.getElementById('wa-bubble');
+          var f = document.getElementById('wa-fab-btn');
+          if (b) { b.hidden = true; b.setAttribute('aria-hidden', 'true'); }
+          if (f) f.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    waState.el = wrap;
+    syncHref();
+    setWhatsAppVisible(opts.visible !== false);
+    return wrap;
+  }
+
+  function setWhatsAppVisible(visible) {
+    waState.visible = !!visible;
+    var el = waState.el || document.getElementById('wa-cta-root');
+    if (!el) return;
+    el.classList.toggle('hidden', !visible);
+    if (!visible) {
+      el.classList.remove('is-open');
+      var b = document.getElementById('wa-bubble');
+      var f = document.getElementById('wa-fab-btn');
+      if (b) { b.hidden = true; b.setAttribute('aria-hidden', 'true'); }
+      if (f) f.setAttribute('aria-expanded', 'false');
+    }
+  }
+
   global.SEUi = {
     ico: ico,
     hydrateIcons: hydrateIcons,
@@ -1594,7 +2407,13 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
     isIOS: isIOS,
     canInstallPrompt: function () { return !!deferredPrompt; },
     promptInstall: promptInstall,
-    pwaInstallCard: pwaInstallCard
+    pwaInstallCard: pwaInstallCard,
+    PORTALS: PORTALS,
+    calendarGrid1M: calendarGrid1M,
+    defaultPartners: defaultPartners,
+    logoSlider: logoSlider,
+    mountWhatsAppCta: mountWhatsAppCta,
+    setWhatsAppVisible: setWhatsAppVisible
   };
 })(window);
 
@@ -6754,12 +7573,20 @@ VIEWS.dashboard = function () {
           '</button>';
       }).join('') +
       '</div></div>') : '';
+    var schObj = Object.assign({}, S.boot.school || {});
+    schObj.logo_url = logoSrc(schObj.logo_url);
+    schObj.logo_kab = LOGO_KAB;
+    var partnerHtml = (global.SEUi && global.SEUi.logoSlider)
+      ? global.SEUi.logoSlider(null, { school: schObj, title: 'Ekosistem & Mitra Pendidikan Terintegrasi' })
+      : '';
+    var recentCard = '<div class="card" style="margin-bottom:0"><h3>Jurnal Terbaru</h3>' + (d.recent.length ? d.recent.map(function (j) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd)"><b>' + esc(j.topic) + '</b><div class="hint" style="margin:2px 0 0">' + fmtDate(j.date) + ' • ' + esc(j.cls || '') + ' • ' + esc(j.subject || '') + '</div></div>'; }).join('') : '<div class="empty">Belum ada jurnal bulan ini.</div>') + '</div>';
+    var upcomingCard = '<div class="card" style="margin-bottom:0"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div>';
     c.innerHTML = pageHead('Selamat datang, ' + esc(S.boot.name), 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
       '<div class="kpi-grid">' + cards.map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + (x[4] || '') + '</span></div></div>'; }).join('') + '</div>' +
       recapHtml +
       '<div class="grid2"><div class="card"><h3>Kehadiran Siswa Bulan Ini</h3><div style="height:240px;margin-top:8px"><canvas id="ch1"></canvas></div></div><div class="card"><h3>Jurnal Mengajar per Hari</h3><div style="height:240px;margin-top:8px"><canvas id="ch2"></canvas></div></div></div>' +
-      '<div class="grid2" style="margin-top:12px"><div class="card"><h3>Jurnal Terbaru</h3>' + (d.recent.length ? d.recent.map(function (j) { return '<div style="padding:9px 0;border-bottom:1px solid #f1f5f9"><b>' + esc(j.topic) + '</b><div class="hint" style="margin:2px 0 0">' + fmtDate(j.date) + ' • ' + esc(j.cls || '') + ' • ' + esc(j.subject || '') + '</div></div>'; }).join('') : '<div class="empty">Belum ada jurnal bulan ini.</div>') + '</div>' +
-      '<div class="card"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div></div>';
+      '<div class="grid2" style="margin-top:12px;align-items:start"><div id="dash-cal1m"></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
+      partnerHtml;
     c.onclick = function (ev) {
       var stBtn = ev.target.closest('[data-stcls]');
       if (stBtn) { S.sel.stClass = stBtn.dataset.stcls; go('students'); return; }
@@ -6767,6 +7594,17 @@ VIEWS.dashboard = function () {
       if (g) go(g.dataset.go);
       if (m) { S.sel.proctor = m.dataset.mon; go('proctor'); }
     };
+    var dashCalEl = $('#dash-cal1m', c);
+    if (dashCalEl && global.SEUi && global.SEUi.calendarGrid1M) {
+      var fiveDay = ((S.boot.settings || {}).school_days === 5);
+      var calCtrl = global.SEUi.calendarGrid1M(dashCalEl, {
+        fiveDayWeek: fiveDay,
+        actionHtml: '<div style="margin-top:8px;display:flex;justify-content:flex-end"><button type="button" class="btn sm" data-go="calendar"><i class="fa-solid fa-calendar-days"></i> Kalender Akademik Lengkap</button></div>'
+      });
+      calLoad(false).then(function (evList) {
+        if (calCtrl && c.isConnected) calCtrl.setEventsMap(calExpand(evList || []));
+      }).catch(function () {});
+    }
     mkChart('ch1', { type: 'doughnut', data: { labels: ['Hadir', 'Sakit', 'Izin', 'Alpa'], datasets: [{ data: [d.attendance.H, d.attendance.S, d.attendance.I, d.attendance.A], backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'], borderWidth: 0 }] }, options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right' } } } });
     mkChart('ch2', { type: 'bar', data: { labels: d.journalsPerDay.labels.map(function (x) { return x.slice(8); }), datasets: [{ label: 'Jurnal', data: d.journalsPerDay.values, backgroundColor: '#6366f1', borderRadius: 6 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
   });
@@ -8938,14 +9776,26 @@ function calHolidayOf(map, day) { var l = (map[day] || []).filter(function (e) {
 function academicStartYear() { var vp = getViewPeriod() || (S.boot && S.boot.school) || {}; var m = /^(\d{4})/.exec(vp.academic_year || ''); if (m) return Number(m[1]); var n = new Date(); return n.getMonth() >= 6 ? n.getFullYear() : n.getFullYear() - 1; }
 var CAL_FIELDS = [{ k: 'title', label: 'Nama libur / agenda', req: 1, full: 1 }, { k: 'type', label: 'Jenis', type: 'select', options: Object.keys(CAL_TYPES).map(function (k) { return { v: k, l: CAL_TYPES[k][0] }; }) }, { k: 'start_date', label: 'Tanggal mulai', type: 'date', req: 1 }, { k: 'end_date', label: 'Tanggal selesai (kosongkan bila 1 hari)', type: 'date' }, { k: 'is_holiday', label: 'Tandai sebagai hari libur (kolom merah di Rekap Presensi)', type: 'checkbox', full: 1 }, { k: 'notes', label: 'Catatan', type: 'textarea', full: 1, rows: 2 }];
 VIEWS.calendar = function () {
-  var c = $('#content'), isA = S.boot.role === 'ADMIN' && !isRO(), Y = academicStartYear(), five = ((S.boot.settings || {}).school_days === 5);
+  var c = $('#content'), isA = S.boot.role === 'ADMIN' && !isRO(), Y = academicStartYear(), five = ((S.boot.settings || {}).school_days === 5), viewMode = 'month';
   c.innerHTML = '<div id="cal_root">' + pageHead('Kalender Akademik', 'Libur nasional, cuti bersama, libur sekolah, dan agenda. Tanggal bertanda libur otomatis menjadi <b>kolom merah</b> pada Rekap Presensi dan dikecualikan dari hari efektif.',
     (isA ? '<button class="btn" id="cal_seed"><i class="fa-solid fa-cloud-arrow-down"></i> Muat Libur Nasional Resmi</button><button class="btn btn-p" id="cal_add"><i class="fa-solid fa-plus"></i> Tambah Agenda</button>' : '')) +
-    '<div class="toolbar"><button class="btn" id="cal_prev"><i class="fa-solid fa-chevron-left"></i></button><div id="cal_ay" style="font-weight:800;font-size:16px;min-width:210px;text-align:center"></div><button class="btn" id="cal_next"><i class="fa-solid fa-chevron-right"></i></button><div style="flex:1"></div><div class="hint" style="margin:0"><span class="badge b-red">Libur nasional</span> <span class="badge b-amber">Cuti bersama</span> <span class="badge b-purple">Libur sekolah</span> <span class="badge b-blue">Agenda</span></div></div>' +
-    '<div id="cal_sum" style="margin-bottom:12px"></div><div class="calg" id="cal_grid"></div><h3 style="margin:18px 0 8px">Daftar Libur & Agenda</h3><div id="cal_list"></div></div>';
-  var list = [];
+    '<div class="toolbar"><div class="tabs" id="cal_mode_tabs" style="margin:0;min-width:250px;flex:0 1 auto"><button type="button" class="on" data-cmode="month">1 Bulan (Min–Sab)</button><button type="button" data-cmode="year">12 Bulan (Tahun Ajaran)</button></div><div id="cal_yr_nav" style="display:none;align-items:center;gap:6px"><button class="btn" id="cal_prev"><i class="fa-solid fa-chevron-left"></i></button><div id="cal_ay" style="font-weight:800;font-size:15px;min-width:190px;text-align:center"></div><button class="btn" id="cal_next"><i class="fa-solid fa-chevron-right"></i></button></div><div style="flex:1"></div><div class="hint" style="margin:0"><span class="badge b-red">Libur nasional</span> <span class="badge b-amber">Cuti bersama</span> <span class="badge b-purple">Libur sekolah</span> <span class="badge b-blue">Agenda</span></div></div>' +
+    '<div id="cal_sum" style="margin-bottom:12px"></div><div id="cal_1m" style="margin-bottom:14px"></div><div class="calg" id="cal_grid" style="display:none"></div><h3 style="margin:18px 0 8px">Daftar Libur & Agenda</h3><div id="cal_list"></div></div>';
+  var list = [], cal1mCtrl = null;
+  function drawMode() {
+    var isM = viewMode === 'month';
+    $('#cal_1m').style.display = isM ? 'block' : 'none';
+    $('#cal_grid').style.display = isM ? 'none' : 'grid';
+    $('#cal_yr_nav').style.display = isM ? 'none' : 'flex';
+    var btns = $('#cal_mode_tabs').querySelectorAll('button[data-cmode]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.cmode === viewMode);
+  }
   function draw() {
     var map = calExpand(list), today = ymd(new Date()), eff = 0, hol = 0, months = '';
+    if (global.SEUi && global.SEUi.calendarGrid1M) {
+      if (!cal1mCtrl) cal1mCtrl = global.SEUi.calendarGrid1M('#cal_1m', { eventsMap: map, fiveDayWeek: five });
+      else cal1mCtrl.setEventsMap(map);
+    }
     $('#cal_ay').textContent = 'Tahun Ajaran ' + Y + '/' + (Y + 1);
     for (var i = 0; i < 12; i++) {
       var yr = i < 6 ? Y : Y + 1, mo = (6 + i) % 12, first = new Date(yr, mo, 1), n = new Date(yr, mo + 1, 0).getDate(), lead = (first.getDay() + 6) % 7, cells = '';
@@ -8965,6 +9815,7 @@ VIEWS.calendar = function () {
     $('#cal_sum').innerHTML = '<div class="card" style="display:flex;gap:22px;flex-wrap:wrap"><div><b style="font-size:22px">' + eff + '</b><div class="hint" style="margin:0">hari efektif (' + (five ? 'Senin–Jumat' : 'Senin–Sabtu') + ', tanpa libur)</div></div><div><b style="font-size:22px">' + hol + '</b><div class="hint" style="margin:0">hari libur di luar hari Minggu</div></div><div class="hint" style="margin:0;align-self:center">Jumlah hari sekolah per pekan dapat diubah di Pengaturan.</div></div>';
     var from = Y + '-07-01', to = (Y + 1) + '-06-30', rows = list.filter(function (e) { return e.start_date <= to && (e.end_date || e.start_date) >= from; }).sort(function (a, b) { return a.start_date.localeCompare(b.start_date); });
     $('#cal_list').innerHTML = tbl([{ h: 'Tanggal', f: function (e) { var s = new Date(e.start_date + 'T00:00:00'), t = new Date((e.end_date || e.start_date) + 'T00:00:00'); return '<b>' + (e.end_date && e.end_date !== e.start_date ? periodLabel(s, t) : HARI[s.getDay()] + ', ' + longDate(s)) + '</b>'; } }, { h: 'Libur / Agenda', f: function (e) { return esc(e.title) + (e.source ? '<div class="hint" style="margin:2px 0 0;font-size:11px">' + esc(e.source) + '</div>' : ''); } }, { h: 'Jenis', f: function (e) { return badge(CAL_TYPES[e.type][0], CAL_TYPES[e.type][1]); } }, { h: 'Kolom merah', f: function (e) { return e.is_holiday ? 'Ya' : '-'; }, c: 1 }].concat(isA ? [{ h: 'Aksi', f: function (e) { return '<button class="btn sm" data-e="' + e.id + '"><i class="fa-solid fa-pen"></i></button> <button class="btn sm btn-d" data-d="' + e.id + '"><i class="fa-solid fa-trash"></i></button>'; } }] : []), rows, { empty: 'Belum ada data pada tahun ajaran ini.' + (isA ? ' Klik “Muat Libur Nasional Resmi” untuk memuat libur 2026–2027.' : '') });
+    drawMode();
   }
   function load(force) { return safe(calLoad(force), 'Memuat kalender…').then(function (l) { list = l || []; draw(); }); }
   function edit(id) {
@@ -8975,6 +9826,7 @@ VIEWS.calendar = function () {
       onOk: function (m) { var d = readForm(m.body, CAL_FIELDS); if (id) d.id = id; return api('crudSave', { table: 'calendar_events', data: d }).then(function () { toast('Tersimpan.', 'ok'); return load(true); }); }
     });
   }
+  $('#cal_mode_tabs').onclick = function (ev) { var b = ev.target.closest('button[data-cmode]'); if (b) { viewMode = b.dataset.cmode; drawMode(); } };
   $('#cal_prev').onclick = function () { Y--; draw(); }; $('#cal_next').onclick = function () { Y++; draw(); };
   if (isA) {
     $('#cal_add').onclick = function () { edit(); };
@@ -11087,6 +11939,7 @@ VIEWS.logs = function () {
 var E = null;
 function renderStudentApp() {
   var b = S.boot;
+  if (global.SEUi && global.SEUi.setWhatsAppVisible) global.SEUi.setWhatsAppVisible(false);
   $('#root').innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column"><header style="background:linear-gradient(90deg,#312e81,#4f46e5);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:12px"><img src="' + LOGO + '" alt="Logo" style="height:44px;width:auto;object-fit:contain;flex-shrink:0"><div><div style="font-size:12px;opacity:.8;letter-spacing:.08em">UJIAN ONLINE (CBT)</div><b style="font-size:17px">' + esc(b.school.school_name || '') + '</b><div style="font-size:11px;opacity:.85">Powered by Ilyas Auliya Alqarany @2026</div></div></div><div style="display:flex;align-items:center;gap:12px"><span><i class="fa-solid fa-user-graduate"></i> ' + esc(b.name) + '</span><button class="btn sm" id="s_out">Keluar</button></div></header><main style="max-width:900px;width:100%;margin:0 auto;padding:20px;flex:1"><h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Daftar Ujian</h2><p class="hint" style="margin-top:0">Pastikan baterai dan koneksi stabil. Ujian dikerjakan pada layar penuh; berpindah tab/aplikasi tercatat sebagai pelanggaran.</p><div id="s_list"></div></main><footer class="app-ftr">Powered by Ilyas Auliya Alqarany @2026</footer></div>';
   $('#s_out').onclick = function () { api('logout').catch(function () {}).then(function () { if (global.SEApp && global.SEApp.logout) global.SEApp.logout(); }); };
   if (global.SEUi) global.SEUi.hydrateIcons($('#root'));
@@ -11445,12 +12298,21 @@ function finish(r) {
         '<button class="btn sm" id="lg-gas-btn" type="button">' + UI.ico('cloud-check', 14) + ' ' + (gasUrl ? 'Ubah URL Server GAS' : 'Hubungkan Server GAS') + '</button>' +
         '<button class="btn sm" id="lg-inst-btn" type="button">' + UI.ico('smartphone', 14) + ' Pasang App</button>' +
         '</div></div>') +
-      '</div><footer class="lg-ftr">' + APP_CREDIT + '</footer></div></div></div>';
+      '</div><footer class="lg-ftr">' + APP_CREDIT + '</footer>' +
+      (stu ? '' : '<div id="lg-partners" style="width:100%;max-width:460px;margin-top:12px"></div>') +
+      '</div></div></div>';
 
     var mode = stu ? 'siswa' : 'staff';
     if (hasSrv && navigator.onLine) {
       API.call(null, 'publicInfo', {}).then(function (info) {
-        if (info && info.school_name) document.getElementById('lg-sch').textContent = info.school_name;
+        if (info && info.school_name) {
+          document.getElementById('lg-sch').textContent = info.school_name;
+          var lgP = document.getElementById('lg-partners');
+          if (lgP && !stu && UI.logoSlider) {
+            lgP.innerHTML = UI.logoSlider(null, { compact: true, title: 'Ekosistem & Mitra Pendidikan', school: info });
+            UI.hydrateIcons(lgP);
+          }
+        }
       }).catch(function () {});
     }
 
@@ -11516,6 +12378,44 @@ function finish(r) {
       APP_PREFILL = null;
       setTimeout(doLogin, 250);
     }
+    ensureWaCta(!stu);
+    var lgPartners = document.getElementById('lg-partners');
+    if (lgPartners && !stu && UI.logoSlider) {
+      lgPartners.innerHTML = UI.logoSlider(null, { compact: true, title: 'Ekosistem & Mitra Pendidikan' });
+      UI.hydrateIcons(lgPartners);
+    }
+  }
+
+  function ensureWaCta(visible) {
+    if (!UI.mountWhatsAppCta) return;
+    UI.mountWhatsAppCta({
+      phone: '08315882350',
+      displayPhone: '0831-5882-350',
+      visible: visible !== false && APP_MODE !== 'siswa',
+      getContext: function () {
+        if (!APP.user) return '';
+        var sch = (APP.boot && APP.boot.school && APP.boot.school.school_name) || '';
+        return (APP.user.name || '') + (sch ? ' · ' + sch : '');
+      }
+    });
+  }
+
+  function renderHeaderPortalsHtml() {
+    var list = UI.PORTALS || [];
+    if (!list.length || APP_MODE === 'siswa') return '';
+    var inlineHtml = '<div class="hdr-portals-inline">' + list.map(function (p) {
+      return '<a class="hdr-portal-pill tone-' + UI.esc(p.tone || 'indigo') + '" href="' + UI.esc(p.url) + '" target="_blank" rel="noopener noreferrer" title="' + UI.esc(p.desc || p.label) + '">' +
+        UI.ico(p.icon || 'globe', 13) + '<span>' + UI.esc(p.label) + '</span>' + UI.ico('external-link', 11) + '</a>';
+    }).join('') + '</div>';
+    var ddHtml = '<div class="hdr-portal-dd">' +
+      '<button class="btn sm" id="hdr-portal-btn" type="button" aria-expanded="false" aria-controls="hdr-portal-menu" title="Portal ASN Digital, Info GTK &amp; Rumah Pendidikan">' +
+      UI.ico('globe', 14) + '<span class="hdr-portal-lbl">Portal</span></button>' +
+      '<div class="hdr-portal-menu hidden" id="hdr-portal-menu" role="menu">' +
+      list.map(function (p) {
+        return '<a href="' + UI.esc(p.url) + '" target="_blank" rel="noopener noreferrer" role="menuitem"><span>' + UI.ico(p.icon || 'globe', 14) + ' ' + UI.esc(p.label) + '</span>' + UI.ico('external-link', 12) + '</a>';
+      }).join('') +
+      '</div></div>';
+    return '<div class="hdr-portals" id="hdr-portals">' + inlineHtml + ddHtml + '</div>';
   }
 
   function loadPinUsers() {
@@ -11590,9 +12490,11 @@ function finish(r) {
       }
       if (b.role === 'SISWA') {
         document.title = (b.school.school_name || 'SmartEdu') + ' — CBT';
+        if (UI.setWhatsAppVisible) UI.setWhatsAppVisible(false);
         return SE.renderStudentApp();
       }
       renderShell();
+      ensureWaCta(true);
       if (b.role !== 'KEPSEK' && b.role !== 'SISWA') {
         LJK.load().then(function () {
           LJK.applyBootDefaults(b);
@@ -11670,6 +12572,7 @@ function finish(r) {
       '<header class="app-hdr">' +
       '<button class="btn sm mobile-only" id="hdr-menu" type="button" aria-label="Menu">' + UI.ico('bars', 18) + '</button>' +
       '<div style="flex:1;min-width:0"><b id="vt" style="font-size:15px">26. SmartEdu One</b><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span id="sync-badge" class="hint" style="margin:0;font-size:11px"></span><span class="hdr-credit" id="hdr-credit">' + APP_CREDIT + '</span></div></div>' +
+      renderHeaderPortalsHtml() +
       '<button class="btn sm hidden" id="hdr-install" type="button" title="Pasang Aplikasi">' + UI.ico('smartphone', 15) + ' <span class="desktop-hide-label">Pasang</span></button>' +
       perBtnHtml +
       '<button class="btn sm" id="hdr-refresh" type="button" title="Segarkan Data">' + UI.ico('rotate', 15) + '</button>' +
@@ -11733,6 +12636,28 @@ function finish(r) {
     document.getElementById('hdr-out').onclick = function () { logout(); };
     var hdrPer = document.getElementById('hdr-period');
     if (hdrPer) hdrPer.onclick = openPeriodPickerModal;
+    var pBtn = document.getElementById('hdr-portal-btn');
+    var pMenu = document.getElementById('hdr-portal-menu');
+    if (pBtn && pMenu) {
+      pBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        var open = pMenu.classList.contains('hidden');
+        pMenu.classList.toggle('hidden', !open);
+        pBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      if (!document.__sePortalCloseBound) {
+        document.__sePortalCloseBound = true;
+        document.addEventListener('click', function (ev) {
+          var pm = document.getElementById('hdr-portal-menu');
+          var pb = document.getElementById('hdr-portal-btn');
+          if (!pm || !pb) return;
+          if (!ev.target.closest('#hdr-portals')) {
+            pm.classList.add('hidden');
+            pb.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+    }
     var archBack = document.getElementById('arch-back-active');
     if (archBack && APP.boot && APP.boot.active_period) {
       archBack.onclick = function () {
@@ -11837,10 +12762,17 @@ function finish(r) {
         }).join('') + '</div></div>';
     }).join('');
 
+    var portalDrawerHtml = (UI.PORTALS && UI.PORTALS.length && APP_MODE !== 'siswa')
+      ? ('<div style="margin-top:14px"><div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em">Portal Resmi Pendidikan</div>' +
+        '<div class="drawer-grid">' + UI.PORTALS.map(function (p) {
+          return '<a class="drawer-item" href="' + UI.esc(p.url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">' + UI.ico(p.icon || 'globe', 16) + '<span>' + UI.esc(p.label) + '</span></a>';
+        }).join('') + '</div></div>')
+      : '';
+
     root.innerHTML =
       '<div class="drawer-back" id="dr-back"><div class="drawer-sheet">' +
       '<div style="display:flex;justify-content:space-between;align-items:center"><b>Semua Menu Aplikasi</b><button class="mx" type="button" id="dr-cls">' + UI.ico('xmark', 18) + '</button></div>' +
-      groupsHtml +
+      groupsHtml + portalDrawerHtml +
       '</div></div>';
 
     document.getElementById('dr-cls').onclick = function () { root.innerHTML = ''; };
@@ -11914,14 +12846,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.1';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.2';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.1';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.2';
     });
   }
 
@@ -12013,7 +12945,8 @@ function finish(r) {
     if (document.getElementById('se-upd-banner')) return;
     var bar = document.createElement('div');
     bar.id = 'se-upd-banner';
-    bar.style.cssText = 'position:fixed;right:14px;bottom:76px;z-index:9999;background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.28);display:flex;align-items:center;gap:10px;font-size:13px;max-width:92vw';
+    var mob = global.innerWidth <= 959;
+    bar.style.cssText = 'position:fixed;right:14px;bottom:' + (mob ? '140px' : '88px') + ';z-index:9999;background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.28);display:flex;align-items:center;gap:10px;font-size:13px;max-width:92vw';
     bar.innerHTML = '<span>Versi baru aplikasi siap.</span>' +
       '<button type="button" id="se-upd-reload" class="btn btn-p sm" style="padding:5px 10px">Muat Ulang</button>' +
       '<button type="button" id="se-upd-close" class="btn sm" style="padding:4px 8px;background:transparent;color:#cbd5e1;border-color:#475569">Nanti</button>';
