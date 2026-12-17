@@ -1087,6 +1087,39 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   border-left: 4px solid #0d9488;
   background: var(--surface);
 }
+.ann-card-red {
+  border: 2px solid #dc2626;
+  border-left: 6px solid #dc2626;
+  background: #fef2f2;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.08);
+}
+.ann-red-title {
+  color: #b91c1c;
+}
+.ann-card-red .ann-item {
+  background: #ffffff;
+  border-color: #fecaca;
+}
+.ann-card-red .ann-item.is-today {
+  border-color: #dc2626;
+  background: #fff5f5;
+}
+[data-theme="dark"] .ann-card-red {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: #ef4444;
+  border-left-color: #ef4444;
+}
+[data-theme="dark"] .ann-red-title {
+  color: #fca5a5;
+}
+[data-theme="dark"] .ann-card-red .ann-item {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+[data-theme="dark"] .ann-card-red .ann-item.is-today {
+  border-color: #f87171;
+  background: rgba(127, 29, 29, 0.35);
+}
 .ann-item {
   padding: 10px 12px;
   border-radius: 10px;
@@ -6968,6 +7001,7 @@ function trackCacheKey(k) {
   }).catch(function () {});
 }
 function clearReadCaches(includeBoot) {
+  if (typeof CAL !== 'undefined' && CAL) CAL.at = 0;
   if (!global.SEStorage) return Promise.resolve();
   global.SEStorage.memInvalidate('api_');
   var tasks = [];
@@ -7715,9 +7749,10 @@ VIEWS.dashboard = function () {
     var upcomingCard = '<div class="card" style="margin-bottom:0"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div>';
     c.innerHTML = pageHead('Selamat datang, ' + esc(S.boot.name), 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
       '<div class="kpi-grid">' + cards.map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + (x[4] || '') + '</span></div></div>'; }).join('') + '</div>' +
+      '<div id="dash-ann-box"></div>' +
       recapHtml +
       '<div class="grid2"><div class="card"><h3>Kehadiran Siswa Bulan Ini</h3><div style="height:240px;margin-top:8px"><canvas id="ch1"></canvas></div></div><div class="card"><h3>Jurnal Mengajar per Hari</h3><div style="height:240px;margin-top:8px"><canvas id="ch2"></canvas></div></div></div>' +
-      '<div class="grid2" style="margin-top:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:12px"><div id="dash-cal1m"></div><div id="dash-ann-box"></div></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
+      '<div class="grid2" style="margin-top:12px;align-items:start"><div id="dash-cal1m"></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
       partnerHtml;
     var calCtrl = null;
     function drawDashAnn(evList) {
@@ -7725,16 +7760,23 @@ VIEWS.dashboard = function () {
       if (!box) return;
       var adm = isAdmin() && !isRO();
       var dg = computeAgendaDigest(evList || []);
-      var items = dg.today.concat(dg.upcoming14);
+      var items = dg.today.concat(dg.upcoming30 || dg.upcoming14 || []);
+      if (!adm && !items.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'block';
       var rowsHtml = items.length
         ? items.slice(0, 6).map(function (it) { return renderAnnItemHtml(it, adm); }).join('')
-        : '<div class="hint" style="margin:4px 0 0">' + (adm ? 'Belum ada pengumuman atau agenda mendatang. Klik <b>+ Tambah Pengumuman</b> atau pilih tanggal pada kalender.' : 'Belum ada pengumuman atau agenda sekolah untuk beberapa hari ke depan.') + '</div>';
-      box.innerHTML = '<div class="card ann-card" style="margin-bottom:0">' +
+        : '<div class="hint" style="margin:6px 0 0;color:#991b1b">Belum ada pengumuman atau agenda dalam 30 hari ke depan. Klik <b>+ Tambah Agenda / Pengumuman</b> atau pilih tanggal pada kalender di bawah.</div>';
+      box.innerHTML = '<div class="card ann-card ann-card-red" style="margin-bottom:14px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
-        '<h3 style="margin:0;display:flex;align-items:center;gap:6px">' + (global.SEUi ? global.SEUi.ico('megaphone', 16) : '') + ' Pengumuman &amp; Agenda Sekolah</h3>' +
+        '<h3 class="ann-red-title" style="margin:0;display:flex;align-items:center;gap:7px">' + (global.SEUi ? global.SEUi.ico('megaphone', 17) : '') + ' Pengumuman &amp; Agenda Sekolah' +
+        (items.length ? ' <span class="badge b-red">' + items.length + '</span>' : '') + '</h3>' +
         '<div class="row-wrap" style="gap:6px">' +
-        (adm ? '<button type="button" class="btn sm btn-p" data-cal-add-day="' + ymd(new Date()) + '"><i class="fa-solid fa-plus"></i> Tambah Pengumuman</button>' : '') +
-        (items.length > 6 ? '<button type="button" class="btn sm" id="dash-ann-all">Lihat Semua (' + items.length + ')</button>' : '') +
+        (adm ? '<button type="button" class="btn sm btn-d" data-cal-add-day="' + ymd(new Date()) + '"><i class="fa-solid fa-plus"></i> Tambah Agenda / Pengumuman</button>' : '') +
+        (items.length > 6 ? '<button type="button" class="btn sm" id="dash-ann-all">Lihat Semua (' + items.length + ')</button>' : '<button type="button" class="btn sm" data-go="calendar"><i class="fa-solid fa-calendar-days"></i> Kalender</button>') +
         '</div></div>' + rowsHtml + '</div>';
       var allBtn = $('#dash-ann-all', box);
       if (allBtn) allBtn.onclick = function () { openAgendaNotifModal(); };
@@ -9987,24 +10029,27 @@ function computeAgendaDigest(list) {
   var now = new Date(), td = ymd(now);
   var d7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
   var d14 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14);
-  var k7 = ymd(d7), k14 = ymd(d14);
+  var d30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30);
+  var k7 = ymd(d7), k14 = ymd(d14), k30 = ymd(d30);
   function prio(e) { return e.type === 'PENGUMUMAN' ? 0 : (e.type === 'KEGIATAN' ? 1 : 2); }
   function sortFn(a, b) {
     if (a.start_date !== b.start_date) return String(a.start_date).localeCompare(String(b.start_date));
     return prio(a) - prio(b);
   }
-  var today = [], upcoming7 = [], upcoming14 = [];
+  var today = [], upcoming7 = [], upcoming14 = [], upcoming30 = [];
   list.forEach(function (e) {
     var st = String(e.start_date || ''), en = String(e.end_date || e.start_date || '');
     if (!st) return;
     if (st <= td && en >= td) today.push(e);
     else if (st > td && st <= k7) upcoming7.push(e);
     if (st > td && st <= k14) upcoming14.push(e);
+    if (st > td && st <= k30) upcoming30.push(e);
   });
   today.sort(sortFn);
   upcoming7.sort(sortFn);
   upcoming14.sort(sortFn);
-  return { todayKey: td, today: today, upcoming7: upcoming7, upcoming14: upcoming14, badgeCount: today.length + upcoming7.length };
+  upcoming30.sort(sortFn);
+  return { todayKey: td, today: today, upcoming7: upcoming7, upcoming14: upcoming14, upcoming30: upcoming30, badgeCount: today.length + upcoming7.length };
 }
 function renderAnnItemHtml(e, allowEdit) {
   var td = ymd(new Date()), isTd = e.start_date <= td && (e.end_date || e.start_date) >= td;
@@ -13224,14 +13269,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.3';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.4';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.3';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.4';
     });
   }
 
