@@ -322,7 +322,40 @@ table.tb {
   padding: calc(10px + var(--sat)) 16px 10px;
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.hdr-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 10px;
+}
+.hdr-title-wrap { flex: 1; min-width: 0; }
+.hdr-title-wrap #vt {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hdr-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hdr-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hdr-tools-sp { display: none; }
+.hdr-user-grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
 }
 .app-scroll {
@@ -943,8 +976,59 @@ table.jd td.jd-c:hover { background: rgba(79, 70, 229, 0.08); }
   .hdr-portals-inline { display: none; }
   .hdr-portal-dd { display: inline-flex; }
 }
-@media (max-width: 480px) {
-  .hdr-portal-lbl { display: none; }
+@media (max-width: 959px) and (orientation: portrait), (max-width: 600px) {
+  .app-hdr {
+    flex-wrap: wrap;
+    padding: calc(8px + var(--sat)) 10px 8px;
+    gap: 6px;
+    row-gap: 7px;
+  }
+  .hdr-left {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 8px;
+  }
+  .hdr-user-grp {
+    order: 2;
+    flex-shrink: 0;
+    gap: 5px;
+  }
+  .hdr-tools {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--bd);
+    gap: 5px;
+    justify-content: flex-start;
+  }
+  .hdr-tools-sp {
+    display: block;
+    flex: 1 1 auto;
+  }
+  .hdr-meta {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .hdr-meta #sync-badge {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10.5px !important;
+  }
+  .hdr-credit { display: none; }
+  .hdr-per span { max-width: none; }
+  .hdr-portal-lbl { display: inline; }
+  .hdr-portal-menu {
+    left: 0;
+    right: auto;
+  }
+}
+@media (max-width: 375px) {
+  .hdr-tools .btn.sm { padding: 4px 7px; font-size: 11px; }
+  .hdr-user { max-width: 94px; padding: 4px 6px; }
+  .hdr-uname { max-width: 60px; font-size: 11px; }
 }
 
 /* Calendar Grid 1 Bulan Interaktif Modern (Min–Sab, 7 kolom) */
@@ -12989,16 +13073,23 @@ function finish(r) {
       '</aside>' +
       '<div class="app-main">' +
       '<header class="app-hdr">' +
+      '<div class="hdr-left">' +
       '<button class="btn sm mobile-only" id="hdr-menu" type="button" aria-label="Menu">' + UI.ico('bars', 18) + '</button>' +
-      '<div style="flex:1;min-width:0"><b id="vt" style="font-size:15px">26. SmartEdu One</b><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span id="sync-badge" class="hint" style="margin:0;font-size:11px"></span><span class="hdr-credit" id="hdr-credit">' + APP_CREDIT + '</span></div></div>' +
+      '<div class="hdr-title-wrap"><b id="vt" style="font-size:15px">26. SmartEdu One</b><div class="hdr-meta"><span id="sync-badge" class="hint" style="margin:0;font-size:11px"></span><span class="hdr-credit" id="hdr-credit">' + APP_CREDIT + '</span></div></div>' +
+      '</div>' +
+      '<div class="hdr-tools">' +
       renderHeaderPortalsHtml() +
-      '<button class="btn sm hidden" id="hdr-install" type="button" title="Pasang Aplikasi">' + UI.ico('smartphone', 15) + ' <span class="desktop-hide-label">Pasang</span></button>' +
       perBtnHtml +
+      '<span class="hdr-tools-sp" aria-hidden="true"></span>' +
+      '<button class="btn sm hidden" id="hdr-install" type="button" title="Pasang Aplikasi">' + UI.ico('smartphone', 15) + ' <span class="desktop-hide-label">Pasang</span></button>' +
       (APP.offlineOnly ? '' : '<button class="btn sm hdr-notif-btn" id="hdr-notif" type="button" title="Pengumuman &amp; Agenda Sekolah">' + UI.ico('bell', 15) + '<span id="hdr-notif-badge" class="hdr-notif-badge hidden">0</span></button>') +
       '<button class="btn sm" id="hdr-refresh" type="button" title="Segarkan Data">' + UI.ico('rotate', 15) + '</button>' +
       '<button class="btn sm" id="hdr-theme" type="button" title="Mode Gelap/Terang">' + UI.ico(APP.theme === 'dark' ? 'sun' : 'moon', 15) + '</button>' +
+      '</div>' +
+      '<div class="hdr-user-grp">' +
       '<button class="btn sm hdr-user' + (APP.offlineOnly ? ' is-offline' : '') + '" id="hdr-acc" type="button" title="' + UI.esc(userName + ' (' + roleLabel + ') — Klik untuk Akun & PIN') + '">' + UI.ico(userIcon, 15) + '<span class="hdr-uname">' + UI.esc(userName) + '</span><span class="hdr-role">' + UI.esc(roleLabel) + '</span></button>' +
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
+      '</div>' +
       '</header>' +
       '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + '</footer></div>' +
       '</div></div>' +
@@ -13269,14 +13360,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.4';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.5';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.4';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.5';
     });
   }
 
