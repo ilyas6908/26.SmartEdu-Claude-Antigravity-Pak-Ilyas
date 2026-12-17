@@ -13072,16 +13072,6 @@ function finish(r) {
       ]
     },
     {
-      g: 'Koreksi LJK (OMR)',
-      items: [
-        { id: 'ljk-scan', t: 'Pindai & Entri LJK', i: 'camera', offline: 1 },
-        { id: 'ljk-kunci', t: 'Kunci, TP & Bank LJK', i: 'key', offline: 1 },
-        { id: 'ljk-hasil', t: 'Hasil, Katrol & Ekspor', i: 'clipboard-check', offline: 1 },
-        { id: 'ljk-ana', t: 'Analisis & Remedial LJK', i: 'chart-column', offline: 1 },
-        { id: 'ljk-atur', t: 'Template, Cetak & Backup', i: 'gear', offline: 1 }
-      ]
-    },
-    {
       g: 'Administrasi Guru',
       items: [
         { id: 'journal', t: 'Jurnal & Presensi', i: 'book-open' },
@@ -13092,6 +13082,16 @@ function finish(r) {
         { id: 'label-rapor', t: 'Cetak Label Rapor', i: 'tags', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
         { id: 'plans', t: 'Perangkat Ajar AI', i: 'folder-open' },
         { id: 'report', t: 'Laporan Bulanan', i: 'file-lines' }
+      ]
+    },
+    {
+      g: 'Koreksi LJK (OMR)',
+      items: [
+        { id: 'ljk-scan', t: 'Pindai & Entri LJK', i: 'camera', offline: 1 },
+        { id: 'ljk-kunci', t: 'Kunci, TP & Bank LJK', i: 'key', offline: 1 },
+        { id: 'ljk-hasil', t: 'Hasil, Katrol & Ekspor', i: 'clipboard-check', offline: 1 },
+        { id: 'ljk-ana', t: 'Analisis & Remedial LJK', i: 'chart-column', offline: 1 },
+        { id: 'ljk-atur', t: 'Template, Cetak & Backup', i: 'gear', offline: 1 }
       ]
     },
     {
@@ -13460,9 +13460,9 @@ function finish(r) {
           ]
         : [
             { id: 'dashboard', t: 'Beranda', i: 'gauge-high' },
-            { id: 'ljk-scan', t: 'Scan LJK', i: 'camera' },
-            { id: 'ljk-hasil', t: 'Hasil LJK', i: 'clipboard-check' },
-            { id: 'journal', t: 'Jurnal', i: 'book-open' }
+            { id: 'journal', t: 'Jurnal', i: 'book-open' },
+            { id: 'grades', t: 'Nilai', i: 'clipboard-check' },
+            { id: 'ljk-scan', t: 'Scan LJK', i: 'camera' }
           ]);
 
     var root = document.getElementById('root');
@@ -13764,14 +13764,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.6';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.7';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.6';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.7';
     });
   }
 
