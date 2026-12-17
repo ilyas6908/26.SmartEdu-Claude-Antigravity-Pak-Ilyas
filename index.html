@@ -1487,6 +1487,139 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   .wa-cta { right: 14px; bottom: calc(74px + var(--sab)); }
 }
 
+/* Cetak Label Rapor (3 Kolom × 6 Baris = 18 Label / Halaman Landscape) */
+.lbl-preview-sheet {
+  background: #fff;
+  color: #000;
+  border: 1px solid var(--bd-strong);
+  border-radius: 12px;
+  padding: 14px;
+  overflow-x: auto;
+}
+.lbl-page {
+  width: 100%;
+  margin: 0 auto 18px;
+}
+.lbl-page:last-child { margin-bottom: 0; }
+.lbl-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-bottom: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.lbl-row:last-child { margin-bottom: 0; }
+.lbl-item { display: flex; flex-direction: column; min-width: 0; }
+.lbl-empty { visibility: hidden; }
+.lbl-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9px;
+  color: #475569;
+  font-family: Arial, sans-serif;
+  padding: 0 2px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lbl-box {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  font-family: "Bookman Old Style", Georgia, "Times New Roman", serif;
+  height: 98px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.lbl-name {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.18;
+  text-transform: uppercase;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.lbl-name.is-long { font-size: 12px; line-height: 1.14; }
+.lbl-name.is-xlong { font-size: 10.8px; line-height: 1.12; }
+.lbl-bot {
+  flex: 0 0 38px;
+  border-top: 1.5px solid #000;
+  display: grid;
+  grid-template-columns: 20% 1fr;
+  align-items: stretch;
+}
+.lbl-bot.no-num { grid-template-columns: 1fr; }
+.lbl-no {
+  border-right: 1.5px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dc2626 !important;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 16px;
+  padding: 0 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.lbl-id {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #000;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lbl-page-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--mu);
+  padding: 6px 10px;
+  margin: 10px 0 6px;
+  border-radius: 8px;
+  background: var(--surface-2, #f1f5f9);
+  border: 1px dashed var(--bd-strong);
+}
+.lbl-page-cap:first-child { margin-top: 0; }
+.lbl-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+.lbl-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  font-size: 12px;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .lbl-preview-sheet .lbl-row { min-width: 720px; }
+}
+
 /* Print Area */
 #print-area { display: none; }
 @media print {
@@ -1505,6 +1638,11 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   #print-area .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #print-area .cardx { border: 1.5px solid #000; border-radius: 6px; padding: 7px 9px; break-inside: avoid; page-break-inside: avoid; font-size: 11px; line-height: 1.3; box-sizing: border-box; background: #fff; color: #000; overflow: hidden; }
   #print-area .cardx-empty { border: 0; background: transparent; visibility: hidden; }
+  #print-area .lbl-page { break-after: page; page-break-after: always; margin: 0; }
+  #print-area .lbl-page:last-child { break-after: auto; page-break-after: auto; }
+  #print-area .lbl-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid; }
+  #print-area .lbl-box { border: 2px solid #000; height: 98px; background: #fff; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-area .lbl-no { color: #dc2626 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #print-area table.nb { width: 100%; font-size: 11px; }
   #print-area table.nb td { border: 0; padding: 1px 3px; vertical-align: top; }
   #print-area table.dt { font-size: 10px; }
@@ -2007,6 +2145,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     'xmark': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
     'bell': '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
     'megaphone': '<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    'tags': '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
     'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
     'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     'building': '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
@@ -7467,14 +7606,30 @@ function printDocHtml(html, landscape, paper) {
   var sp = paperSpec(paper, landscape);
   var pg = '@page{' + sp.pageCss + '}';
   var css = (global.__APP_CSS_TEXT || Array.prototype.map.call(document.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n')).replace(/@media\s+print\s*\{/g, '@media all{');
-  var baseCardCss = '#print-area .cards-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;break-inside:avoid}#print-area .cardx{border:1.5px solid #000;border-radius:6px;padding:7px 9px;font-size:11px;box-sizing:border-box;background:#fff;color:#000}#print-area .cardx-empty{border:0;visibility:hidden}#print-area table.nb td{border:0;padding:1px 3px}';
+  var baseCardCss = '#print-area .cards-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;break-inside:avoid}#print-area .cardx{border:1.5px solid #000;border-radius:6px;padding:7px 9px;font-size:11px;box-sizing:border-box;background:#fff;color:#000}#print-area .cardx-empty{border:0;visibility:hidden}#print-area table.nb td{border:0;padding:1px 3px}' +
+    '#print-area .lbl-page{width:100%;margin:0 auto;padding-bottom:2px;box-sizing:border-box;break-after:page;page-break-after:always}#print-area .lbl-page:last-child{break-after:auto;page-break-after:auto}' +
+    '#print-area .lbl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-bottom:8px;break-inside:avoid;page-break-inside:avoid}#print-area .lbl-row:last-child{margin-bottom:0}' +
+    '#print-area .lbl-item{display:flex;flex-direction:column;min-width:0}#print-area .lbl-empty{visibility:hidden}' +
+    '#print-area .lbl-meta{display:flex;justify-content:space-between;gap:6px;font-size:9px;color:#475569;font-family:Arial,sans-serif;padding:0 2px 2px;white-space:nowrap;overflow:hidden}' +
+    '#print-area .lbl-box{border:2px solid #000;background:#fff;color:#000;font-family:"Bookman Old Style",Georgia,"Times New Roman",serif;height:86px;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '#print-area .lbl-name{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 6px;font-size:12.5px;font-weight:800;line-height:1.15;text-transform:uppercase;word-break:break-word;overflow-wrap:anywhere}' +
+    '#print-area .lbl-name.is-long{font-size:11px;line-height:1.12}#print-area .lbl-name.is-xlong{font-size:10px;line-height:1.08}' +
+    '#print-area .lbl-bot{flex:0 0 34px;border-top:1.5px solid #000;display:grid;grid-template-columns:20% 1fr;align-items:stretch}#print-area .lbl-bot.no-num{grid-template-columns:1fr}' +
+    '#print-area .lbl-no{border-right:1.5px solid #000;display:flex;align-items:center;justify-content:center;color:#dc2626 !important;font-weight:800;font-style:italic;font-size:15px;padding:0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '#print-area .lbl-id{display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-weight:800;font-size:13px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
   return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dokumen</title><style>' + baseCardCss + '\n' + css + '\n' + pg + '\nbody{padding:8px;background:#fff;color:#0f172a;box-sizing:border-box}#print-area{max-width:' + sp.W + 'px;margin:0 auto}@media print{#print-area{max-width:none}}</style></head><body><div id="print-area" style="display:block">' + html + '</div></body></html>';
 }
-/** Titik potong halaman, menjaga baris kartu (.cards-row) & baris tabel utama tidak pernah terbelah. */
-function pdfCuts(bottoms, total, pageH) {
-  var cuts = [], start = 0, guard = 0, b = bottoms.slice().sort(function (x, y) { return x - y; });
+/** Titik potong halaman, menjaga baris kartu (.cards-row/.lbl-row), batas [data-page-break="1"], & baris tabel utama tidak terbelah. */
+function pdfCuts(bottoms, total, pageH, forced) {
+  var cuts = [], start = 0, guard = 0;
+  var b = bottoms.slice().sort(function (x, y) { return x - y; });
+  var fc = (forced || []).slice().sort(function (x, y) { return x - y; });
   while (start < total - 1 && guard++ < 500) {
-    var limit = start + pageH;
+    var limit = start + pageH, fBrk = null;
+    for (var j = 0; j < fc.length; j++) {
+      if (fc[j] > start + 2 && fc[j] <= limit) { fBrk = fc[j]; break; }
+    }
+    if (fBrk !== null) { cuts.push([start, fBrk]); start = fBrk; continue; }
     if (limit >= total) { cuts.push([start, total]); break; }
     var brk = null;
     for (var i = b.length - 1; i >= 0; i--) { if (b[i] <= limit && b[i] > start + pageH * 0.25) { brk = b[i]; break; } }
@@ -7484,18 +7639,24 @@ function pdfCuts(bottoms, total, pageH) {
   return cuts;
 }
 function collectBreakBottoms(doc) {
-  var set = [], seen = {};
+  var set = [], seen = {}, forced = [], fSeen = {};
   function add(el, pad) {
     var b = Math.ceil(el.getBoundingClientRect().bottom) + (pad || 0);
     if (b > 0 && !seen[b]) { seen[b] = 1; set.push(b); }
   }
-  Array.prototype.forEach.call(doc.querySelectorAll('.cards-row'), function (r) { add(r, 3); });
+  Array.prototype.forEach.call(doc.querySelectorAll('.cards-row, .lbl-row'), function (r) { add(r, 3); });
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-page-break="1"]'), function (el) {
+    var b = Math.ceil(el.getBoundingClientRect().bottom) + 2;
+    if (b > 0 && !fSeen[b]) { fSeen[b] = 1; forced.push(b); add(el, 2); }
+  });
   Array.prototype.forEach.call(doc.querySelectorAll('.kop-t, .sig-t'), function (el) { add(el, 2); });
   Array.prototype.forEach.call(doc.querySelectorAll('tr'), function (r) {
     if (r.closest && r.closest('.cardx, .kop-t, .sig-t')) return;
     add(r, 1);
   });
-  return set.sort(function (a, b) { return a - b; });
+  set.sort(function (a, b) { return a - b; });
+  set.forced = forced.sort(function (a, b) { return a - b; });
+  return set;
 }
 function ensureCorsSafeImages(doc) {
   var imgs = Array.prototype.slice.call(doc.images || []);
@@ -7533,7 +7694,7 @@ function savePdf(html, landscape, paper) {
         return html2canvas(d.body, { scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false, width: W, height: H, windowWidth: W, windowHeight: H }).then(function (cv) { return { cv: cv, H: H, bottoms: bottoms }; });
       }).then(function (x) {
         var jsPDF = window.jspdf.jsPDF, M = sp.M, pw = sp.pw, ph = sp.ph, cw = sp.cw, chh = sp.chh;
-        var pxMm = W / cw, cuts = pdfCuts(x.bottoms, x.H, chh * pxMm);
+        var pxMm = W / cw, cuts = pdfCuts(x.bottoms, x.H, chh * pxMm, x.bottoms.forced);
         var pdf = new jsPDF({ orientation: landscape ? 'l' : 'p', unit: 'mm', format: sp.paper === 'F4' ? [sp.w0, sp.h0] : 'a4' }), s = x.cv.width / W;
         cuts.forEach(function (c, i) {
           var hpx = Math.max(1, Math.round((c[1] - c[0]) * s)), pc = document.createElement('canvas'); pc.width = x.cv.width; pc.height = hpx;
@@ -10522,14 +10683,248 @@ VIEWS.pemantauan = function () {
   }
   return load();
 };
+/** Urutan kelas alami VII A–IX H (atau 7A–9H) agar IX tidak mendahului VII secara alfabetis. */
+function parseClassRank(name) {
+  var s = String(name || '').trim().toUpperCase();
+  var m = s.match(/^(IX|VIII|VII|XII|XI|X|VI|IV|V|III|II|I|1[0-2]|[1-9])[\s._-]*(.*)$/);
+  var map = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12 };
+  var grade = 999, rest = s;
+  if (m) {
+    grade = map[m[1]] || parseInt(m[1], 10) || 999;
+    rest = (m[2] || '').trim();
+  }
+  return { grade: grade, rest: rest, raw: s };
+}
+function sortClassesOrdered(arr) {
+  return (arr || []).slice().sort(function (a, b) {
+    var ra = parseClassRank(a && (a.name || a.class_name || a));
+    var rb = parseClassRank(b && (b.name || b.class_name || b));
+    if (ra.grade !== rb.grade) return ra.grade - rb.grade;
+    return ra.rest.localeCompare(rb.rest, 'id', { numeric: true });
+  });
+}
+function formatLabelRaporId(st, mode) {
+  var nis = String((st && st.nis) || '').trim(), nisn = String((st && st.nisn) || '').trim();
+  if (mode === 'nis') return nis || '-';
+  if (mode === 'nisn') return nisn || '-';
+  if (nis && nisn) return nis + '/' + nisn;
+  return nis || nisn || '-';
+}
+function buildLabelRaporCardHtml(st, o) {
+  if (!st) return '<div class="lbl-item lbl-empty" aria-hidden="true"><div class="lbl-box"></div></div>';
+  var rawName = String(st.name || '').trim(), len = rawName.length;
+  var nameCls = 'lbl-name' + (len > 34 ? ' is-xlong' : (len > 24 ? ' is-long' : ''));
+  var meta = o.showMeta ? ('<div class="lbl-meta"><span>' + esc(st._clsName || '') + '</span><span></span></div>') : '';
+  var noCell = o.showNo ? ('<div class="lbl-no">' + esc(String(st._no || '')) + '</div>') : '';
+  return '<div class="lbl-item">' + meta + '<div class="lbl-box"><div class="' + nameCls + '">' + esc(rawName) + '</div>' +
+    '<div class="lbl-bot' + (o.showNo ? '' : ' no-num') + '">' + noCell + '<div class="lbl-id">' + esc(formatLabelRaporId(st, o.idMode)) + '</div></div></div></div>';
+}
+/** Menyusun halaman label rapor 3 kolom x 6 baris (18 label/halaman lanskap) per kelas. */
+function buildLabelRaporHtml(groups, o) {
+  o = o || {};
+  var pages = [], perPage = 18, cols = 3;
+  (groups || []).forEach(function (g) {
+    var list = (g && g.students) || [];
+    for (var i = 0; i < list.length; i += perPage) {
+      pages.push({ clsName: g.clsName, items: list.slice(i, i + perPage) });
+    }
+  });
+  if (!pages.length) return '';
+  var html = pages.map(function (pg, pIdx) {
+    var isLast = pIdx === pages.length - 1, rows = [];
+    for (var r = 0; r < pg.items.length; r += cols) {
+      var cells = [];
+      for (var k = 0; k < cols; k++) cells.push(buildLabelRaporCardHtml(pg.items[r + k] || null, o));
+      rows.push('<div class="lbl-row">' + cells.join('') + '</div>');
+    }
+    var cap = o.forScreen ? ('<div class="lbl-page-cap"><span>Halaman ' + (pIdx + 1) + ' / ' + pages.length + '</span><b>Kelas ' + esc(pg.clsName) + ' (' + pg.items.length + ' label)</b></div>') : '';
+    return cap + '<div class="lbl-page"' + (isLast ? '' : ' data-page-break="1"') + '>' + rows.join('') + '</div>';
+  }).join('');
+  return '<div class="lbl-wrap">' + html + '</div>';
+}
+VIEWS['label-rapor'] = function () {
+  var c = $('#content'), ro = isRO(), cls = sortClassesOrdered(classList()), clsIds = {};
+  cls.forEach(function (x) { clsIds[x.id] = 1; });
+  var st = { c: '', idMode: 'both', showNo: 1, showMeta: 0, paper: 'F4', q: '' };
+  try {
+    var sv = JSON.parse(LS.getItem('se_lbl_' + seScope()) || '{}');
+    if (sv.c) st.c = sv.c;
+    if (sv.idMode === 'nis' || sv.idMode === 'nisn' || sv.idMode === 'both') st.idMode = sv.idMode;
+    if (sv.showNo !== undefined) st.showNo = sv.showNo ? 1 : 0;
+    if (sv.showMeta !== undefined) st.showMeta = sv.showMeta ? 1 : 0;
+    if (sv.paper === 'A4' || sv.paper === 'F4') st.paper = sv.paper;
+  } catch (e) {}
+  if (st.c === 'ALL' && cls.length <= 1) st.c = '';
+  if (st.c && st.c !== 'ALL' && !clsIds[st.c]) st.c = '';
+  if (!st.c && cls.length) st.c = cls[0].id;
+  var cacheByKey = {}, unchecked = {}, lastGroups = [];
+  function saveSt() {
+    try { LS.setItem('se_lbl_' + seScope(), JSON.stringify({ c: st.c, idMode: st.idMode, showNo: st.showNo, showMeta: st.showMeta, paper: st.paper })); } catch (e) {}
+  }
+  c.innerHTML = '<div id="lbl_root">' + pageHead('Cetak Label Rapor',
+    'Format 3 kolom × 6 baris (18 label per halaman lanskap) untuk identitas & sampul rapor siswa kelas VII A s.d. IX H.',
+    '<span class="badge b-green" id="lbl_per"></span><button class="btn p" id="lbl_pr" disabled><i class="fa-solid fa-print"></i> Cetak / Unduh PDF</button>') +
+    '<div class="card">' +
+      '<div class="toolbar">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center">' +
+          '<select class="inp" id="lbl_c" style="min-width:205px">' +
+            (cls.length > 1 ? ('<option value="ALL"' + (st.c === 'ALL' ? ' selected' : '') + '>— Semua Kelas (' + cls.length + ' kelas, pisah halaman) —</option>') : '') +
+            (cls.length ? cls.map(function (x) { return '<option value="' + esc(x.id) + '"' + (st.c === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') : '<option value="">— Belum ada kelas —</option>') +
+          '</select>' +
+          '<select class="inp" id="lbl_idmode" style="min-width:145px">' +
+            '<option value="both"' + (st.idMode === 'both' ? ' selected' : '') + '>NIS / NISN</option>' +
+            '<option value="nis"' + (st.idMode === 'nis' ? ' selected' : '') + '>NIS saja</option>' +
+            '<option value="nisn"' + (st.idMode === 'nisn' ? ' selected' : '') + '>NISN saja</option>' +
+          '</select>' +
+          '<select class="inp" id="lbl_paper" style="min-width:190px">' +
+            '<option value="F4"' + (st.paper === 'F4' ? ' selected' : '') + '>F4 Landscape (330×215 mm)</option>' +
+            '<option value="A4"' + (st.paper === 'A4' ? ' selected' : '') + '>A4 Landscape (297×210 mm)</option>' +
+          '</select>' +
+          '<input class="inp" id="lbl_q" placeholder="Cari nama / NIS / NISN…" style="min-width:180px;flex:1">' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)">' +
+        '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px">' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="lbl_showno"' + (st.showNo ? ' checked' : '') + '> Nomor urut merah (1, 2, 3…)</label>' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="lbl_showmeta"' + (st.showMeta ? ' checked' : '') + '> Tampilkan nama kelas di atas label</label>' +
+        '</div>' +
+        '<span class="badge b-blue" id="lbl_stat">Memuat…</span>' +
+      '</div>' +
+      '<details id="lbl_pick_wrap" style="margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--surface-2,#f8fafc)">' +
+        '<summary style="cursor:pointer;font-size:12.5px;font-weight:700;user-select:none">Pilih / Saring Siswa Tertentu (opsional — nomor absen kelas tetap dipertahankan)</summary>' +
+        '<div id="lbl_pick_body" style="margin-top:8px"></div>' +
+      '</details>' +
+    '</div>' +
+    '<div id="lbl_preview" class="lbl-preview-sheet"><div class="empty">Pilih kelas untuk menampilkan pratinjau label rapor.</div></div>' +
+  '</div>';
+  var vp = getViewPeriod();
+  $('#lbl_per').textContent = (vp.semester || 'Ganjil') + ' ' + (vp.academic_year || '') + (ro ? ' (Arsip — Baca Saja)' : '');
+  function buildIndexedGroups(rawStudents) {
+    var targetCls = st.c === 'ALL' ? cls : cls.filter(function (x) { return x.id === st.c; });
+    var byCid = {};
+    targetCls.forEach(function (x) { byCid[x.id] = []; });
+    (rawStudents || []).forEach(function (s) {
+      if (s && s.is_active !== false && byCid[s.class_id]) byCid[s.class_id].push(s);
+    });
+    return targetCls.map(function (x) {
+      var sorted = byCid[x.id].slice().sort(function (a, b) {
+        return String(a.name || '').localeCompare(String(b.name || ''), 'id') || String(a.nis || '').localeCompare(String(b.nis || ''), 'id', { numeric: true });
+      }).map(function (s, idx) {
+        return Object.assign({}, s, { _no: idx + 1, _clsName: x.name });
+      });
+      return { clsId: x.id, clsName: x.name, all: sorted };
+    });
+  }
+  function renderFromCache() {
+    var cacheKey = st.c === 'ALL' ? 'ALL' : st.c;
+    var indexed = cacheByKey[cacheKey] || [];
+    var q = String(st.q || '').trim().toLowerCase();
+    var matching = [], activeGroups = [], totalSel = 0, totalPages = 0;
+    indexed.forEach(function (g) {
+      var qList = g.all.filter(function (s) {
+        if (!q) return true;
+        return String(s.name || '').toLowerCase().indexOf(q) >= 0 ||
+          String(s.nis || '').toLowerCase().indexOf(q) >= 0 ||
+          String(s.nisn || '').toLowerCase().indexOf(q) >= 0 ||
+          String(g.clsName || '').toLowerCase().indexOf(q) >= 0;
+      });
+      matching = matching.concat(qList);
+      var sel = qList.filter(function (s) { return !unchecked[s.id]; });
+      if (sel.length) {
+        totalSel += sel.length;
+        totalPages += Math.ceil(sel.length / 18);
+        activeGroups.push({ clsName: g.clsName, students: sel });
+      }
+    });
+    lastGroups = activeGroups;
+    var pb = $('#lbl_pick_body');
+    if (pb) {
+      if (!matching.length) {
+        pb.innerHTML = '<div class="hint">Tidak ada siswa yang cocok dengan filter saat ini.</div>';
+      } else {
+        pb.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">' +
+          '<button type="button" class="btn sm" id="lbl_all_on">Centang Semua (' + matching.length + ')</button>' +
+          '<button type="button" class="btn sm" id="lbl_all_off">Kosongkan Pilihan</button>' +
+          '<span class="hint" style="margin:0">Tercentang: <b>' + totalSel + '</b> dari ' + matching.length + ' siswa ditampilkan</span></div>' +
+          '<div class="lbl-pick-grid">' + matching.map(function (s) {
+            var chk = !unchecked[s.id] ? ' checked' : '';
+            return '<label class="lbl-pick-item"><input type="checkbox" data-lbl-sid="' + esc(s.id) + '"' + chk + '><span><b>' + s._no + '.</b> ' + esc(s.name) + ' <small style="color:var(--mu)">(' + esc(s._clsName) + ')</small></span></label>';
+          }).join('') + '</div>';
+        $('#lbl_all_on').onclick = function () { matching.forEach(function (s) { delete unchecked[s.id]; }); renderFromCache(); };
+        $('#lbl_all_off').onclick = function () { matching.forEach(function (s) { unchecked[s.id] = 1; }); renderFromCache(); };
+        $$('#lbl_pick_body input[data-lbl-sid]').forEach(function (el) {
+          el.onchange = function () {
+            var sid = this.getAttribute('data-lbl-sid');
+            if (this.checked) delete unchecked[sid]; else unchecked[sid] = 1;
+            renderPreviewOnly();
+          };
+        });
+      }
+    }
+    renderPreviewOnly();
+  }
+  function renderPreviewOnly() {
+    var indexed = cacheByKey[st.c === 'ALL' ? 'ALL' : st.c] || [];
+    var q = String(st.q || '').trim().toLowerCase();
+    var activeGroups = [], totalSel = 0, totalPages = 0;
+    indexed.forEach(function (g) {
+      var sel = g.all.filter(function (s) {
+        if (unchecked[s.id]) return false;
+        if (!q) return true;
+        return String(s.name || '').toLowerCase().indexOf(q) >= 0 ||
+          String(s.nis || '').toLowerCase().indexOf(q) >= 0 ||
+          String(s.nisn || '').toLowerCase().indexOf(q) >= 0 ||
+          String(g.clsName || '').toLowerCase().indexOf(q) >= 0;
+      });
+      if (sel.length) {
+        totalSel += sel.length;
+        totalPages += Math.ceil(sel.length / 18);
+        activeGroups.push({ clsName: g.clsName, students: sel });
+      }
+    });
+    lastGroups = activeGroups;
+    $('#lbl_stat').textContent = totalSel + ' label · ' + totalPages + ' halaman';
+    $('#lbl_pr').disabled = !totalSel;
+    var pv = $('#lbl_preview');
+    pv.innerHTML = totalSel ? buildLabelRaporHtml(activeGroups, Object.assign({ forScreen: true }, st)) : '<div class="empty">Tidak ada siswa yang dipilih untuk dicetak.</div>';
+  }
+  function load() {
+    if (!st.c) {
+      $('#lbl_stat').textContent = '0 label';
+      $('#lbl_pr').disabled = true;
+      $('#lbl_pick_body').innerHTML = '<div class="hint">Belum ada kelas terdaftar.</div>';
+      $('#lbl_preview').innerHTML = '<div class="empty">Belum ada kelas tersedia pada periode ini.</div>';
+      return Promise.resolve();
+    }
+    var cacheKey = st.c === 'ALL' ? 'ALL' : st.c;
+    if (cacheByKey[cacheKey]) { renderFromCache(); return Promise.resolve(); }
+    return safe(api('crudList', { table: 'students', filter: { class_id: st.c === 'ALL' ? '' : st.c } }), 'Memuat data siswa…').then(function (rows) {
+      cacheByKey[cacheKey] = buildIndexedGroups(rows || []);
+      renderFromCache();
+    });
+  }
+  $('#lbl_c').onchange = function () { st.c = this.value; saveSt(); load(); };
+  $('#lbl_idmode').onchange = function () { st.idMode = this.value; saveSt(); renderPreviewOnly(); };
+  $('#lbl_paper').onchange = function () { st.paper = this.value; saveSt(); try { LS.setItem('se_paper', st.paper); } catch (e) {} };
+  $('#lbl_showno').onchange = function () { st.showNo = this.checked ? 1 : 0; saveSt(); renderPreviewOnly(); };
+  $('#lbl_showmeta').onchange = function () { st.showMeta = this.checked ? 1 : 0; saveSt(); renderPreviewOnly(); };
+  $('#lbl_q').oninput = function () { st.q = this.value; renderFromCache(); };
+  $('#lbl_pr').onclick = function () {
+    if (!lastGroups.length) return;
+    var clsLabel = st.c === 'ALL' ? 'Semua-Kelas' : (cls.filter(function (x) { return x.id === st.c; })[0] || { name: 'Kelas' }).name;
+    var fn = 'Label-Rapor-' + String(clsLabel).replace(/\s+/g, '-') + '-' + (vp.semester || 'Ganjil');
+    printHtml(buildLabelRaporHtml(lastGroups, Object.assign({ forScreen: false }, st)), true, fn, { paper: st.paper });
+  };
+  return load();
+};
 VIEWS.leger = function () {
-  var c = $('#content'), sup = isSup(), ro = isRO(), legerCls = (S.boot && S.boot.leger_classes) || classList();
+  var c = $('#content'), sup = isSup(), ro = isRO(), legerCls = sortClassesOrdered((S.boot && S.boot.leger_classes) || classList());
   var st = { c: '', tab: 'leger', s: '' }, L = null, R = null;
   try { var sv = JSON.parse(LS.getItem('se_leger_' + seScope()) || '{}'); st.c = sv.c || ''; st.tab = sv.tab || 'leger'; st.s = sv.s || ''; } catch (e) {}
   if (st.c && !legerCls.some(function (x) { return x.id === st.c; })) st.c = '';
   if (!st.c && legerCls.length === 1) st.c = legerCls[0].id;
   c.innerHTML = '<div id="lg_root">' + pageHead('Rapor & Leger Nilai', 'Leger memuat nilai akhir semua mapel per kelas dari lembar Penilaian. Hanya terbuka untuk Admin, Kepala Sekolah, dan Wali Kelas.',
-    '<span class="badge b-green" id="lg_per"></span><button class="btn" id="lg_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button><button class="btn" id="lg_xl" disabled><i class="fa-solid fa-file-excel"></i> Excel</button>') +
+    '<span class="badge b-green" id="lg_per"></span><button class="btn" id="lg_lbl_go" title="Buka Cetak Label Rapor"><i class="fa-solid fa-tags"></i> Label Rapor</button><button class="btn" id="lg_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button><button class="btn" id="lg_xl" disabled><i class="fa-solid fa-file-excel"></i> Excel</button>') +
     (legerCls.length ? '<div class="tabs" id="lg_tabs" style="max-width:360px"><button data-t="leger" class="on">Leger Kelas</button><button data-t="rapor">Rapor Siswa</button></div>' +
       '<div class="toolbar"><div style="min-width:200px"><label>Kelas</label><select class="inp" id="lg_c">' + opts(legerCls, st.c, 'id', 'name', '— pilih kelas —') + '</select></div><div style="min-width:240px;display:none" id="lg_sw"><label>Siswa</label><select class="inp" id="lg_s"></select></div></div><div id="lg_body"></div>'
       : '<div class="card empty"><i class="fa-solid fa-lock"></i>Menu Rapor & Leger hanya tersedia bagi <b>Admin, Kepala Sekolah, dan Wali Kelas</b> (sesuai NIP Wali Kelas pada Data Kelas). Anda tetap dapat mengelola nilai mapel Anda di menu <b>Buku Nilai</b>.</div>') +
@@ -10596,6 +10991,14 @@ VIEWS.leger = function () {
     else if (R) printHtml(raporPrintHtml(R), false, 'Rapor-' + R.student.name);
   };
   $('#lg_xl').onclick = function () { if (L) exportXls('Leger-' + L.class.name + '-' + L.semester, legerPrintHtml(L)); };
+  if ($('#lg_lbl_go')) $('#lg_lbl_go').onclick = function () {
+    try {
+      var cur = JSON.parse(LS.getItem('se_lbl_' + seScope()) || '{}');
+      if (st.c) cur.c = st.c;
+      LS.setItem('se_lbl_' + seScope(), JSON.stringify(cur));
+    } catch (e) {}
+    go('label-rapor');
+  };
   setPer(); setTab(st.tab);
   return Promise.resolve();
 };
@@ -12686,6 +13089,7 @@ function finish(r) {
         { id: 'schedule', t: 'Jadwal Pelajaran', i: 'table-cells' },
         { id: 'grades', t: 'Buku Nilai', i: 'clipboard-check' },
         { id: 'leger', t: 'Rapor & Leger', i: 'award', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
+        { id: 'label-rapor', t: 'Cetak Label Rapor', i: 'tags', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
         { id: 'plans', t: 'Perangkat Ajar AI', i: 'folder-open' },
         { id: 'report', t: 'Laporan Bulanan', i: 'file-lines' }
       ]
@@ -13360,14 +13764,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.5';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.6';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.5';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.6';
     });
   }
 
