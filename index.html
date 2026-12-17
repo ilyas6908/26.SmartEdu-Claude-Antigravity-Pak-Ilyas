@@ -264,6 +264,7 @@ table.tb {
 .b-gray { background: #f1f5f9; color: #475569; }
 .b-indigo { background: #e0e7ff; color: #3730a3; }
 .b-purple { background: #f3e8ff; color: #6b21a8; }
+.b-teal { background: #ccfbf1; color: #0f766e; }
 
 .hint { font-size: 12.5px; color: var(--mu); margin: 5px 0; }
 .bar { height: 8px; border-radius: 99px; background: var(--bd); overflow: hidden; flex: 1; }
@@ -563,6 +564,30 @@ table.tb {
 }
 .toast.err { background: #b91c1c; }
 .toast.ok { background: #047857; }
+.toast.info { background: #1e3a8a; border: 1px solid rgba(147, 197, 253, 0.3); }
+.toast.agenda { background: #0f172a; border: 1px solid rgba(99, 102, 241, 0.45); border-left: 4px solid #14b8a6; }
+.toast.toast-clickable { cursor: pointer; }
+.toast-row { display: flex; align-items: flex-start; gap: 10px; }
+.toast-ico { flex-shrink: 0; margin-top: 1px; color: #2dd4bf; display: inline-flex; }
+.toast.info .toast-ico { color: #93c5fd; }
+.toast.err .toast-ico { color: #fecaca; }
+.toast-body { flex: 1; min-width: 0; }
+.toast-title { font-weight: 800; font-size: 13px; line-height: 1.3; margin-bottom: 2px; color: #fff; }
+.toast-txt { font-size: 12.5px; line-height: 1.4; color: #e2e8f0; }
+.toast-sub { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+.toast-x {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.toast-x:hover { background: rgba(255, 255, 255, 0.25); color: #fff; }
 #busy {
   position: fixed;
   inset: 0;
@@ -1002,6 +1027,8 @@ button.cal1m-day.is-sun:not(.is-selected) { color: #dc2626; }
 button.cal1m-day.is-hol:not(.is-selected) { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 button.cal1m-day.is-cb:not(.is-selected) { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 button.cal1m-day.is-ls:not(.is-selected) { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+button.cal1m-day.is-ann:not(.is-selected) { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; font-weight: 700; }
+button.cal1m-day.has-evt:not(.is-selected) { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; font-weight: 700; }
 button.cal1m-day.is-today:not(.is-selected) {
   border-color: var(--p);
   background: rgba(79, 70, 229, 0.08);
@@ -1011,6 +1038,8 @@ button.cal1m-day.is-today:not(.is-selected) {
 [data-theme="dark"] button.cal1m-day.is-hol:not(.is-selected) { background: rgba(239, 68, 68, 0.22); color: #fecaca; border-color: rgba(239, 68, 68, 0.4); }
 [data-theme="dark"] button.cal1m-day.is-cb:not(.is-selected) { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
 [data-theme="dark"] button.cal1m-day.is-ls:not(.is-selected) { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.4); }
+[data-theme="dark"] button.cal1m-day.is-ann:not(.is-selected) { background: rgba(20, 184, 166, 0.22); color: #99f6e4; border-color: rgba(20, 184, 166, 0.45); }
+[data-theme="dark"] button.cal1m-day.has-evt:not(.is-selected) { background: rgba(59, 130, 246, 0.22); color: #bfdbfe; border-color: rgba(59, 130, 246, 0.45); }
 button.cal1m-day.is-selected,
 button.cal1m-day.is-selected:hover {
   background: var(--p);
@@ -1030,7 +1059,61 @@ button.cal1m-day.is-selected:hover {
 button.cal1m-day.is-hol .cal1m-dot { background: #dc2626; }
 button.cal1m-day.is-cb .cal1m-dot { background: #d97706; }
 button.cal1m-day.is-ls .cal1m-dot { background: #9333ea; }
+button.cal1m-day.is-ann .cal1m-dot { background: #0d9488; }
+button.cal1m-day.has-evt .cal1m-dot { background: #2563eb; }
 button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
+
+/* Lonceng Notifikasi & Pengumuman Agenda */
+.hdr-notif-btn { position: relative; }
+.hdr-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  line-height: 1;
+}
+.ann-card {
+  border-left: 4px solid #0d9488;
+  background: var(--surface);
+}
+.ann-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bd);
+  background: var(--surface-2);
+  margin-top: 8px;
+}
+.ann-item.is-today {
+  border-color: #14b8a6;
+  background: rgba(20, 184, 166, 0.08);
+}
+[data-theme="dark"] .ann-item.is-today {
+  background: rgba(20, 184, 166, 0.16);
+}
+.ann-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ann-note {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--tx);
+}
 
 .cal1m-detail {
   margin-top: 12px;
@@ -1805,6 +1888,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     'arrow-up': '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
     'arrow-down': '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
     'xmark': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    'bell': '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    'megaphone': '<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
     'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
     'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     'building': '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
@@ -1899,18 +1984,61 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     } catch (e) { return String(d); }
   }
 
-  function toast(msg, type) {
+  function toast(msg, type, opts) {
     var box = document.getElementById('toasts');
     if (!box) return;
+    opts = opts || {};
+    var isObj = msg && typeof msg === 'object';
+    var kind = type || (isObj ? (msg.type || 'agenda') : '');
+    var title = isObj ? (msg.title || '') : (opts.title || '');
+    var body = isObj ? (msg.body || msg.text || '') : String(msg === null || msg === undefined ? '' : msg);
+    var sub = isObj ? (msg.sub || '') : (opts.sub || '');
+    var onClick = (isObj ? msg.onClick : opts.onClick) || null;
+    var dur = Number(isObj ? msg.duration : opts.duration) || (kind === 'err' ? 5200 : ((kind === 'agenda' || kind === 'info') ? 6500 : 2800));
+
     var t = document.createElement('div');
-    t.className = 'toast ' + (type || '');
-    t.textContent = msg;
-    box.appendChild(t);
-    setTimeout(function () {
+    t.className = 'toast ' + kind + (onClick ? ' toast-clickable' : '');
+    if (title || kind === 'agenda' || kind === 'info') {
+      var icName = kind === 'agenda' ? 'bell' : (kind === 'err' ? 'triangle-exclamation' : (kind === 'ok' ? 'circle-check' : 'circle-info'));
+      t.innerHTML =
+        '<div class="toast-row">' +
+        '<span class="toast-ico">' + ico(icName, 17) + '</span>' +
+        '<div class="toast-body">' +
+        (title ? '<div class="toast-title">' + esc(title) + '</div>' : '') +
+        (body ? '<div class="toast-txt">' + nl2br(body) + '</div>' : '') +
+        (sub ? '<div class="toast-sub">' + esc(sub) + '</div>' : '') +
+        '</div>' +
+        '<button type="button" class="toast-x" aria-label="Tutup notifikasi">' + ico('xmark', 14) + '</button>' +
+        '</div>';
+    } else {
+      t.textContent = body;
+    }
+
+    var closed = false;
+    function dismiss() {
+      if (closed) return;
+      closed = true;
       t.style.opacity = '0';
       t.style.transition = '.25s';
       setTimeout(function () { if (t.parentNode) t.remove(); }, 260);
-    }, type === 'err' ? 5200 : 2800);
+    }
+    var timer = setTimeout(dismiss, dur);
+    var closeBtn = t.querySelector('.toast-x');
+    if (closeBtn) {
+      closeBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        clearTimeout(timer);
+        dismiss();
+      };
+    }
+    if (onClick) {
+      t.onclick = function () {
+        clearTimeout(timer);
+        dismiss();
+        try { onClick(); } catch (e) {}
+      };
+    }
+    box.appendChild(t);
   }
 
   function busy(on, msg) {
@@ -2094,16 +2222,17 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       var todayTag = state.selected === todayKey ? '<span class="badge b-indigo">Hari Ini</span>' : '';
       var evList = evs.length
         ? '<div class="cal1m-evlist">' + evs.map(function (e) {
-            var dotCls = e.type === 'LIBUR_NASIONAL' ? 'b-red' : (e.type === 'CUTI_BERSAMA' ? 'b-amber' : (e.type === 'LIBUR_SEKOLAH' ? 'b-purple' : 'b-blue'));
+            var dotCls = e.type === 'LIBUR_NASIONAL' ? 'b-red' : (e.type === 'CUTI_BERSAMA' ? 'b-amber' : (e.type === 'LIBUR_SEKOLAH' ? 'b-purple' : (e.type === 'PENGUMUMAN' ? 'b-teal' : 'b-blue')));
             return '<div class="cal1m-evrow"><span class="badge ' + dotCls + '">' + esc(e.title) + '</span>' + (e.notes ? '<span class="hint" style="margin:0">' + esc(e.notes) + '</span>' : '') + '</div>';
           }).join('') + '</div>'
         : '<div class="hint" style="margin:4px 0 0">' + (Object.keys(state.eventsMap).length ? 'Tidak ada catatan libur atau agenda khusus pada tanggal ini.' : 'Klik tanggal lain untuk melihat detail hari, atau buka Kalender Akademik.') + '</div>';
+      var dynActs = typeof opts.renderDetailActions === 'function' ? opts.renderDetailActions(state.selected, evs) : '';
       return '<div class="cal1m-detail">' +
         '<div class="cal1m-detail-top"><div><div class="cal1m-detail-lbl">Tanggal Dipilih</div><b class="cal1m-detail-date">' +
         CAL_DAYS_FULL[dow] + ', ' + dt.getDate() + ' ' + CAL_MONTHS[dt.getMonth()] + ' ' + dt.getFullYear() +
         '</b></div><div class="row-wrap" style="gap:5px">' + todayTag + statusBadge + '</div></div>' +
         evList +
-        (opts.actionHtml || '') +
+        (dynActs || opts.actionHtml || '') +
         '</div>';
     }
 
@@ -2119,6 +2248,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
         var dow = cur.getDay();
         var evs = state.eventsMap[key] || [];
         var hol = evs.filter(function (e) { return e.is_holiday; })[0];
+        var hasAnn = evs.some(function (e) { return e.type === 'PENGUMUMAN'; });
         var hasAgenda = evs.some(function (e) { return !e.is_holiday; });
         var cls = ['cal1m-day'];
         if (!inMonth) cls.push('is-out');
@@ -2127,6 +2257,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
         if (key === todayKey) cls.push('is-today');
         if (key === state.selected) cls.push('is-selected');
         if (hol) cls.push(hol.type === 'CUTI_BERSAMA' ? 'is-cb' : (hol.type === 'LIBUR_SEKOLAH' ? 'is-ls' : 'is-hol'));
+        else if (hasAnn) cls.push('is-ann');
         else if (hasAgenda) cls.push('has-evt');
         var dotHtml = (hol || hasAgenda)
           ? '<span class="cal1m-dot"></span>'
@@ -7150,8 +7281,9 @@ function withLibs(keys, ready, label, fn) {
     return fn();
   }, function (e) { busy(false); toast(e.message, 'err'); });
 }
-function toast(msg, type) {
-  var t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = msg; $('#toasts').appendChild(t);
+function toast(msg, type, opts) {
+  if (global.SEUi && global.SEUi.toast) return global.SEUi.toast(msg, type, opts);
+  var t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = String(msg || ''); $('#toasts').appendChild(t);
   setTimeout(function () { t.style.opacity = '0'; t.style.transition = '.3s'; setTimeout(function () { t.remove(); }, 300); }, type === 'err' ? 6000 : 3000);
 }
 var MID = 0;
@@ -7585,9 +7717,48 @@ VIEWS.dashboard = function () {
       '<div class="kpi-grid">' + cards.map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + (x[4] || '') + '</span></div></div>'; }).join('') + '</div>' +
       recapHtml +
       '<div class="grid2"><div class="card"><h3>Kehadiran Siswa Bulan Ini</h3><div style="height:240px;margin-top:8px"><canvas id="ch1"></canvas></div></div><div class="card"><h3>Jurnal Mengajar per Hari</h3><div style="height:240px;margin-top:8px"><canvas id="ch2"></canvas></div></div></div>' +
-      '<div class="grid2" style="margin-top:12px;align-items:start"><div id="dash-cal1m"></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
+      '<div class="grid2" style="margin-top:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:12px"><div id="dash-cal1m"></div><div id="dash-ann-box"></div></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
       partnerHtml;
+    var calCtrl = null;
+    function drawDashAnn(evList) {
+      var box = $('#dash-ann-box', c);
+      if (!box) return;
+      var adm = isAdmin() && !isRO();
+      var dg = computeAgendaDigest(evList || []);
+      var items = dg.today.concat(dg.upcoming14);
+      var rowsHtml = items.length
+        ? items.slice(0, 6).map(function (it) { return renderAnnItemHtml(it, adm); }).join('')
+        : '<div class="hint" style="margin:4px 0 0">' + (adm ? 'Belum ada pengumuman atau agenda mendatang. Klik <b>+ Tambah Pengumuman</b> atau pilih tanggal pada kalender.' : 'Belum ada pengumuman atau agenda sekolah untuk beberapa hari ke depan.') + '</div>';
+      box.innerHTML = '<div class="card ann-card" style="margin-bottom:0">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
+        '<h3 style="margin:0;display:flex;align-items:center;gap:6px">' + (global.SEUi ? global.SEUi.ico('megaphone', 16) : '') + ' Pengumuman &amp; Agenda Sekolah</h3>' +
+        '<div class="row-wrap" style="gap:6px">' +
+        (adm ? '<button type="button" class="btn sm btn-p" data-cal-add-day="' + ymd(new Date()) + '"><i class="fa-solid fa-plus"></i> Tambah Pengumuman</button>' : '') +
+        (items.length > 6 ? '<button type="button" class="btn sm" id="dash-ann-all">Lihat Semua (' + items.length + ')</button>' : '') +
+        '</div></div>' + rowsHtml + '</div>';
+      var allBtn = $('#dash-ann-all', box);
+      if (allBtn) allBtn.onclick = function () { openAgendaNotifModal(); };
+    }
     c.onclick = function (ev) {
+      var addDay = ev.target.closest('[data-cal-add-day]');
+      if (addDay) {
+        openCalEventModal({ start_date: addDay.dataset.calAddDay, type: 'PENGUMUMAN', is_holiday: false }, function (newList) {
+          if (calCtrl) calCtrl.setEventsMap(calExpand(newList || []));
+          drawDashAnn(newList);
+        });
+        return;
+      }
+      var editEv = ev.target.closest('[data-cal-edit]');
+      if (editEv) {
+        var found = (CAL.list || []).filter(function (x) { return x.id === editEv.dataset.calEdit; })[0];
+        if (found) {
+          openCalEventModal(found, function (newList) {
+            if (calCtrl) calCtrl.setEventsMap(calExpand(newList || []));
+            drawDashAnn(newList);
+          });
+        }
+        return;
+      }
       var stBtn = ev.target.closest('[data-stcls]');
       if (stBtn) { S.sel.stClass = stBtn.dataset.stcls; go('students'); return; }
       var g = ev.target.closest('[data-go]'), m = ev.target.closest('[data-mon]');
@@ -7597,13 +7768,26 @@ VIEWS.dashboard = function () {
     var dashCalEl = $('#dash-cal1m', c);
     if (dashCalEl && global.SEUi && global.SEUi.calendarGrid1M) {
       var fiveDay = ((S.boot.settings || {}).school_days === 5);
-      var calCtrl = global.SEUi.calendarGrid1M(dashCalEl, {
+      calCtrl = global.SEUi.calendarGrid1M(dashCalEl, {
         fiveDayWeek: fiveDay,
-        actionHtml: '<div style="margin-top:8px;display:flex;justify-content:flex-end"><button type="button" class="btn sm" data-go="calendar"><i class="fa-solid fa-calendar-days"></i> Kalender Akademik Lengkap</button></div>'
+        onSelect: function (picked, evs) { notifyDateAgendaToast(picked, evs); },
+        renderDetailActions: function (dateStr) {
+          var addBtn = (isAdmin() && !isRO())
+            ? '<button type="button" class="btn sm btn-p" data-cal-add-day="' + esc(dateStr) + '"><i class="fa-solid fa-plus"></i> Tambah Agenda/Pengumuman</button>'
+            : '';
+          return '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
+            addBtn +
+            '<button type="button" class="btn sm" data-go="calendar"><i class="fa-solid fa-calendar-days"></i> Kalender Akademik Lengkap</button></div>';
+        }
       });
       calLoad(false).then(function (evList) {
-        if (calCtrl && c.isConnected) calCtrl.setEventsMap(calExpand(evList || []));
-      }).catch(function () {});
+        if (!c.isConnected) return;
+        if (calCtrl) calCtrl.setEventsMap(calExpand(evList || []));
+        drawDashAnn(evList || []);
+        refreshAgendaAlerts(true);
+      }).catch(function () {
+        if (c.isConnected) drawDashAnn([]);
+      });
     }
     mkChart('ch1', { type: 'doughnut', data: { labels: ['Hadir', 'Sakit', 'Izin', 'Alpa'], datasets: [{ data: [d.attendance.H, d.attendance.S, d.attendance.I, d.attendance.A], backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'], borderWidth: 0 }] }, options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right' } } } });
     mkChart('ch2', { type: 'bar', data: { labels: d.journalsPerDay.labels.map(function (x) { return x.slice(8); }), datasets: [{ label: 'Jurnal', data: d.journalsPerDay.values, backgroundColor: '#6366f1', borderRadius: 6 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
@@ -9760,11 +9944,18 @@ VIEWS.bank = function () {
 /* ====================================================================
    KALENDER AKADEMIK — libur nasional, cuti bersama, libur sekolah, agenda
    ==================================================================== */
-var CAL_TYPES = { LIBUR_NASIONAL: ['Libur Nasional', 'red'], CUTI_BERSAMA: ['Cuti Bersama', 'amber'], LIBUR_SEKOLAH: ['Libur Sekolah', 'purple'], KEGIATAN: ['Kegiatan / Agenda', 'blue'] };
-var CAL = { list: [], at: 0 };
+var CAL_TYPES = {
+  PENGUMUMAN: ['Pengumuman Sekolah', 'teal'],
+  KEGIATAN: ['Kegiatan / Agenda', 'blue'],
+  LIBUR_SEKOLAH: ['Libur Sekolah', 'purple'],
+  CUTI_BERSAMA: ['Cuti Bersama', 'amber'],
+  LIBUR_NASIONAL: ['Libur Nasional', 'red']
+};
+var CAL = { list: [], at: 0, scope: '' };
 function calLoad(force) {
-  if (!force && CAL.at && Date.now() - CAL.at < 60000) return Promise.resolve(CAL.list);
-  return api('crudList', { table: 'calendar_events' }).then(function (l) { CAL.list = l || []; CAL.at = Date.now(); return CAL.list; });
+  var sc = seScope() + '|' + (function () { var vp = getViewPeriod(); return vp ? (vp.academic_year + '_' + vp.semester) : ''; })();
+  if (!force && CAL.at && CAL.scope === sc && Date.now() - CAL.at < 60000) return Promise.resolve(CAL.list);
+  return api('crudList', { table: 'calendar_events' }).then(function (l) { CAL.list = l || []; CAL.at = Date.now(); CAL.scope = sc; return CAL.list; });
 }
 /** { 'YYYY-MM-DD': [agenda,...] } — dipakai kalender & peringatan jurnal. */
 function calExpand(list) {
@@ -9774,13 +9965,185 @@ function calExpand(list) {
 }
 function calHolidayOf(map, day) { var l = (map[day] || []).filter(function (e) { return e.is_holiday; }); if (!l.length) return null; return l.filter(function (e) { return e.type === 'LIBUR_NASIONAL'; })[0] || l[0]; }
 function academicStartYear() { var vp = getViewPeriod() || (S.boot && S.boot.school) || {}; var m = /^(\d{4})/.exec(vp.academic_year || ''); if (m) return Number(m[1]); var n = new Date(); return n.getMonth() >= 6 ? n.getFullYear() : n.getFullYear() - 1; }
-var CAL_FIELDS = [{ k: 'title', label: 'Nama libur / agenda', req: 1, full: 1 }, { k: 'type', label: 'Jenis', type: 'select', options: Object.keys(CAL_TYPES).map(function (k) { return { v: k, l: CAL_TYPES[k][0] }; }) }, { k: 'start_date', label: 'Tanggal mulai', type: 'date', req: 1 }, { k: 'end_date', label: 'Tanggal selesai (kosongkan bila 1 hari)', type: 'date' }, { k: 'is_holiday', label: 'Tandai sebagai hari libur (kolom merah di Rekap Presensi)', type: 'checkbox', full: 1 }, { k: 'notes', label: 'Catatan', type: 'textarea', full: 1, rows: 2 }];
+var CAL_FIELDS = [
+  { k: 'title', label: 'Judul agenda / pengumuman', req: 1, full: 1 },
+  { k: 'type', label: 'Jenis', type: 'select', options: Object.keys(CAL_TYPES).map(function (k) { return { v: k, l: CAL_TYPES[k][0] }; }) },
+  { k: 'start_date', label: 'Tanggal mulai', type: 'date', req: 1 },
+  { k: 'end_date', label: 'Tanggal selesai (kosongkan bila 1 hari)', type: 'date' },
+  { k: 'is_holiday', label: 'Tandai sebagai hari libur (kolom merah di Rekap Presensi)', type: 'checkbox', full: 1 },
+  { k: 'notes', label: 'Catatan pengumuman / arahan untuk guru & user', type: 'textarea', full: 1, rows: 3 }
+];
+
+function calTypeMeta(type) {
+  return CAL_TYPES[type] || CAL_TYPES.KEGIATAN;
+}
+function calFmtRange(e) {
+  var s = new Date(e.start_date + 'T00:00:00'), t = new Date((e.end_date || e.start_date) + 'T00:00:00');
+  if (isNaN(s.getTime())) return String(e.start_date || '');
+  return (e.end_date && e.end_date !== e.start_date) ? periodLabel(s, t) : (HARI[s.getDay()] + ', ' + longDate(s));
+}
+function computeAgendaDigest(list) {
+  list = Array.isArray(list) ? list : [];
+  var now = new Date(), td = ymd(now);
+  var d7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+  var d14 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14);
+  var k7 = ymd(d7), k14 = ymd(d14);
+  function prio(e) { return e.type === 'PENGUMUMAN' ? 0 : (e.type === 'KEGIATAN' ? 1 : 2); }
+  function sortFn(a, b) {
+    if (a.start_date !== b.start_date) return String(a.start_date).localeCompare(String(b.start_date));
+    return prio(a) - prio(b);
+  }
+  var today = [], upcoming7 = [], upcoming14 = [];
+  list.forEach(function (e) {
+    var st = String(e.start_date || ''), en = String(e.end_date || e.start_date || '');
+    if (!st) return;
+    if (st <= td && en >= td) today.push(e);
+    else if (st > td && st <= k7) upcoming7.push(e);
+    if (st > td && st <= k14) upcoming14.push(e);
+  });
+  today.sort(sortFn);
+  upcoming7.sort(sortFn);
+  upcoming14.sort(sortFn);
+  return { todayKey: td, today: today, upcoming7: upcoming7, upcoming14: upcoming14, badgeCount: today.length + upcoming7.length };
+}
+function renderAnnItemHtml(e, allowEdit) {
+  var td = ymd(new Date()), isTd = e.start_date <= td && (e.end_date || e.start_date) >= td;
+  var meta = calTypeMeta(e.type);
+  return '<div class="ann-item' + (isTd ? ' is-today' : '') + '">' +
+    '<div class="ann-item-head"><div>' + badge(meta[0], meta[1]) + ' ' + (isTd ? badge('Hari Ini', 'indigo') + ' ' : '') +
+    '<b>' + esc(e.title) + '</b></div>' +
+    '<div class="row-wrap" style="gap:6px"><span class="hint" style="margin:0;font-size:11.5px">' + esc(calFmtRange(e)) + '</span>' +
+    (allowEdit ? '<button type="button" class="btn sm" data-cal-edit="' + esc(e.id) + '" title="Ubah"><i class="fa-solid fa-pen"></i></button>' : '') +
+    '</div></div>' +
+    (e.notes ? '<div class="ann-note">' + nl2br(e.notes) + '</div>' : '') +
+    '</div>';
+}
+function notifyDateAgendaToast(dateStr, evs) {
+  if (!evs || !evs.length) return;
+  var dObj = new Date(dateStr + 'T00:00:00');
+  var dateLbl = !isNaN(dObj.getTime()) ? (HARI[dObj.getDay()] + ', ' + longDate(dObj)) : dateStr;
+  var lines = evs.slice(0, 3).map(function (e) {
+    var tag = calTypeMeta(e.type)[0];
+    return '[' + tag + '] ' + e.title + (e.notes ? ' — ' + e.notes : '');
+  });
+  if (evs.length > 3) lines.push('+' + (evs.length - 3) + ' agenda lainnya…');
+  toast(lines.join('\n'), 'agenda', {
+    title: 'Agenda ' + dateLbl,
+    sub: 'Klik notifikasi untuk melihat seluruh pengumuman',
+    duration: 6200,
+    onClick: function () { openAgendaNotifModal(); }
+  });
+}
+function openCalEventModal(o, onDone) {
+  if (!isAdmin() || isRO()) return;
+  var init = o && o.id ? o : Object.assign({ type: 'PENGUMUMAN', is_holiday: false, start_date: ymd(new Date()) }, o || {});
+  var id = init.id || '';
+  modal({
+    title: id ? 'Ubah Agenda / Pengumuman' : 'Tambah Agenda / Pengumuman',
+    body: formHtml(CAL_FIELDS, init),
+    onOpen: function (m) {
+      $('#f_type', m.el).onchange = function () {
+        $('#f_is_holiday', m.el).checked = (this.value !== 'KEGIATAN' && this.value !== 'PENGUMUMAN');
+      };
+    },
+    onOk: function (m) {
+      var d = readForm(m.body, CAL_FIELDS);
+      if (id) d.id = id;
+      if (d.type === 'PENGUMUMAN' && !d.source) d.source = 'Pengumuman Sekolah';
+      return api('crudSave', { table: 'calendar_events', data: d }).catch(function (err) {
+        if (d.type === 'PENGUMUMAN' && /jenis agenda tidak valid/i.test(String(err && err.message || ''))) {
+          var fb = Object.assign({}, d, { type: 'KEGIATAN', source: 'Pengumuman Sekolah' });
+          return api('crudSave', { table: 'calendar_events', data: fb });
+        }
+        throw err;
+      }).then(function () {
+        return calLoad(true).then(function (list) {
+          toast('Agenda / pengumuman tersimpan.', 'ok');
+          refreshAgendaAlerts(false);
+          if (typeof onDone === 'function') onDone(list);
+          return list;
+        });
+      });
+    }
+  });
+}
+function refreshAgendaAlerts(showLoginToast) {
+  if (!S.token || !S.boot || S.boot.role === 'SISWA') return Promise.resolve();
+  return calLoad(false).then(function (list) {
+    var dg = computeAgendaDigest(list || []);
+    var badgeEl = document.getElementById('hdr-notif-badge');
+    if (badgeEl) {
+      badgeEl.textContent = dg.badgeCount > 99 ? '99+' : String(dg.badgeCount);
+      badgeEl.classList.toggle('hidden', dg.badgeCount <= 0);
+    }
+    if (!showLoginToast || !dg.badgeCount) return dg;
+    var preview = dg.today.length ? dg.today : dg.upcoming7;
+    var sig = preview.map(function (e) { return e.id + ':' + e.start_date + ':' + (e.title || ''); }).join('|');
+    var seenKey = 'se26_cal_seen_' + seScope() + '_' + dg.todayKey;
+    try {
+      if (SS_MEM.getItem(seenKey) === sig) return dg;
+      SS_MEM.setItem(seenKey, sig);
+    } catch (e) {}
+    var lines = preview.slice(0, 3).map(function (e) {
+      var isTd = e.start_date <= dg.todayKey && (e.end_date || e.start_date) >= dg.todayKey;
+      var when = isTd ? 'Hari Ini' : calFmtRange(e);
+      return when + ': ' + e.title + (e.notes ? ' — ' + e.notes : '');
+    });
+    if (preview.length > 3) lines.push('+' + (preview.length - 3) + ' pengumuman/agenda lain.');
+    toast(lines.join('\n'), 'agenda', {
+      title: dg.today.length ? ('Pengumuman & Agenda Hari Ini (' + dg.today.length + ')') : ('Agenda Sekolah Terdekat (' + dg.upcoming7.length + ')'),
+      sub: 'Klik untuk membuka daftar pengumuman lengkap',
+      duration: 7200,
+      onClick: function () { openAgendaNotifModal(); }
+    });
+    return dg;
+  }).catch(function () {});
+}
+function openAgendaNotifModal() {
+  var adm = isAdmin() && !isRO();
+  calLoad(true).catch(function () { return CAL.list || []; }).then(function (list) {
+    var dg = computeAgendaDigest(list || []), curMo = ymd(new Date()).slice(0, 7);
+    var moItems = (list || []).filter(function (e) {
+      return String(e.start_date || '').slice(0, 7) <= curMo && String(e.end_date || e.start_date || '').slice(0, 7) >= curMo;
+    }).sort(function (a, b) { return String(a.start_date).localeCompare(String(b.start_date)); });
+    var body =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px">' +
+      '<p class="hint" style="margin:0">Daftar catatan pengumuman dan agenda kalender sekolah untuk seluruh guru &amp; pengguna.</p>' +
+      (adm ? '<button type="button" class="btn sm btn-p" id="agm_add"><i class="fa-solid fa-plus"></i> Tambah Pengumuman / Agenda</button>' : '') +
+      '</div>' +
+      '<h4 style="margin:10px 0 4px">Hari Ini (' + esc(longDate(new Date())) + ')</h4>' +
+      (dg.today.length ? dg.today.map(function (e) { return renderAnnItemHtml(e, adm); }).join('') : '<div class="hint">Tidak ada agenda pada hari ini.</div>') +
+      '<h4 style="margin:14px 0 4px">14 Hari Ke Depan</h4>' +
+      (dg.upcoming14.length ? dg.upcoming14.map(function (e) { return renderAnnItemHtml(e, adm); }).join('') : '<div class="hint">Belum ada agenda mendatang dalam 14 hari.</div>') +
+      '<h4 style="margin:14px 0 4px">Semua Agenda Bulan Ini</h4>' +
+      (moItems.length ? moItems.map(function (e) { return renderAnnItemHtml(e, adm); }).join('') : '<div class="hint">Belum ada catatan agenda pada bulan ini.</div>');
+    var mm = modal({
+      title: 'Pengumuman & Agenda Sekolah',
+      wide: 1,
+      hideFoot: 1,
+      body: body,
+      onOpen: function (m) {
+        var addB = $('#agm_add', m.el);
+        if (addB) addB.onclick = function () { m.close(); openCalEventModal({ type: 'PENGUMUMAN', is_holiday: false }, function () { openAgendaNotifModal(); if (S.view === 'dashboard' || S.view === 'calendar') go(S.view); }); };
+        m.el.addEventListener('click', function (ev) {
+          var eb = ev.target.closest('[data-cal-edit]');
+          if (eb) {
+            var obj = (list || []).filter(function (x) { return x.id === eb.dataset.calEdit; })[0];
+            if (obj) { m.close(); openCalEventModal(obj, function () { openAgendaNotifModal(); if (S.view === 'dashboard' || S.view === 'calendar') go(S.view); }); }
+          }
+        });
+      }
+    });
+    return mm;
+  });
+}
+
 VIEWS.calendar = function () {
   var c = $('#content'), isA = S.boot.role === 'ADMIN' && !isRO(), Y = academicStartYear(), five = ((S.boot.settings || {}).school_days === 5), viewMode = 'month';
-  c.innerHTML = '<div id="cal_root">' + pageHead('Kalender Akademik', 'Libur nasional, cuti bersama, libur sekolah, dan agenda. Tanggal bertanda libur otomatis menjadi <b>kolom merah</b> pada Rekap Presensi dan dikecualikan dari hari efektif.',
-    (isA ? '<button class="btn" id="cal_seed"><i class="fa-solid fa-cloud-arrow-down"></i> Muat Libur Nasional Resmi</button><button class="btn btn-p" id="cal_add"><i class="fa-solid fa-plus"></i> Tambah Agenda</button>' : '')) +
-    '<div class="toolbar"><div class="tabs" id="cal_mode_tabs" style="margin:0;min-width:250px;flex:0 1 auto"><button type="button" class="on" data-cmode="month">1 Bulan (Min–Sab)</button><button type="button" data-cmode="year">12 Bulan (Tahun Ajaran)</button></div><div id="cal_yr_nav" style="display:none;align-items:center;gap:6px"><button class="btn" id="cal_prev"><i class="fa-solid fa-chevron-left"></i></button><div id="cal_ay" style="font-weight:800;font-size:15px;min-width:190px;text-align:center"></div><button class="btn" id="cal_next"><i class="fa-solid fa-chevron-right"></i></button></div><div style="flex:1"></div><div class="hint" style="margin:0"><span class="badge b-red">Libur nasional</span> <span class="badge b-amber">Cuti bersama</span> <span class="badge b-purple">Libur sekolah</span> <span class="badge b-blue">Agenda</span></div></div>' +
-    '<div id="cal_sum" style="margin-bottom:12px"></div><div id="cal_1m" style="margin-bottom:14px"></div><div class="calg" id="cal_grid" style="display:none"></div><h3 style="margin:18px 0 8px">Daftar Libur & Agenda</h3><div id="cal_list"></div></div>';
+  c.innerHTML = '<div id="cal_root">' + pageHead('Kalender Akademik', 'Libur nasional, cuti bersama, libur sekolah, agenda, dan pengumuman guru. Tanggal bertanda libur otomatis menjadi <b>kolom merah</b> pada Rekap Presensi dan dikecualikan dari hari efektif.',
+    (isA ? '<button class="btn" id="cal_seed"><i class="fa-solid fa-cloud-arrow-down"></i> Muat Libur Nasional Resmi</button><button class="btn btn-p" id="cal_add"><i class="fa-solid fa-plus"></i> Tambah Agenda / Pengumuman</button>' : '')) +
+    '<div class="toolbar"><div class="tabs" id="cal_mode_tabs" style="margin:0;min-width:250px;flex:0 1 auto"><button type="button" class="on" data-cmode="month">1 Bulan (Min–Sab)</button><button type="button" data-cmode="year">12 Bulan (Tahun Ajaran)</button></div><div id="cal_yr_nav" style="display:none;align-items:center;gap:6px"><button class="btn" id="cal_prev"><i class="fa-solid fa-chevron-left"></i></button><div id="cal_ay" style="font-weight:800;font-size:15px;min-width:190px;text-align:center"></div><button class="btn" id="cal_next"><i class="fa-solid fa-chevron-right"></i></button></div><div style="flex:1"></div><div class="hint" style="margin:0"><span class="badge b-teal">Pengumuman</span> <span class="badge b-blue">Agenda</span> <span class="badge b-purple">Libur sekolah</span> <span class="badge b-amber">Cuti bersama</span> <span class="badge b-red">Libur nasional</span></div></div>' +
+    '<div id="cal_sum" style="margin-bottom:12px"></div><div id="cal_1m" style="margin-bottom:14px"></div><div class="calg" id="cal_grid" style="display:none"></div><h3 style="margin:18px 0 8px">Daftar Libur, Agenda &amp; Pengumuman</h3><div id="cal_list"></div></div>';
   var list = [], cal1mCtrl = null;
   function drawMode() {
     var isM = viewMode === 'month';
@@ -9793,8 +10156,16 @@ VIEWS.calendar = function () {
   function draw() {
     var map = calExpand(list), today = ymd(new Date()), eff = 0, hol = 0, months = '';
     if (global.SEUi && global.SEUi.calendarGrid1M) {
-      if (!cal1mCtrl) cal1mCtrl = global.SEUi.calendarGrid1M('#cal_1m', { eventsMap: map, fiveDayWeek: five });
-      else cal1mCtrl.setEventsMap(map);
+      if (!cal1mCtrl) {
+        cal1mCtrl = global.SEUi.calendarGrid1M('#cal_1m', {
+          eventsMap: map,
+          fiveDayWeek: five,
+          onSelect: function (picked, evs) { notifyDateAgendaToast(picked, evs); },
+          renderDetailActions: isA ? function (dateStr) {
+            return '<div style="margin-top:8px;display:flex;justify-content:flex-end"><button type="button" class="btn sm btn-p" data-cal-add-day="' + esc(dateStr) + '"><i class="fa-solid fa-plus"></i> Tambah Agenda / Pengumuman Tanggal Ini</button></div>';
+          } : null
+        });
+      } else cal1mCtrl.setEventsMap(map);
     }
     $('#cal_ay').textContent = 'Tahun Ajaran ' + Y + '/' + (Y + 1);
     for (var i = 0; i < 12; i++) {
@@ -9814,27 +10185,25 @@ VIEWS.calendar = function () {
     $('#cal_grid').innerHTML = months;
     $('#cal_sum').innerHTML = '<div class="card" style="display:flex;gap:22px;flex-wrap:wrap"><div><b style="font-size:22px">' + eff + '</b><div class="hint" style="margin:0">hari efektif (' + (five ? 'Senin–Jumat' : 'Senin–Sabtu') + ', tanpa libur)</div></div><div><b style="font-size:22px">' + hol + '</b><div class="hint" style="margin:0">hari libur di luar hari Minggu</div></div><div class="hint" style="margin:0;align-self:center">Jumlah hari sekolah per pekan dapat diubah di Pengaturan.</div></div>';
     var from = Y + '-07-01', to = (Y + 1) + '-06-30', rows = list.filter(function (e) { return e.start_date <= to && (e.end_date || e.start_date) >= from; }).sort(function (a, b) { return a.start_date.localeCompare(b.start_date); });
-    $('#cal_list').innerHTML = tbl([{ h: 'Tanggal', f: function (e) { var s = new Date(e.start_date + 'T00:00:00'), t = new Date((e.end_date || e.start_date) + 'T00:00:00'); return '<b>' + (e.end_date && e.end_date !== e.start_date ? periodLabel(s, t) : HARI[s.getDay()] + ', ' + longDate(s)) + '</b>'; } }, { h: 'Libur / Agenda', f: function (e) { return esc(e.title) + (e.source ? '<div class="hint" style="margin:2px 0 0;font-size:11px">' + esc(e.source) + '</div>' : ''); } }, { h: 'Jenis', f: function (e) { return badge(CAL_TYPES[e.type][0], CAL_TYPES[e.type][1]); } }, { h: 'Kolom merah', f: function (e) { return e.is_holiday ? 'Ya' : '-'; }, c: 1 }].concat(isA ? [{ h: 'Aksi', f: function (e) { return '<button class="btn sm" data-e="' + e.id + '"><i class="fa-solid fa-pen"></i></button> <button class="btn sm btn-d" data-d="' + e.id + '"><i class="fa-solid fa-trash"></i></button>'; } }] : []), rows, { empty: 'Belum ada data pada tahun ajaran ini.' + (isA ? ' Klik “Muat Libur Nasional Resmi” untuk memuat libur 2026–2027.' : '') });
+    $('#cal_list').innerHTML = tbl([{ h: 'Tanggal', f: function (e) { var s = new Date(e.start_date + 'T00:00:00'), t = new Date((e.end_date || e.start_date) + 'T00:00:00'); return '<b>' + (e.end_date && e.end_date !== e.start_date ? periodLabel(s, t) : HARI[s.getDay()] + ', ' + longDate(s)) + '</b>'; } }, { h: 'Judul &amp; Catatan Pengumuman', f: function (e) { return '<b>' + esc(e.title) + '</b>' + (e.notes ? '<div class="hint" style="margin:3px 0 0;color:var(--tx)">' + nl2br(e.notes) + '</div>' : '') + (e.source ? '<div class="hint" style="margin:2px 0 0;font-size:11px">' + esc(e.source) + '</div>' : ''); } }, { h: 'Jenis', f: function (e) { var m = calTypeMeta(e.type); return badge(m[0], m[1]); } }, { h: 'Kolom merah', f: function (e) { return e.is_holiday ? 'Ya' : '-'; }, c: 1 }].concat(isA ? [{ h: 'Aksi', f: function (e) { return '<button class="btn sm" data-e="' + e.id + '"><i class="fa-solid fa-pen"></i></button> <button class="btn sm btn-d" data-d="' + e.id + '"><i class="fa-solid fa-trash"></i></button>'; } }] : []), rows, { empty: 'Belum ada data pada tahun ajaran ini.' + (isA ? ' Klik “Muat Libur Nasional Resmi” untuk memuat libur 2026–2027.' : '') });
     drawMode();
   }
-  function load(force) { return safe(calLoad(force), 'Memuat kalender…').then(function (l) { list = l || []; draw(); }); }
-  function edit(id) {
-    var o = id ? list.filter(function (e) { return e.id === id; })[0] : { type: 'LIBUR_SEKOLAH', is_holiday: true };
-    modal({
-      title: id ? 'Ubah Agenda' : 'Tambah Libur / Agenda', body: formHtml(CAL_FIELDS, o),
-      onOpen: function (m) { $('#f_type', m.el).onchange = function () { $('#f_is_holiday', m.el).checked = this.value !== 'KEGIATAN'; }; },
-      onOk: function (m) { var d = readForm(m.body, CAL_FIELDS); if (id) d.id = id; return api('crudSave', { table: 'calendar_events', data: d }).then(function () { toast('Tersimpan.', 'ok'); return load(true); }); }
-    });
+  function load(force) { return safe(calLoad(force), 'Memuat kalender…').then(function (l) { list = l || []; draw(); refreshAgendaAlerts(false); }); }
+  function edit(id, presetDate) {
+    var o = id ? list.filter(function (e) { return e.id === id; })[0] : { type: 'PENGUMUMAN', is_holiday: false, start_date: presetDate || ymd(new Date()) };
+    openCalEventModal(o, function (nl) { list = nl || []; draw(); });
   }
   $('#cal_mode_tabs').onclick = function (ev) { var b = ev.target.closest('button[data-cmode]'); if (b) { viewMode = b.dataset.cmode; drawMode(); } };
   $('#cal_prev').onclick = function () { Y--; draw(); }; $('#cal_next').onclick = function () { Y++; draw(); };
   if (isA) {
-    $('#cal_add').onclick = function () { edit(); };
+    $('#cal_add').onclick = function () { edit('', cal1mCtrl ? cal1mCtrl.getState().selected : ymd(new Date())); };
     $('#cal_seed').onclick = function () {
       confirmBox('Muat daftar libur nasional dan cuti bersama resmi (sisa 2026 dan seluruh 2027) dari SKB 3 Menteri? Data yang sudah ada tidak digandakan. Tanggal Idul Fitri/Idul Adha ditetapkan Menteri Agama — verifikasi bila ada perubahan.', function () { return api('calendarSeed').then(function (r) { toast(r.added + ' ditambahkan, ' + r.skipped + ' sudah ada.', 'ok'); return load(true); }); }, 'Muat');
     };
   }
   $('#cal_root').addEventListener('click', function (ev) {
+    var addDay = ev.target.closest('[data-cal-add-day]');
+    if (addDay && isA) { edit('', addDay.dataset.calAddDay); return; }
     var e = ev.target.closest('[data-e]'), d = ev.target.closest('[data-d]');
     if (e) edit(e.dataset.e);
     if (d) confirmBox('Hapus agenda ini?', function () { return api('crudDelete', { table: 'calendar_events', id: d.dataset.d }).then(function () { return load(true); }); }, 'Hapus');
@@ -12104,6 +12473,8 @@ function finish(r) {
     getQueueCount: getQueueCount,
     warmOfflineCache: warmOfflineCache,
     renderStudentApp: renderStudentApp,
+    refreshAgendaAlerts: refreshAgendaAlerts,
+    openAgendaModal: openAgendaNotifModal,
     printHtml: printHtml,
     kop: kop,
     sigBlock: sigBlock,
@@ -12511,6 +12882,9 @@ function finish(r) {
           if (SE.flushOfflineQueue) SE.flushOfflineQueue().then(refreshSyncBadge);
           setTimeout(function () { if (SE.warmOfflineCache) SE.warmOfflineCache(); }, 2500);
         }
+        if (SE.refreshAgendaAlerts && startView !== 'dashboard') {
+          SE.refreshAgendaAlerts(true);
+        }
       });
     });
   }
@@ -12575,6 +12949,7 @@ function finish(r) {
       renderHeaderPortalsHtml() +
       '<button class="btn sm hidden" id="hdr-install" type="button" title="Pasang Aplikasi">' + UI.ico('smartphone', 15) + ' <span class="desktop-hide-label">Pasang</span></button>' +
       perBtnHtml +
+      (APP.offlineOnly ? '' : '<button class="btn sm hdr-notif-btn" id="hdr-notif" type="button" title="Pengumuman &amp; Agenda Sekolah">' + UI.ico('bell', 15) + '<span id="hdr-notif-badge" class="hdr-notif-badge hidden">0</span></button>') +
       '<button class="btn sm" id="hdr-refresh" type="button" title="Segarkan Data">' + UI.ico('rotate', 15) + '</button>' +
       '<button class="btn sm" id="hdr-theme" type="button" title="Mode Gelap/Terang">' + UI.ico(APP.theme === 'dark' ? 'sun' : 'moon', 15) + '</button>' +
       '<button class="btn sm hdr-user' + (APP.offlineOnly ? ' is-offline' : '') + '" id="hdr-acc" type="button" title="' + UI.esc(userName + ' (' + roleLabel + ') — Klik untuk Akun & PIN') + '">' + UI.ico(userIcon, 15) + '<span class="hdr-uname">' + UI.esc(userName) + '</span><span class="hdr-role">' + UI.esc(roleLabel) + '</span></button>' +
@@ -12628,12 +13003,15 @@ function finish(r) {
         });
       }).catch(function () {}).then(function () {
         refreshSyncBadge();
+        if (SE.refreshAgendaAlerts) SE.refreshAgendaAlerts(false);
         go(APP.view || (APP.boot && APP.boot.role === 'KEPSEK' ? 'pemantauan' : 'dashboard'));
       });
     };
     document.getElementById('hdr-theme').onclick = toggleTheme;
     document.getElementById('hdr-acc').onclick = openAccountModal;
     document.getElementById('hdr-out').onclick = function () { logout(); };
+    var hdrNotif = document.getElementById('hdr-notif');
+    if (hdrNotif) hdrNotif.onclick = function () { if (SE.openAgendaModal) SE.openAgendaModal(); };
     var hdrPer = document.getElementById('hdr-period');
     if (hdrPer) hdrPer.onclick = openPeriodPickerModal;
     var pBtn = document.getElementById('hdr-portal-btn');
@@ -12846,14 +13224,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.2';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.3';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.2';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.3';
     });
   }
 
