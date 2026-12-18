@@ -3449,9 +3449,10 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var tglTxt = formatDateId(id.tglIso || id.tglDisplay);
     var kop = opts.kopHtml || '';
     var sig = opts.sigHtml || (
-      '<table class="sig-t" style="width:100%;border:0;margin-top:16px;font-size:11px"><tr>' +
-      '<td style="border:0;width:50%;vertical-align:top">Mengetahui,<br>Kepala Sekolah<div style="height:52px"></div><b><u>' + esc(id.kepsek || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipKepsek || '-') + '</td>' +
-      '<td style="border:0;width:50%;vertical-align:top">' + esc(id.kota ? id.kota + ', ' : '') + esc(tglTxt) + '<br>Guru Mata Pelajaran<div style="height:52px"></div><b><u>' + esc(id.guru || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipGuru || '-') + '</td>' +
+      '<table class="sig-t" style="width:100%;border:0;border-collapse:collapse;margin-top:16px;font-size:11px;break-inside:avoid"><tr>' +
+      '<td style="border:0;width:14%;padding:0"></td>' +
+      '<td style="border:0;width:48%;vertical-align:top;padding:0 10px 0 0">Mengetahui,<br>Kepala Sekolah<div style="height:60px"></div><b><u>' + esc(id.kepsek || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipKepsek || '-') + '</td>' +
+      '<td style="border:0;width:38%;vertical-align:top;padding:0 0 0 8px">' + esc(id.kota ? id.kota + ', ' : '') + esc(tglTxt) + '<br>Guru Mata Pelajaran<div style="height:60px"></div><b><u>' + esc(id.guru || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipGuru || '-') + '</td>' +
       '</tr></table>'
     );
     var hdrLine = '<div style="font-size:11px;margin:6px 0 8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">' +
@@ -6595,12 +6596,13 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       var yy = d.lastAutoTable.finalY + 10;
       if (yy > ph - m - 45) { d.addPage(); yy = m + 5; }
       d.setFontSize(10);
-      d.text('Mengetahui, Kepala Sekolah', pw * 0.25, yy, { align: 'center' });
-      d.text('Guru Mata Pelajaran', pw * 0.75, yy, { align: 'center' });
-      d.text(S.cfg.kepsek || '', pw * 0.25, yy + 26, { align: 'center' });
-      d.text(S.cfg.guru || '', pw * 0.75, yy + 26, { align: 'center' });
-      d.text('NIP. ' + (S.cfg.nipK || ''), pw * 0.25, yy + 31, { align: 'center' });
-      d.text('NIP. ' + (S.cfg.nipG || ''), pw * 0.75, yy + 31, { align: 'center' });
+      var ksX = pw * 0.34, grX = pw * 0.79;
+      d.text('Mengetahui, Kepala Sekolah', ksX, yy, { align: 'center' });
+      d.text('Guru Mata Pelajaran', grX, yy, { align: 'center' });
+      d.text(S.cfg.kepsek || '', ksX, yy + 26, { align: 'center' });
+      d.text(S.cfg.guru || '', grX, yy + 26, { align: 'center' });
+      d.text('NIP. ' + (S.cfg.nipK || ''), ksX, yy + 31, { align: 'center' });
+      d.text('NIP. ' + (S.cfg.nipG || ''), grX, yy + 31, { align: 'center' });
       stampLjkPdfPages(d, m, 7);
       return downloadBlob(fn, d.output('arraybuffer'));
     }
@@ -6611,7 +6613,14 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var trXml = function (arr) { return '<w:tr>' + arr.map(function (t) { return '<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>' + pXml(t) + '</w:tc>'; }).join('') + '</w:tr>'; };
     var bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (b) { return '<w:' + b + ' w:val="single" w:sz="4" w:color="888888"/>'; }).join('');
     var tb = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>' + bd + '</w:tblBorders></w:tblPr>' + trXml(HD) + R.map(trXml).join('') + '</w:tbl>';
-    var sg = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr>' + trXml(['Mengetahui, Kepala Sekolah', 'Guru Mata Pelajaran']) + trXml(['', '']) + trXml(['', '']) + trXml([S.cfg.kepsek, S.cfg.guru]) + trXml(['NIP. ' + S.cfg.nipK, 'NIP. ' + S.cfg.nipG]) + '</w:tbl>';
+    var sgRow = function (c1, c2) {
+      return '<w:tr>' +
+        '<w:tc><w:tcPr><w:tcW w:w="700" w:type="pct"/></w:tcPr>' + pXml('') + '</w:tc>' +
+        '<w:tc><w:tcPr><w:tcW w:w="2400" w:type="pct"/></w:tcPr>' + pXml(c1) + '</w:tc>' +
+        '<w:tc><w:tcPr><w:tcW w:w="1900" w:type="pct"/></w:tcPr>' + pXml(c2) + '</w:tc>' +
+        '</w:tr>';
+    };
+    var sg = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr>' + sgRow('Mengetahui, Kepala Sekolah', 'Guru Mata Pelajaran') + sgRow('', '') + sgRow('', '') + sgRow(S.cfg.kepsek, S.cfg.guru) + sgRow('NIP. ' + S.cfg.nipK, 'NIP. ' + S.cfg.nipG) + '</w:tbl>';
     var k = kopLines(), line = '<w:pBdr><w:bottom w:val="thick" w:sz="12" w:space="1" w:color="000000"/></w:pBdr>' + cen;
     var fLeft = (UI && UI.getCredit) ? UI.getCredit() : E.PW;
     var fRight = (UI && UI.printStamp) ? UI.printStamp() : '';
@@ -7954,9 +7963,16 @@ function printHtml(html, landscape, name, opts) {
 function sigBlock(o) {
   o = o || {};
   var sch = o.sch || S.boot.school || {};
-  var left = o.leftLabel === null ? '' : ('<div>' + esc(o.leftLabel || 'Mengetahui,') + '</div><div>Kepala Sekolah</div><div style="height:58px"></div><div><b><u>' + esc(sch.headmaster_name || '................................') + '</u></b></div><div>NIP. ' + esc(sch.headmaster_nip || '................................') + '</div>');
-  var right = '<div>' + esc(sch.city || '') + (sch.city ? ', ' : '') + (o.dateText || longDate(new Date())) + '</div><div>' + esc(o.rightLabel || 'Guru Mata Pelajaran') + '</div><div style="height:58px"></div><div><b><u>' + esc(o.name || '................................') + '</u></b></div><div>NIP. ' + esc(o.nip || '................................') + '</div>';
-  return '<table class="sig-t" style="width:100%;border:0;border-collapse:collapse;margin-top:16px;font-size:12px;break-inside:avoid"><tr><td style="width:50%;border:0;vertical-align:top;padding:0 8px 0 0">' + left + '</td><td style="width:50%;border:0;vertical-align:top;padding:0 0 0 8px">' + right + '</td></tr></table>';
+  var offW = o.leftOffset !== undefined ? o.leftOffset : '14%';
+  var leftW = o.leftWidth || '48%';
+  var rightW = o.rightWidth || '38%';
+  var left = o.leftLabel === null ? '' : ('<div>' + esc(o.leftLabel || 'Mengetahui,') + '</div><div>Kepala Sekolah</div><div style="height:62px"></div><div><b><u>' + esc(sch.headmaster_name || '................................') + '</u></b></div><div>NIP. ' + esc(sch.headmaster_nip || '................................') + '</div>');
+  var right = '<div>' + esc(sch.city || '') + (sch.city ? ', ' : '') + (o.dateText || longDate(new Date())) + '</div><div>' + esc(o.rightLabel || 'Guru Mata Pelajaran') + '</div><div style="height:62px"></div><div><b><u>' + esc(o.name || '................................') + '</u></b></div><div>NIP. ' + esc(o.nip || '................................') + '</div>';
+  return '<table class="sig-t" style="width:100%;border:0;border-collapse:collapse;margin-top:16px;font-size:12px;break-inside:avoid"><tr>' +
+    (offW ? '<td style="width:' + offW + ';border:0;padding:0"></td>' : '') +
+    '<td style="width:' + (offW ? leftW : '50%') + ';border:0;vertical-align:top;padding:0 10px 0 0">' + left + '</td>' +
+    '<td style="width:' + (offW ? rightW : '50%') + ';border:0;vertical-align:top;padding:0 0 0 8px">' + right + '</td>' +
+    '</tr></table>';
 }
 function kop(sch) {
   sch = sch || S.boot.school || {};
@@ -11447,7 +11463,7 @@ function raporPrintHtml(R) {
     '<h4 style="margin:10px 0 4px">B. Sikap dan Ekstrakurikuler</h4><table class="dt"><tbody><tr><td style="width:30%">Sikap / perilaku</td><td>' + esc(R.attitude || '-') + '</td></tr><tr><td>Ekstrakurikuler</td><td>' + esc(R.ekskul || '-') + '</td></tr></tbody></table>' +
     '<h4 style="margin:10px 0 4px">C. Ketidakhadiran</h4><table class="dt"><tbody><tr><td>Sakit</td><td>' + ((R.absen || {}).S || 0) + ' hari</td><td>Izin</td><td>' + ((R.absen || {}).I || 0) + ' hari</td><td>Alpa</td><td>' + ((R.absen || {}).A || 0) + ' hari</td></tr></tbody></table>' +
     '<h4 style="margin:10px 0 4px">D. Catatan Wali Kelas</h4><div style="border:1px solid #64748b;border-radius:6px;padding:8px;min-height:50px">' + esc(R.note || '-') + '</div>' +
-    '<table style="border:0;width:100%;margin-top:18px;font-size:12px"><tr><td style="border:0;width:50%">Mengetahui,<br>Orang Tua/Wali<br><br><br><br><br>.........................................</td><td style="border:0;padding-left:40px">' + esc(sch.city || '') + ', ' + longDate(new Date()) + '<br>Wali Kelas ' + esc(R.student.class_name) + '<br><br><br><br><br><b><u>' + esc(R.homeroom || '................................') + '</u></b><br>NIP. ' + esc(R.homeroom_nip || '') + '</td></tr></table>';
+    '<table class="sig-t" style="border:0;width:100%;margin-top:18px;font-size:12px;border-collapse:collapse;break-inside:avoid"><tr><td style="border:0;width:14%"></td><td style="border:0;width:48%;vertical-align:top">Mengetahui,<br>Orang Tua/Wali<br><br><br><br><br>.........................................</td><td style="border:0;width:38%;vertical-align:top">' + esc(sch.city || '') + ', ' + longDate(new Date()) + '<br>Wali Kelas ' + esc(R.student.class_name) + '<br><br><br><br><br><b><u>' + esc(R.homeroom || '................................') + '</u></b><br>NIP. ' + esc(R.homeroom_nip || '') + '</td></tr></table>';
 }
 
 /* ====================================================================
@@ -11971,7 +11987,7 @@ function gradeFooterHtml(G) {
     if (!(cfg.lm_names || [])[l - 1] && !lines.length) continue;
     tp += '<div style="margin-top:6px"><b>Lingkup Materi ' + l + ' / BAB :</b> ' + esc((cfg.lm_names || [])[l - 1] || '') + '</div>' + lines.map(function (t) { return '<div>TP' + t + ' : ' + esc(cfg.tp_texts['LM' + l + 'TP' + t]) + '</div>'; }).join('');
   }
-  return '<table class="gf" style="width:100%;margin-top:6px;font-size:11px;border-collapse:collapse"><tr><td style="width:56%;vertical-align:top;border:0;padding:4px"><b>CATATAN :</b> ' + esc(cfg.notes || '') + '<div style="margin-top:4px">L = ' + L + ' &nbsp;&nbsp; P = ' + P + '</div>' + tp + '</td>' +
+  return '<table class="gf" style="width:100%;margin-top:6px;font-size:11px;border-collapse:collapse"><tr><td style="width:52%;vertical-align:top;border:0;padding:4px"><b>CATATAN :</b> ' + esc(cfg.notes || '') + '<div style="margin-top:4px">L = ' + L + ' &nbsp;&nbsp; P = ' + P + '</div>' + tp + '</td>' +
     '<td style="vertical-align:top;border:0;padding:4px"><table style="width:100%;border:0"><tr><td style="border:0;width:50%">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>' + esc(H.school.headmaster_name || '................') + '</b><br>NIP. ' + esc(H.school.headmaster_nip || '') + '</td><td style="border:0">' + esc(H.school.city || '') + ', ......................... 20..<br>Guru Mata Pelajaran<br><br><br><br><b>' + esc(H.teacher.name) + '</b><br>NIP. ' + esc(H.teacher.nip || '') + '</td></tr></table></td></tr></table>';
 }
 function gradeExcelHeaderLabel(k) {
@@ -14195,14 +14211,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.9';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.10';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.9';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.10';
     });
   }
 
