@@ -1620,13 +1620,121 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   .lbl-preview-sheet .lbl-row { min-width: 720px; }
 }
 
+/* Cetak Tanda Terima Rapor (A4 Portrait sesuai TANDA TERIMA RAPOR.pdf) */
+.ttd-preview-sheet {
+  background: #fff;
+  color: #000;
+  border: 1px solid var(--bd-strong);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-x: auto;
+}
+.ttd-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 22px;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+.ttd-page:last-child { margin-bottom: 0; }
+.ttd-hdr {
+  border-bottom: 2px solid #000;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  break-inside: avoid;
+}
+.ttd-hdr-top, .ttd-hdr-mid {
+  display: grid;
+  grid-template-columns: 90px 1fr 90px;
+  align-items: center;
+  gap: 8px;
+}
+.ttd-date-sm { font-size: 11px; font-weight: 700; }
+.ttd-title-main { font-size: 13px; font-weight: 800; text-align: center; text-transform: uppercase; letter-spacing: .01em; }
+.ttd-cls-code { font-size: 19px; font-weight: 900; font-family: Georgia, "Times New Roman", serif; line-height: 1.1; }
+.ttd-sch-name { font-size: 20px; font-weight: 900; text-align: center; text-transform: uppercase; line-height: 1.1; }
+.ttd-tp { font-size: 11.5px; font-weight: 800; text-align: center; margin-top: 2px; text-transform: uppercase; }
+.ttd-dist { font-size: 11px; text-align: center; margin-top: 2px; }
+.ttd-meta-t { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 10px; }
+.ttd-meta-t td { border: 0; padding: 1px 4px; vertical-align: top; }
+.ttd-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 9.5px; color: #000; }
+.ttd-table th {
+  border: 1px solid #000;
+  padding: 4px 4px;
+  text-align: center;
+  font-weight: 800;
+  background: #f8fafc;
+  line-height: 1.2;
+}
+.ttd-table td {
+  border: 1px solid #000;
+  padding: 2.5px 4px;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+.ttd-page.is-spacious .ttd-table td { padding: 5px 4px; }
+.ttd-c { text-align: center; }
+.ttd-nm { text-transform: uppercase; }
+.ttd-sig-l { text-align: left; padding-left: 6px !important; }
+.ttd-sig-r { text-align: center; padding-left: 22px !important; }
+.ttd-foot-grid {
+  display: grid;
+  grid-template-columns: 1fr 90px 200px;
+  gap: 14px;
+  align-items: start;
+  margin-top: 8px;
+  font-size: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ttd-cat-lbl { font-weight: 800; text-decoration: underline; margin-bottom: 3px; }
+.ttd-cat-line { height: 15px; border-bottom: 1.2px solid #000; }
+.ttd-lp-recap { font-weight: 800; line-height: 1.8; }
+.ttd-prev-ft {
+  max-width: 760px;
+  margin: 12px auto 0;
+  padding-top: 5px;
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 9px;
+  color: #475569;
+}
+@media (max-width: 720px) {
+  .ttd-preview-sheet .ttd-page, .ttd-preview-sheet .ttd-prev-ft { min-width: 680px; }
+}
+
 /* Print Area */
 #print-area { display: none; }
 @media print {
   html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; margin: 0 !important; background: #fff !important; }
   body > *:not(#print-area) { display: none !important; }
   #wa-cta-root, .hdr-portals { display: none !important; }
-  #print-area { display: block !important; position: static !important; overflow: visible !important; height: auto !important; max-height: none !important; width: 100% !important; color: #000; background: #fff; }
+  #print-area { display: block !important; position: static !important; overflow: visible !important; height: auto !important; max-height: none !important; width: 100% !important; color: #000; background: #fff; padding-bottom: 20px; }
+  #print-area .se-doc-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 8px;
+    color: #475569;
+    border-top: 1px solid #cbd5e1;
+    padding: 3px 2px 0;
+    background: #fff;
+    font-family: Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #print-area .ttd-page { max-width: none; break-after: page; page-break-after: always; margin: 0; }
+  #print-area .ttd-page:last-of-type { break-after: auto; page-break-after: auto; }
+  #print-area .ttd-table th { background: #fff !important; }
   #print-area table { page-break-inside: auto; border-collapse: collapse; width: 100%; font-size: 11px; }
   #print-area tr { page-break-inside: avoid; break-inside: avoid; }
   #print-area thead { display: table-header-group; }
@@ -2146,6 +2254,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     'bell': '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
     'megaphone': '<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
     'tags': '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+    'file-signature': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 18h2"/><path d="M14.5 12.5a1.5 1.5 0 0 1 2.12 2.12L11.5 19.7 9 20l.3-2.5z"/>',
     'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
     'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     'building': '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
@@ -2778,6 +2887,37 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     }
   }
 
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /** Kredit resmi dinamis mengikuti tahun berjalan: "<Nama Aplikasi> BY Ilyas Auliya Alqarany @<Tahun>" */
+  function getCredit() {
+    return '26. SmartEdu One BY Ilyas Auliya Alqarany @' + new Date().getFullYear();
+  }
+
+  /** Format stempel waktu cetak Indonesia: "Hari, DD/MM/YYYY · HH:MM" */
+  function printStamp(dt) {
+    var d = dt instanceof Date ? dt : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    return days[d.getDay()] + ', ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /** Menempelkan footer dokumen PDF jsPDF: kredit rata kiri, nomor halaman tengah (opsional), waktu cetak rata kanan. */
+  function stampPdfFooter(pdf, opts) {
+    if (!pdf) return;
+    opts = opts || {};
+    var pw = Number(opts.pw) || pdf.internal.pageSize.getWidth();
+    var ph = Number(opts.ph) || pdf.internal.pageSize.getHeight();
+    var m = Number(opts.margin) || 10;
+    var y = Number(opts.y) || (ph - 4);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(opts.fontSize || 7.5);
+    pdf.setTextColor(100, 110, 125);
+    pdf.text(getCredit(), m, y, { align: 'left' });
+    if (opts.pageText) pdf.text(String(opts.pageText), pw / 2, y, { align: 'center' });
+    pdf.text(printStamp(opts.date), pw - m, y, { align: 'right' });
+  }
+
   global.SEUi = {
     ico: ico,
     hydrateIcons: hydrateIcons,
@@ -2785,6 +2925,9 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     nl2br: nl2br,
     fmtDate: fmtDate,
     fmtDT: fmtDT,
+    getCredit: getCredit,
+    printStamp: printStamp,
+    stampPdfFooter: stampPdfFooter,
     toast: toast,
     busy: busy,
     pageHead: pageHead,
@@ -3422,7 +3565,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   var TM = [4, 10, 2, 10, 10, 10];
   var W = 1132, H = 1600;
   var KT = { A4: [210, 297], F4: [215, 330] };
-  var PW = 'Powered by Ilyas Auliya Alqarany Spensago @2026';
+  var PW = (global.SEUi && global.SEUi.getCredit) ? global.SEUi.getCredit() : ('26. SmartEdu One BY Ilyas Auliya Alqarany @' + new Date().getFullYear());
 
   var BSTD = [];
   (function initStandardBubbles() {
@@ -6406,6 +6549,17 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   }
 
   /* ---- Ekspor Rekap, Lembar Siswa, Katrol ---- */
+  function stampLjkPdfPages(d, marginX, yOff) {
+    if (!d) return;
+    var np = d.getNumberOfPages();
+    var ph = d.internal.pageSize.getHeight();
+    for (var pIdx = 1; pIdx <= np; pIdx++) {
+      d.setPage(pIdx);
+      if (UI && UI.stampPdfFooter) {
+        UI.stampPdfFooter(d, { margin: marginX || 12, y: ph - (yOff || 6), pageText: 'Hal. ' + pIdx + '/' + np });
+      }
+    }
+  }
   function exportRekap(f) {
     var L = getFilteredScored();
     if (!L.length) return UI.toast('Belum ada hasil untuk diunduh.', 'err');
@@ -6447,8 +6601,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       d.text(S.cfg.guru || '', pw * 0.75, yy + 26, { align: 'center' });
       d.text('NIP. ' + (S.cfg.nipK || ''), pw * 0.25, yy + 31, { align: 'center' });
       d.text('NIP. ' + (S.cfg.nipG || ''), pw * 0.75, yy + 31, { align: 'center' });
-      var np = d.getNumberOfPages();
-      for (var pIdx = 1; pIdx <= np; pIdx++) { d.setPage(pIdx); d.setFontSize(8); d.text(E.PW + '  |  Hal. ' + pIdx + '/' + np, pw / 2, ph - 8, { align: 'center' }); }
+      stampLjkPdfPages(d, m, 7);
       return downloadBlob(fn, d.output('arraybuffer'));
     }
     if (!global.JSZip) return ensureLjkLibs(['jszip'], function () { return !!global.JSZip; }, 'Word', function () { return exportRekap(f); });
@@ -6460,7 +6613,13 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var tb = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>' + bd + '</w:tblBorders></w:tblPr>' + trXml(HD) + R.map(trXml).join('') + '</w:tbl>';
     var sg = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr>' + trXml(['Mengetahui, Kepala Sekolah', 'Guru Mata Pelajaran']) + trXml(['', '']) + trXml(['', '']) + trXml([S.cfg.kepsek, S.cfg.guru]) + trXml(['NIP. ' + S.cfg.nipK, 'NIP. ' + S.cfg.nipG]) + '</w:tbl>';
     var k = kopLines(), line = '<w:pBdr><w:bottom w:val="thick" w:sz="12" w:space="1" w:color="000000"/></w:pBdr>' + cen;
-    var bo = pXml(k[0], cen, 1) + pXml(k[1], cen, 1) + pXml(k[2], line, 1) + pXml(ju, cen) + pXml(ke, cen) + tb + pXml('') + sg + pXml('') + pXml(E.PW, cen) +
+    var fLeft = (UI && UI.getCredit) ? UI.getCredit() : E.PW;
+    var fRight = (UI && UI.printStamp) ? UI.printStamp() : '';
+    var ftDocx = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tr>' +
+      '<w:tc><w:tcPr><w:tcW w:w="3000" w:type="pct"/></w:tcPr>' + pXml(fLeft, '') + '</w:tc>' +
+      '<w:tc><w:tcPr><w:tcW w:w="2000" w:type="pct"/></w:tcPr>' + pXml(fRight, '<w:jc w:val="right"/>') + '</w:tc>' +
+      '</w:tr></w:tbl>';
+    var bo = pXml(k[0], cen, 1) + pXml(k[1], cen, 1) + pXml(k[2], line, 1) + pXml(ju, cen) + pXml(ke, cen) + tb + pXml('') + sg + pXml('') + ftDocx +
       '<w:sectPr><w:pgSz w:w="' + tw(pw) + '" w:h="' + tw(ph) + '"' + (ls ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr>';
     var hdr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', z = new global.JSZip();
     z.file('[Content_Types].xml', hdr + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
@@ -6505,6 +6664,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       d.text(S.cfg.guru || '', cx, y + 22, { align: 'center' });
       d.text('NIP. ' + (S.cfg.nipG || ''), cx, y + 27, { align: 'center' });
     });
+    stampLjkPdfPages(d, 18, 7);
     return downloadBlob(nama, d.output('arraybuffer'));
   }
 
@@ -6533,7 +6693,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     if (!isJsPdfReady()) return ensureLjkLibs(['jspdf'], isJsPdfReady, 'PDF', function () { return exportKatrol(f); });
     var sz = E.KT[S.kertas] || E.KT.A4, d = new global.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: sz });
     d.setFont('helvetica', 'bold'); d.setFontSize(12); d.text('DAFTAR NILAI SETELAH KATROL — ' + m.toUpperCase(), sz[0] / 2, 16, { align: 'center' });
-    d.autoTable({ head: [HDK], body: body, startY: 22, margin: { left: 15, right: 15 }, styles: { fontSize: 9 }, headStyles: { fillColor: [15, 23, 42] } });
+    d.autoTable({ head: [HDK], body: body, startY: 22, margin: { left: 15, right: 15, bottom: 15 }, styles: { fontSize: 9 }, headStyles: { fillColor: [15, 23, 42] } });
+    stampLjkPdfPages(d, 15, 7);
     return downloadBlob(nm + '.pdf', d.output('arraybuffer'));
   }
 
@@ -6757,7 +6918,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var sz = E.KT[S.kertas] || E.KT.A4, d = new global.jspdf.jsPDF({ orientation: 'l', unit: 'mm', format: [sz[0], sz[1]] });
     var jd = 'Analisis Hasil Belajar & Butir Soal ' + model.ident.mapel + ' - ' + model.ident.semTp;
     d.setFont('helvetica', 'bold'); d.setFontSize(11); d.text(jd, sz[1] / 2, 14, { align: 'center' });
-    d.autoTable({ head: [['No', 'Nama', 'Benar', 'Salah', 'Nilai', 'Status KKTP', 'Tindak Lanjut']], body: model.rows.map(function (r, i) { return [i + 1, r.nama, r.benar, r.salah, fm1(r.nilaiAwal), r.statusKktp, r.tindakLanjut]; }), startY: 20, margin: { left: 12, right: 12 }, styles: { fontSize: 8 } });
+    d.autoTable({ head: [['No', 'Nama', 'Benar', 'Salah', 'Nilai', 'Status KKTP', 'Tindak Lanjut']], body: model.rows.map(function (r, i) { return [i + 1, r.nama, r.benar, r.salah, fm1(r.nilaiAwal), r.statusKktp, r.tindakLanjut]; }), startY: 20, margin: { left: 12, right: 12, bottom: 14 }, styles: { fontSize: 8 } });
+    stampLjkPdfPages(d, 12, 6);
     return downloadBlob('Analisis-Remedial-' + cleanName + '.pdf', d.output('arraybuffer'));
   }
 
@@ -6837,9 +6999,13 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var ftInfo = '';
     if (mp) {
       var kInf = E.KP(S, mp, 'A', jen);
-      ftInfo = ' [' + mp + ' · ' + jenLabel(jen) + ': ' + kInf.nPG + ' PG, ' + kInf.nKK + ' Kmp, ' + kInf.nBS + ' B/S, ' + E.nI(kInf) + ' Isian]';
+      ftInfo = 'Template LJK [' + mp + ' · ' + jenLabel(jen) + ': ' + kInf.nPG + ' PG, ' + kInf.nKK + ' Kmp, ' + kInf.nBS + ' B/S, ' + E.nI(kInf) + ' Isian]';
     }
-    d.setTextColor(120, 120, 120); tx('Template LJK 26. SmartEdu One' + ftInfo + ' - ' + E.PW, E.W / 2, (h0 - 4.5 - oy) / u, 7.5, { align: 'center' });
+    var fyLjk = (h0 - 4.5 - oy) / u;
+    d.setTextColor(105, 112, 125);
+    tx((UI && UI.getCredit) ? UI.getCredit() : E.PW, 62, fyLjk, 7.2, { align: 'left' });
+    if (ftInfo) tx(ftInfo, E.W / 2, fyLjk, 6.8, { align: 'center' });
+    if (UI && UI.printStamp) tx(UI.printStamp(), 1070, fyLjk, 7.2, { align: 'right' });
     var slug = function (s) { return String(s || '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, ''); };
     var fnParts = ['Template-LJK'];
     if (mp) fnParts.push(slug(mp));
@@ -7104,7 +7270,14 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   'use strict';
   var LOGO = 'assets/logo-sekolah.png';
   var LOGO_KAB = 'assets/logo-kab.png';
-  var AUTHOR = 'Powered by Ilyas Auliya Alqarany Spensago @2026';
+  function appCreditText() {
+    return (global.SEUi && global.SEUi.getCredit) ? global.SEUi.getCredit() : ('26. SmartEdu One BY Ilyas Auliya Alqarany @' + new Date().getFullYear());
+  }
+  function buildPrintFooterHtml(dt) {
+    var st = (global.SEUi && global.SEUi.printStamp) ? global.SEUi.printStamp(dt) : '';
+    return '<div class="se-doc-footer"><span>' + esc(appCreditText()) + '</span><span>' + esc(st) + '</span></div>';
+  }
+  var AUTHOR = appCreditText();
   global.LOGO = LOGO;
   var VIEWS = {};
   global.onAuthExpired = function () { toast('Sesi berakhir. Silakan login kembali.', 'err'); if (global.SEApp && global.SEApp.logout) global.SEApp.logout(true); };
@@ -7602,11 +7775,12 @@ function paperSpec(paper, landscape) {
     pageCss: isF4 ? ('size:' + pw + 'mm ' + ph + 'mm;margin:' + M + 'mm') : ('size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:' + M + 'mm')
   };
 }
-function printDocHtml(html, landscape, paper) {
+function printDocHtml(html, landscape, paper, opts) {
   var sp = paperSpec(paper, landscape);
   var pg = '@page{' + sp.pageCss + '}';
   var css = (global.__APP_CSS_TEXT || Array.prototype.map.call(document.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n')).replace(/@media\s+print\s*\{/g, '@media all{');
   var baseCardCss = '#print-area .cards-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;break-inside:avoid}#print-area .cardx{border:1.5px solid #000;border-radius:6px;padding:7px 9px;font-size:11px;box-sizing:border-box;background:#fff;color:#000}#print-area .cardx-empty{border:0;visibility:hidden}#print-area table.nb td{border:0;padding:1px 3px}' +
+    '#print-area .se-doc-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:8px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px;margin-top:8px;font-family:Arial,sans-serif;background:#fff}' +
     '#print-area .lbl-page{width:100%;margin:0 auto;padding-bottom:2px;box-sizing:border-box;break-after:page;page-break-after:always}#print-area .lbl-page:last-child{break-after:auto;page-break-after:auto}' +
     '#print-area .lbl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-bottom:8px;break-inside:avoid;page-break-inside:avoid}#print-area .lbl-row:last-child{margin-bottom:0}' +
     '#print-area .lbl-item{display:flex;flex-direction:column;min-width:0}#print-area .lbl-empty{visibility:hidden}' +
@@ -7616,8 +7790,22 @@ function printDocHtml(html, landscape, paper) {
     '#print-area .lbl-name.is-long{font-size:11px;line-height:1.12}#print-area .lbl-name.is-xlong{font-size:10px;line-height:1.08}' +
     '#print-area .lbl-bot{flex:0 0 34px;border-top:1.5px solid #000;display:grid;grid-template-columns:20% 1fr;align-items:stretch}#print-area .lbl-bot.no-num{grid-template-columns:1fr}' +
     '#print-area .lbl-no{border-right:1.5px solid #000;display:flex;align-items:center;justify-content:center;color:#dc2626 !important;font-weight:800;font-style:italic;font-size:15px;padding:0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '#print-area .lbl-id{display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-weight:800;font-size:13px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
-  return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dokumen</title><style>' + baseCardCss + '\n' + css + '\n' + pg + '\nbody{padding:8px;background:#fff;color:#0f172a;box-sizing:border-box}#print-area{max-width:' + sp.W + 'px;margin:0 auto}@media print{#print-area{max-width:none}}</style></head><body><div id="print-area" style="display:block">' + html + '</div></body></html>';
+    '#print-area .lbl-id{display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-weight:800;font-size:13px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#print-area .ttd-page{width:100%;max-width:none;margin:0;color:#000;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;break-after:page;page-break-after:always}#print-area .ttd-page:last-of-type{break-after:auto;page-break-after:auto}' +
+    '#print-area .ttd-hdr{border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:6px;break-inside:avoid}' +
+    '#print-area .ttd-hdr-top,#print-area .ttd-hdr-mid{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;gap:8px}' +
+    '#print-area .ttd-date-sm{font-size:11px;font-weight:700}#print-area .ttd-title-main{font-size:13px;font-weight:800;text-align:center;text-transform:uppercase}' +
+    '#print-area .ttd-cls-code{font-size:19px;font-weight:900;font-family:Georgia,"Times New Roman",serif;line-height:1.1}#print-area .ttd-sch-name{font-size:20px;font-weight:900;text-align:center;text-transform:uppercase;line-height:1.1}' +
+    '#print-area .ttd-tp{font-size:11.5px;font-weight:800;text-align:center;margin-top:2px;text-transform:uppercase}#print-area .ttd-dist{font-size:11px;text-align:center;margin-top:2px}' +
+    '#print-area .ttd-meta-t{width:100%;border-collapse:collapse;margin-bottom:6px;font-size:10px}#print-area .ttd-meta-t td{border:0;padding:1px 4px;vertical-align:top}' +
+    '#print-area .ttd-table{width:100%;border-collapse:collapse;border:1.5px solid #000;font-size:9.5px;color:#000}' +
+    '#print-area .ttd-table th{border:1px solid #000;padding:4px;text-align:center;font-weight:800;background:#fff;line-height:1.2}' +
+    '#print-area .ttd-table td{border:1px solid #000;padding:2.5px 4px;vertical-align:middle;line-height:1.25}#print-area .ttd-page.is-spacious .ttd-table td{padding:5px 4px}' +
+    '#print-area .ttd-c{text-align:center}#print-area .ttd-nm{text-transform:uppercase}#print-area .ttd-sig-l{text-align:left;padding-left:6px !important}#print-area .ttd-sig-r{text-align:center;padding-left:22px !important}' +
+    '#print-area .ttd-foot-grid{display:grid;grid-template-columns:1fr 90px 200px;gap:14px;align-items:start;margin-top:8px;font-size:10px;break-inside:avoid}' +
+    '#print-area .ttd-cat-lbl{font-weight:800;text-decoration:underline;margin-bottom:3px}#print-area .ttd-cat-line{height:15px;border-bottom:1.2px solid #000}#print-area .ttd-lp-recap{font-weight:800;line-height:1.8}';
+  var domFt = (opts && opts.noDomFooter) ? '' : buildPrintFooterHtml(opts && opts.printDate);
+  return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dokumen</title><style>' + baseCardCss + '\n' + css + '\n' + pg + '\nbody{padding:8px;background:#fff;color:#0f172a;box-sizing:border-box}#print-area{max-width:' + sp.W + 'px;margin:0 auto}@media print{#print-area{max-width:none}}</style></head><body><div id="print-area" style="display:block">' + html + domFt + '</div></body></html>';
 }
 /** Titik potong halaman, menjaga baris kartu (.cards-row/.lbl-row), batas [data-page-break="1"], & baris tabel utama tidak terbelah. */
 function pdfCuts(bottoms, total, pageH, forced) {
@@ -7649,9 +7837,9 @@ function collectBreakBottoms(doc) {
     var b = Math.ceil(el.getBoundingClientRect().bottom) + 2;
     if (b > 0 && !fSeen[b]) { fSeen[b] = 1; forced.push(b); add(el, 2); }
   });
-  Array.prototype.forEach.call(doc.querySelectorAll('.kop-t, .sig-t'), function (el) { add(el, 2); });
+  Array.prototype.forEach.call(doc.querySelectorAll('.kop-t, .sig-t, .ttd-hdr, .ttd-foot-grid'), function (el) { add(el, 2); });
   Array.prototype.forEach.call(doc.querySelectorAll('tr'), function (r) {
-    if (r.closest && r.closest('.cardx, .kop-t, .sig-t')) return;
+    if (r.closest && r.closest('.cardx, .kop-t, .sig-t, .ttd-meta-t')) return;
     add(r, 1);
   });
   set.sort(function (a, b) { return a - b; });
@@ -7681,11 +7869,11 @@ function savePdf(html, landscape, paper) {
   return ensureLibs(['jspdf', 'html2canvas']).then(function () {
     return new Promise(function (resolve, reject) {
       if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) { reject(new Error('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.')); return; }
-      var W = sp.W, fr = document.createElement('iframe');
+      var W = sp.W, fr = document.createElement('iframe'), printDt = new Date();
       fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;left:-30000px;top:0;width:' + W + 'px;height:800px;border:0';
       document.body.appendChild(fr);
       var clean = function () { try { fr.remove(); } catch (e) {} };
-      var d = fr.contentDocument; d.open(); d.write(printDocHtml(html, landscape, sp.paper)); d.close();
+      var d = fr.contentDocument; d.open(); d.write(printDocHtml(html, landscape, sp.paper, { noDomFooter: true, printDate: printDt })); d.close();
       d.body.style.cssText = 'margin:0;padding:0;width:' + W + 'px;background:#fff';
       ensureCorsSafeImages(d).then(function () {
         var H = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight, 1); fr.style.height = H + 'px';
@@ -7701,7 +7889,11 @@ function savePdf(html, landscape, paper) {
           var g = pc.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, pc.width, hpx); g.drawImage(x.cv, 0, Math.round(c[0] * s), x.cv.width, hpx, 0, 0, x.cv.width, hpx);
           if (i) pdf.addPage(sp.paper === 'F4' ? [sp.w0, sp.h0] : 'a4', landscape ? 'l' : 'p');
           pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, cw, (c[1] - c[0]) / pxMm);
-          pdf.setFontSize(8); pdf.setTextColor(110); pdf.text('Halaman ' + (i + 1) + ' / ' + cuts.length + ' • ' + sp.paper, pw / 2, ph - 4, { align: 'center' });
+          if (global.SEUi && global.SEUi.stampPdfFooter) {
+            global.SEUi.stampPdfFooter(pdf, { pw: pw, ph: ph, margin: M, y: ph - 4, pageText: 'Hal. ' + (i + 1) + ' / ' + cuts.length + ' · ' + sp.paper, date: printDt });
+          } else {
+            pdf.setFontSize(7.5); pdf.setTextColor(100); pdf.text(appCreditText(), M, ph - 4, { align: 'left' });
+          }
         });
         clean(); resolve({ blob: pdf.output('blob'), pages: cuts.length, paper: sp.paper });
       }).catch(function (e) { clean(); reject(e); });
@@ -7713,7 +7905,7 @@ function printInPage(html, landscape, paper) {
   var sp = paperSpec(paper, landscape);
   var st = document.getElementById('pgstyle'); if (!st) { st = document.createElement('style'); st.id = 'pgstyle'; document.head.appendChild(st); }
   st.textContent = '@page{' + sp.pageCss + '}';
-  $('#print-area').innerHTML = html;
+  $('#print-area').innerHTML = html + buildPrintFooterHtml(new Date());
   var locked = document.body.classList.contains('noscroll'); document.body.classList.remove('noscroll');
   var restore = function () { window.removeEventListener('afterprint', restore); if (locked && $('#modal-root').children.length) document.body.classList.add('noscroll'); };
   window.addEventListener('afterprint', restore); setTimeout(restore, 120000);
@@ -10917,6 +11109,236 @@ VIEWS['label-rapor'] = function () {
   };
   return load();
 };
+function pad2Num(n) { return (n < 10 ? '0' : '') + n; }
+function formatSlashDateId(dt) {
+  var d = dt instanceof Date ? dt : new Date();
+  if (isNaN(d.getTime())) d = new Date();
+  return pad2Num(d.getDate()) + '/' + pad2Num(d.getMonth() + 1) + '/' + d.getFullYear();
+}
+function formatHariTanggalId(iso) {
+  var d = iso ? new Date(String(iso) + 'T00:00:00') : new Date();
+  if (isNaN(d.getTime())) d = new Date();
+  return HARI[d.getDay()] + ', ' + longDate(d);
+}
+function formatTandaTerimaClassCode(name) {
+  var s = String(name || '').trim();
+  return s ? s.replace(/\s+/g, '-') : '-';
+}
+/** Menyusun HTML Cetak Tanda Terima Rapor A4 Portrait per kelas persis TANDA TERIMA RAPOR.pdf. */
+function buildTandaTerimaPageHtml(g, o) {
+  var sch = o.sch || S.boot.school || {}, vp = o.vp || {};
+  var semUp = String(vp.semester || sch.semester || 'Ganjil').toUpperCase();
+  var ay = String(vp.academic_year || sch.academic_year || '');
+  var clsCode = formatTandaTerimaClassCode(g.clsName);
+  var distTxt = formatHariTanggalId(o.distIso);
+  var ttdDtObj = o.ttdIso ? new Date(String(o.ttdIso) + 'T00:00:00') : new Date();
+  if (isNaN(ttdDtObj.getTime())) ttdDtObj = new Date();
+  var cityDate = (sch.city ? (sch.city + ', ') : '') + longDate(ttdDtObj);
+  var hrName = g.hrName || '', hrNip = g.hrNip || '';
+  var hmName = sch.headmaster_name || '................................';
+  var hmNip = sch.headmaster_nip || '';
+  var cntL = 0, cntP = 0;
+  var rowsHtml = (g.students || []).map(function (st, idx) {
+    var gen = String(st.gender || '').toUpperCase();
+    if (gen === 'L') cntL++; else if (gen === 'P') cntP++;
+    var sigCls = idx % 2 === 0 ? 'ttd-sig-l' : 'ttd-sig-r';
+    var sigNo = st._no || (idx + 1);
+    return '<tr>' +
+      '<td class="ttd-c"><b>' + esc(String(sigNo)) + '</b></td>' +
+      '<td class="ttd-c"><b>' + esc(String(st.nis || '')) + '</b></td>' +
+      '<td class="ttd-c">' + esc(String(st.nisn || '')) + '</td>' +
+      '<td class="ttd-nm">' + esc(String(st.name || '').toUpperCase()) + '</td>' +
+      '<td class="ttd-c">' + esc(gen || '-') + '</td>' +
+      '<td></td>' +
+      '<td class="' + sigCls + '">' + esc(String(sigNo)) + '</td>' +
+      '</tr>';
+  }).join('');
+  var noteLines = [];
+  var noteRaw = String(o.noteText || '').trim();
+  if (noteRaw) noteLines.push('<div style="padding:2px 0 3px;font-weight:600;border-bottom:1.2px solid #000">' + esc(noteRaw) + '</div>');
+  for (var k = noteRaw ? 1 : 0; k < 4; k++) noteLines.push('<div class="ttd-cat-line"></div>');
+  var pbAttr = o.isLast ? '' : ' data-page-break="1"';
+  return '<div class="ttd-page' + (o.spacious ? ' is-spacious' : '') + '"' + pbAttr + '>' +
+    '<div class="ttd-hdr">' +
+      '<div class="ttd-hdr-top"><div class="ttd-date-sm">' + esc(formatSlashDateId(new Date())) + '</div><div class="ttd-title-main">TANDA TERIMA RAPOR SEMESTER ' + esc(semUp) + '</div><div></div></div>' +
+      '<div class="ttd-hdr-mid"><div class="ttd-cls-code">' + esc(clsCode) + '</div><div class="ttd-sch-name">' + esc(String(sch.school_name || 'SMP NEGERI 1 GONDANG').toUpperCase()) + '</div><div></div></div>' +
+      '<div class="ttd-tp">TAHUN PELAJARAN ' + esc(ay) + '</div>' +
+      '<div class="ttd-dist">Tanggal dibagikan : <b>' + esc(distTxt) + '</b></div>' +
+    '</div>' +
+    '<table class="ttd-meta-t"><tbody><tr>' +
+      '<td style="width:52%">Wali Kelas &nbsp;&nbsp;&nbsp;&nbsp;: <b>' + esc(hrName || '................................') + '</b><br><i><b>' + esc(hrNip ? ('NIP. ' + hrNip) : 'NIP. ...........................') + '</b></i></td>' +
+      '<td style="width:48%">Kepala Sekolah &nbsp;: <b>' + esc(hmName) + '</b><br><i><b>' + esc(hmNip ? ('NIP. ' + hmNip) : 'NIP. ...........................') + '</b></i></td>' +
+    '</tr></tbody></table>' +
+    '<table class="ttd-table"><thead><tr>' +
+      '<th style="width:6%">No.<br>Urut</th><th style="width:8%">NIS</th><th style="width:13%">NISN</th>' +
+      '<th style="width:28%">NAMA SISWA</th><th style="width:5%">L/P</th><th style="width:21%">NAMA ORANG TUA</th><th style="width:19%">TANDA TANGAN</th>' +
+    '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<div class="ttd-foot-grid sig-t">' +
+      '<div><div class="ttd-cat-lbl">CATATAN :</div>' + noteLines.join('') + '</div>' +
+      '<div class="ttd-lp-recap"><div>L = ' + cntL + '</div><div>P = ' + cntP + '</div></div>' +
+      '<div><div>' + esc(cityDate) + '</div><div>Wali Kelas,</div><div style="height:40px"></div>' +
+        '<div style="font-weight:800">' + esc(hrName || '................................') + '</div>' +
+        '<div style="font-weight:800">NIP. ' + esc(hrNip || '................................') + '</div></div>' +
+    '</div></div>';
+}
+function buildTandaTerimaRaporHtml(groups, o) {
+  o = o || {};
+  var nonEmpty = (groups || []).filter(function (g) { return g && g.students && g.students.length; });
+  if (!nonEmpty.length) return '';
+  var pagesHtml = nonEmpty.map(function (g, idx) {
+    return buildTandaTerimaPageHtml(g, Object.assign({}, o, { isLast: idx === nonEmpty.length - 1 }));
+  }).join('');
+  return '<div class="ttd-wrap">' + pagesHtml + '</div>';
+}
+VIEWS['tanda-terima'] = function () {
+  var c = $('#content'), ro = isRO(), cls = sortClassesOrdered(classList()), clsMap = {};
+  cls.forEach(function (x) { clsMap[x.id] = x; });
+  var todayIso = ymd(new Date()), vp = getViewPeriod() || S.boot.school || {}, sch = S.boot.school || {};
+  var st = { c: '', paper: 'A4', distIso: todayIso, ttdIso: todayIso, spacious: 0, noteText: '', q: '', hrName: '', hrNip: '' };
+  try {
+    var sv = JSON.parse(LS.getItem('se_ttd_' + seScope()) || '{}');
+    if (sv.c) st.c = sv.c;
+    if (sv.paper === 'F4' || sv.paper === 'A4') st.paper = sv.paper;
+    if (sv.distIso) st.distIso = sv.distIso;
+    if (sv.ttdIso) st.ttdIso = sv.ttdIso;
+    if (sv.spacious !== undefined) st.spacious = sv.spacious ? 1 : 0;
+    if (sv.noteText !== undefined) st.noteText = String(sv.noteText || '');
+  } catch (e) {}
+  if (st.c === 'ALL' && cls.length <= 1) st.c = '';
+  if (st.c && st.c !== 'ALL' && !clsMap[st.c]) st.c = '';
+  if (!st.c && cls.length) st.c = cls[0].id;
+  function syncHrInputsFromClass() {
+    var co = clsMap[st.c] || {};
+    st.hrName = st.c === 'ALL' ? '' : String(co.homeroom_teacher || '');
+    st.hrNip = st.c === 'ALL' ? '' : String(co.homeroom_nip || '');
+    if ($('#ttd_hr_nm')) $('#ttd_hr_nm').value = st.hrName;
+    if ($('#ttd_hr_nip')) $('#ttd_hr_nip').value = st.hrNip;
+    if ($('#ttd_hr_row')) $('#ttd_hr_row').style.display = st.c === 'ALL' ? 'none' : '';
+  }
+  function saveSt() {
+    try { LS.setItem('se_ttd_' + seScope(), JSON.stringify({ c: st.c, paper: st.paper, distIso: st.distIso, ttdIso: st.ttdIso, spacious: st.spacious, noteText: st.noteText })); } catch (e) {}
+  }
+  var cacheByKey = {}, lastGroups = [];
+  c.innerHTML = '<div id="ttd_root">' + pageHead('Cetak Tanda Terima Rapor',
+    'Daftar tanda terima orang tua/wali beserta rekap L/P & nomor tanda tangan zig-zag persis format resmi kelas VII A s.d. IX H.',
+    '<span class="badge b-green" id="ttd_per"></span><button class="btn p" id="ttd_pr" disabled><i class="fa-solid fa-print"></i> Cetak / Unduh PDF</button>') +
+    '<div class="card">' +
+      '<div class="toolbar">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center">' +
+          '<select class="inp" id="ttd_c" style="min-width:205px">' +
+            (cls.length > 1 ? ('<option value="ALL"' + (st.c === 'ALL' ? ' selected' : '') + '>— Semua Kelas (' + cls.length + ' kelas, pisah halaman) —</option>') : '') +
+            (cls.length ? cls.map(function (x) { return '<option value="' + esc(x.id) + '"' + (st.c === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') : '<option value="">— Belum ada kelas —</option>') +
+          '</select>' +
+          '<select class="inp" id="ttd_paper" style="min-width:175px">' +
+            '<option value="A4"' + (st.paper === 'A4' ? ' selected' : '') + '>A4 Portrait (210×297 mm)</option>' +
+            '<option value="F4"' + (st.paper === 'F4' ? ' selected' : '') + '>F4 Portrait (215×330 mm)</option>' +
+          '</select>' +
+          '<input class="inp" id="ttd_q" placeholder="Cari nama / NIS / NISN…" style="min-width:165px;flex:1">' +
+        '</div>' +
+      '</div>' +
+      '<div class="grid2" style="gap:10px;margin-top:8px">' +
+        '<div><label style="margin-top:0">Tanggal Dibagikan (pada kop)</label><input class="inp sm" type="date" id="ttd_dist" value="' + esc(st.distIso) + '"></div>' +
+        '<div><label style="margin-top:0">Tanggal TTD Wali Kelas</label><input class="inp sm" type="date" id="ttd_sign_dt" value="' + esc(st.ttdIso) + '"></div>' +
+      '</div>' +
+      '<div id="ttd_hr_row" class="grid2" style="gap:10px;margin-top:8px;' + (st.c === 'ALL' ? 'display:none' : '') + '">' +
+        '<div><label style="margin-top:0">Wali Kelas (sesuai Data Kelas / dapat disunting)</label><input class="inp sm" id="ttd_hr_nm" placeholder="Nama Wali Kelas"></div>' +
+        '<div><label style="margin-top:0">NIP Wali Kelas</label><input class="inp sm" id="ttd_hr_nip" placeholder="NIP Wali Kelas"></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)">' +
+        '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;flex:1">' +
+          '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="ttd_space"' + (st.spacious ? ' checked' : '') + '> Baris TTD lebih lega (cocok F4)</label>' +
+          '<input class="inp sm" id="ttd_note" value="' + esc(st.noteText) + '" placeholder="Catatan opsional baris 1 di kotak CATATAN…" style="max-width:330px">' +
+        '</div>' +
+        '<span class="badge b-blue" id="ttd_stat">Memuat…</span>' +
+      '</div>' +
+    '</div>' +
+    '<div id="ttd_preview" class="ttd-preview-sheet"><div class="empty">Pilih kelas untuk menampilkan pratinjau tanda terima rapor.</div></div>' +
+  '</div>';
+  $('#ttd_per').textContent = (vp.semester || 'Ganjil') + ' ' + (vp.academic_year || '') + (ro ? ' (Arsip — Baca Saja)' : '');
+  syncHrInputsFromClass();
+  function buildIndexed(rows) {
+    var targetCls = st.c === 'ALL' ? cls : cls.filter(function (x) { return x.id === st.c; });
+    var byCid = {};
+    targetCls.forEach(function (x) { byCid[x.id] = []; });
+    (rows || []).forEach(function (s) {
+      if (s && s.is_active !== false && byCid[s.class_id]) byCid[s.class_id].push(s);
+    });
+    return targetCls.map(function (x) {
+      var sorted = byCid[x.id].slice().sort(function (a, b) {
+        return String(a.name || '').localeCompare(String(b.name || ''), 'id') || String(a.nis || '').localeCompare(String(b.nis || ''), 'id', { numeric: true });
+      }).map(function (s, idx) { return Object.assign({}, s, { _no: idx + 1 }); });
+      return {
+        clsId: x.id, clsName: x.name,
+        hrName: x.homeroom_teacher || '', hrNip: x.homeroom_nip || '',
+        students: sorted
+      };
+    });
+  }
+  function renderPreview() {
+    var key = st.c === 'ALL' ? 'ALL' : st.c;
+    var base = cacheByKey[key] || [];
+    var q = String(st.q || '').trim().toLowerCase();
+    var totalStu = 0, outGroups = [];
+    base.forEach(function (g) {
+      var list = !q ? g.students : g.students.filter(function (s) {
+        return String(s.name || '').toLowerCase().indexOf(q) >= 0 ||
+          String(s.nis || '').toLowerCase().indexOf(q) >= 0 ||
+          String(s.nisn || '').toLowerCase().indexOf(q) >= 0 ||
+          String(g.clsName || '').toLowerCase().indexOf(q) >= 0;
+      });
+      if (list.length) {
+        totalStu += list.length;
+        outGroups.push({
+          clsName: g.clsName,
+          hrName: st.c === 'ALL' ? g.hrName : (st.hrName || g.hrName),
+          hrNip: st.c === 'ALL' ? g.hrNip : (st.hrNip || g.hrNip),
+          students: list
+        });
+      }
+    });
+    lastGroups = outGroups;
+    $('#ttd_stat').textContent = totalStu + ' siswa · ' + outGroups.length + ' kelas';
+    $('#ttd_pr').disabled = !totalStu;
+    var bodyHtml = totalStu ? buildTandaTerimaRaporHtml(outGroups, {
+      sch: sch, vp: vp, distIso: st.distIso, ttdIso: st.ttdIso, spacious: st.spacious, noteText: st.noteText
+    }) : '<div class="empty">Tidak ada siswa yang sesuai pada kelas/filter terpilih.</div>';
+    var ftScreen = totalStu ? ('<div class="ttd-prev-ft"><span>' + esc(appCreditText()) + '</span><span>' + esc((global.SEUi && global.SEUi.printStamp) ? global.SEUi.printStamp(new Date()) : '') + '</span></div>') : '';
+    $('#ttd_preview').innerHTML = bodyHtml + ftScreen;
+  }
+  function load() {
+    if (!st.c) {
+      $('#ttd_stat').textContent = '0 siswa';
+      $('#ttd_pr').disabled = true;
+      $('#ttd_preview').innerHTML = '<div class="empty">Belum ada kelas tersedia pada periode ini.</div>';
+      return Promise.resolve();
+    }
+    var key = st.c === 'ALL' ? 'ALL' : st.c;
+    if (cacheByKey[key]) { renderPreview(); return Promise.resolve(); }
+    return safe(api('crudList', { table: 'students', filter: { class_id: st.c === 'ALL' ? '' : st.c } }), 'Memuat data siswa…').then(function (rows) {
+      cacheByKey[key] = buildIndexed(rows || []);
+      renderPreview();
+    });
+  }
+  $('#ttd_c').onchange = function () { st.c = this.value; saveSt(); syncHrInputsFromClass(); load(); };
+  $('#ttd_paper').onchange = function () { st.paper = this.value; saveSt(); try { LS.setItem('se_paper', st.paper); } catch (e) {} };
+  $('#ttd_dist').onchange = function () { st.distIso = this.value || todayIso; saveSt(); renderPreview(); };
+  $('#ttd_sign_dt').onchange = function () { st.ttdIso = this.value || todayIso; saveSt(); renderPreview(); };
+  $('#ttd_hr_nm').oninput = function () { st.hrName = this.value; renderPreview(); };
+  $('#ttd_hr_nip').oninput = function () { st.hrNip = this.value; renderPreview(); };
+  $('#ttd_space').onchange = function () { st.spacious = this.checked ? 1 : 0; saveSt(); renderPreview(); };
+  $('#ttd_note').oninput = function () { st.noteText = this.value; saveSt(); renderPreview(); };
+  $('#ttd_q').oninput = function () { st.q = this.value; renderPreview(); };
+  $('#ttd_pr').onclick = function () {
+    if (!lastGroups.length) return;
+    var clsLabel = st.c === 'ALL' ? 'Semua-Kelas' : (clsMap[st.c] || { name: 'Kelas' }).name;
+    var fn = 'Tanda-Terima-Rapor-' + String(clsLabel).replace(/\s+/g, '-') + '-' + (vp.semester || 'Ganjil');
+    var docHtml = buildTandaTerimaRaporHtml(lastGroups, {
+      sch: sch, vp: vp, distIso: st.distIso, ttdIso: st.ttdIso, spacious: st.spacious, noteText: st.noteText
+    });
+    printHtml(docHtml, false, fn, { paper: st.paper });
+  };
+  return load();
+};
 VIEWS.leger = function () {
   var c = $('#content'), sup = isSup(), ro = isRO(), legerCls = sortClassesOrdered((S.boot && S.boot.leger_classes) || classList());
   var st = { c: '', tab: 'leger', s: '' }, L = null, R = null;
@@ -10924,7 +11346,7 @@ VIEWS.leger = function () {
   if (st.c && !legerCls.some(function (x) { return x.id === st.c; })) st.c = '';
   if (!st.c && legerCls.length === 1) st.c = legerCls[0].id;
   c.innerHTML = '<div id="lg_root">' + pageHead('Rapor & Leger Nilai', 'Leger memuat nilai akhir semua mapel per kelas dari lembar Penilaian. Hanya terbuka untuk Admin, Kepala Sekolah, dan Wali Kelas.',
-    '<span class="badge b-green" id="lg_per"></span><button class="btn" id="lg_lbl_go" title="Buka Cetak Label Rapor"><i class="fa-solid fa-tags"></i> Label Rapor</button><button class="btn" id="lg_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button><button class="btn" id="lg_xl" disabled><i class="fa-solid fa-file-excel"></i> Excel</button>') +
+    '<span class="badge b-green" id="lg_per"></span><button class="btn" id="lg_lbl_go" title="Buka Cetak Label Rapor"><i class="fa-solid fa-tags"></i> Label Rapor</button><button class="btn" id="lg_ttd_go" title="Buka Cetak Tanda Terima Rapor"><i class="fa-solid fa-file-signature"></i> Tanda Terima</button><button class="btn" id="lg_pr" disabled><i class="fa-solid fa-print"></i> Cetak / PDF</button><button class="btn" id="lg_xl" disabled><i class="fa-solid fa-file-excel"></i> Excel</button>') +
     (legerCls.length ? '<div class="tabs" id="lg_tabs" style="max-width:360px"><button data-t="leger" class="on">Leger Kelas</button><button data-t="rapor">Rapor Siswa</button></div>' +
       '<div class="toolbar"><div style="min-width:200px"><label>Kelas</label><select class="inp" id="lg_c">' + opts(legerCls, st.c, 'id', 'name', '— pilih kelas —') + '</select></div><div style="min-width:240px;display:none" id="lg_sw"><label>Siswa</label><select class="inp" id="lg_s"></select></div></div><div id="lg_body"></div>'
       : '<div class="card empty"><i class="fa-solid fa-lock"></i>Menu Rapor & Leger hanya tersedia bagi <b>Admin, Kepala Sekolah, dan Wali Kelas</b> (sesuai NIP Wali Kelas pada Data Kelas). Anda tetap dapat mengelola nilai mapel Anda di menu <b>Buku Nilai</b>.</div>') +
@@ -10998,6 +11420,14 @@ VIEWS.leger = function () {
       LS.setItem('se_lbl_' + seScope(), JSON.stringify(cur));
     } catch (e) {}
     go('label-rapor');
+  };
+  if ($('#lg_ttd_go')) $('#lg_ttd_go').onclick = function () {
+    try {
+      var curT = JSON.parse(LS.getItem('se_ttd_' + seScope()) || '{}');
+      if (st.c) curT.c = st.c;
+      LS.setItem('se_ttd_' + seScope(), JSON.stringify(curT));
+    } catch (e) {}
+    go('tanda-terima');
   };
   setPer(); setTab(st.tab);
   return Promise.resolve();
@@ -12841,7 +13271,7 @@ var E = null;
 function renderStudentApp() {
   var b = S.boot;
   if (global.SEUi && global.SEUi.setWhatsAppVisible) global.SEUi.setWhatsAppVisible(false);
-  $('#root').innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column"><header style="background:linear-gradient(90deg,#312e81,#4f46e5);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:12px"><img src="' + LOGO + '" alt="Logo" style="height:44px;width:auto;object-fit:contain;flex-shrink:0"><div><div style="font-size:12px;opacity:.8;letter-spacing:.08em">UJIAN ONLINE (CBT)</div><b style="font-size:17px">' + esc(b.school.school_name || '') + '</b><div style="font-size:11px;opacity:.85">Powered by Ilyas Auliya Alqarany @2026</div></div></div><div style="display:flex;align-items:center;gap:12px"><span><i class="fa-solid fa-user-graduate"></i> ' + esc(b.name) + '</span><button class="btn sm" id="s_out">Keluar</button></div></header><main style="max-width:900px;width:100%;margin:0 auto;padding:20px;flex:1"><h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Daftar Ujian</h2><p class="hint" style="margin-top:0">Pastikan baterai dan koneksi stabil. Ujian dikerjakan pada layar penuh; berpindah tab/aplikasi tercatat sebagai pelanggaran.</p><div id="s_list"></div></main><footer class="app-ftr">Powered by Ilyas Auliya Alqarany @2026</footer></div>';
+  $('#root').innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column"><header style="background:linear-gradient(90deg,#312e81,#4f46e5);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:12px"><img src="' + LOGO + '" alt="Logo" style="height:44px;width:auto;object-fit:contain;flex-shrink:0"><div><div style="font-size:12px;opacity:.8;letter-spacing:.08em">UJIAN ONLINE (CBT)</div><b style="font-size:17px">' + esc(b.school.school_name || '') + '</b><div style="font-size:11px;opacity:.85">' + esc(appCreditText()) + '</div></div></div><div style="display:flex;align-items:center;gap:12px"><span><i class="fa-solid fa-user-graduate"></i> ' + esc(b.name) + '</span><button class="btn sm" id="s_out">Keluar</button></div></header><main style="max-width:900px;width:100%;margin:0 auto;padding:20px;flex:1"><h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Daftar Ujian</h2><p class="hint" style="margin-top:0">Pastikan baterai dan koneksi stabil. Ujian dikerjakan pada layar penuh; berpindah tab/aplikasi tercatat sebagai pelanggaran.</p><div id="s_list"></div></main><footer class="app-ftr">' + esc(appCreditText()) + '</footer></div>';
   $('#s_out').onclick = function () { api('logout').catch(function () {}).then(function () { if (global.SEApp && global.SEApp.logout) global.SEApp.logout(); }); };
   if (global.SEUi) global.SEUi.hydrateIcons($('#root'));
   loadExams();
@@ -13042,7 +13472,7 @@ function finish(r) {
   var APP_MODE = global.APP_MODE || (String(qs.get('mode') || '').toLowerCase() === 'siswa' ? 'siswa' : 'staff');
   var APP_PREFILL = global.APP_PREFILL || ((qs.get('u') && qs.get('p')) ? { u: qs.get('u'), p: qs.get('p') } : null);
   var TOK_KEY = APP_MODE === 'siswa' ? 'se26_token_siswa' : 'se26_token_staff';
-  var APP_CREDIT = 'Powered by Ilyas Auliya Alqarany @2026';
+  var APP_CREDIT = (UI && UI.getCredit) ? UI.getCredit() : ('26. SmartEdu One BY Ilyas Auliya Alqarany @' + new Date().getFullYear());
 
   var APP = {
     token: null,
@@ -13080,6 +13510,7 @@ function finish(r) {
         { id: 'grades', t: 'Buku Nilai', i: 'clipboard-check' },
         { id: 'leger', t: 'Rapor & Leger', i: 'award', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
         { id: 'label-rapor', t: 'Cetak Label Rapor', i: 'tags', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
+        { id: 'tanda-terima', t: 'Cetak Tanda Terima Rapor', i: 'file-signature', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
         { id: 'plans', t: 'Perangkat Ajar AI', i: 'folder-open' },
         { id: 'report', t: 'Laporan Bulanan', i: 'file-lines' }
       ]
@@ -13764,14 +14195,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.7';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.8';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.7';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.8';
     });
   }
 
