@@ -695,7 +695,7 @@ table.tb {
 .ljk-o:hover { background: rgba(79, 70, 229, 0.1); }
 .ljk-o.on { background: var(--tx); color: var(--surface); border-color: var(--tx); }
 .ljk-k { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 4px 14px; }
-.ljk-ttd { display: flex; justify-content: space-between; gap: 14px; margin-top: 20px; font-size: 13.5px; }
+.ljk-ttd { display: flex; justify-content: space-between; gap: 14px; margin-top: 20px; padding-left: 14%; font-size: 13.5px; }
 .ljk-ttd div { text-align: center; flex: 1; }
 .ljk-tur {
   position: fixed;
@@ -1753,6 +1753,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   #print-area .lbl-no { color: #dc2626 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #print-area table.nb { width: 100%; font-size: 11px; }
   #print-area table.nb td { border: 0; padding: 1px 3px; vertical-align: top; }
+  #print-area table.sig-t { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  #print-area table.sig-t td { border: 0; padding: 0; vertical-align: top; }
   #print-area table.dt { font-size: 10px; }
   #print-area table.dt th { background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #print-area table.phg { font-size: 6.5px; width: 100% !important; table-layout: fixed; }
@@ -3449,10 +3451,10 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var tglTxt = formatDateId(id.tglIso || id.tglDisplay);
     var kop = opts.kopHtml || '';
     var sig = opts.sigHtml || (
-      '<table class="sig-t" style="width:100%;border:0;border-collapse:collapse;margin-top:16px;font-size:11px;break-inside:avoid"><tr>' +
-      '<td style="border:0;width:14%;padding:0"></td>' +
-      '<td style="border:0;width:48%;vertical-align:top;padding:0 10px 0 0">Mengetahui,<br>Kepala Sekolah<div style="height:60px"></div><b><u>' + esc(id.kepsek || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipKepsek || '-') + '</td>' +
-      '<td style="border:0;width:38%;vertical-align:top;padding:0 0 0 8px">' + esc(id.kota ? id.kota + ', ' : '') + esc(tglTxt) + '<br>Guru Mata Pelajaran<div style="height:60px"></div><b><u>' + esc(id.guru || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipGuru || '-') + '</td>' +
+      '<table class="sig-t" style="width:100%;table-layout:fixed;border:0;border-collapse:collapse;margin-top:16px;font-size:11px;break-inside:avoid"><tr>' +
+      '<td style="border:0;width:18%;padding:0">&nbsp;</td>' +
+      '<td style="border:0;width:44%;vertical-align:top;padding:0 10px 0 0">Mengetahui,<br>Kepala Sekolah<div style="height:62px"></div><b><u>' + esc(id.kepsek || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipKepsek || '-') + '</td>' +
+      '<td style="border:0;width:38%;vertical-align:top;padding:0 0 0 8px">' + esc(id.kota ? id.kota + ', ' : '') + esc(tglTxt) + '<br>Guru Mata Pelajaran<div style="height:62px"></div><b><u>' + esc(id.guru || '................................') + '</u></b><br>NIP/NBM. ' + esc(id.nipGuru || '-') + '</td>' +
       '</tr></table>'
     );
     var hdrLine = '<div style="font-size:11px;margin:6px 0 8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">' +
@@ -6596,7 +6598,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       var yy = d.lastAutoTable.finalY + 10;
       if (yy > ph - m - 45) { d.addPage(); yy = m + 5; }
       d.setFontSize(10);
-      var ksX = pw * 0.34, grX = pw * 0.79;
+      var ksX = pw * 0.36, grX = pw * 0.80;
       d.text('Mengetahui, Kepala Sekolah', ksX, yy, { align: 'center' });
       d.text('Guru Mata Pelajaran', grX, yy, { align: 'center' });
       d.text(S.cfg.kepsek || '', ksX, yy + 26, { align: 'center' });
@@ -6615,8 +6617,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var tb = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>' + bd + '</w:tblBorders></w:tblPr>' + trXml(HD) + R.map(trXml).join('') + '</w:tbl>';
     var sgRow = function (c1, c2) {
       return '<w:tr>' +
-        '<w:tc><w:tcPr><w:tcW w:w="700" w:type="pct"/></w:tcPr>' + pXml('') + '</w:tc>' +
-        '<w:tc><w:tcPr><w:tcW w:w="2400" w:type="pct"/></w:tcPr>' + pXml(c1) + '</w:tc>' +
+        '<w:tc><w:tcPr><w:tcW w:w="900" w:type="pct"/></w:tcPr>' + pXml(' ') + '</w:tc>' +
+        '<w:tc><w:tcPr><w:tcW w:w="2200" w:type="pct"/></w:tcPr>' + pXml(c1) + '</w:tc>' +
         '<w:tc><w:tcPr><w:tcW w:w="1900" w:type="pct"/></w:tcPr>' + pXml(c2) + '</w:tc>' +
         '</w:tr>';
     };
@@ -7789,6 +7791,7 @@ function printDocHtml(html, landscape, paper, opts) {
   var pg = '@page{' + sp.pageCss + '}';
   var css = (global.__APP_CSS_TEXT || Array.prototype.map.call(document.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n')).replace(/@media\s+print\s*\{/g, '@media all{');
   var baseCardCss = '#print-area .cards-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;break-inside:avoid}#print-area .cardx{border:1.5px solid #000;border-radius:6px;padding:7px 9px;font-size:11px;box-sizing:border-box;background:#fff;color:#000}#print-area .cardx-empty{border:0;visibility:hidden}#print-area table.nb td{border:0;padding:1px 3px}' +
+    '#print-area table.sig-t{width:100%;table-layout:fixed;border-collapse:collapse}#print-area table.sig-t td{border:0;padding:0;vertical-align:top}' +
     '#print-area .se-doc-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:8px;color:#475569;border-top:1px solid #cbd5e1;padding-top:4px;margin-top:8px;font-family:Arial,sans-serif;background:#fff}' +
     '#print-area .lbl-page{width:100%;margin:0 auto;padding-bottom:2px;box-sizing:border-box;break-after:page;page-break-after:always}#print-area .lbl-page:last-child{break-after:auto;page-break-after:auto}' +
     '#print-area .lbl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-bottom:8px;break-inside:avoid;page-break-inside:avoid}#print-area .lbl-row:last-child{margin-bottom:0}' +
@@ -7963,13 +7966,13 @@ function printHtml(html, landscape, name, opts) {
 function sigBlock(o) {
   o = o || {};
   var sch = o.sch || S.boot.school || {};
-  var offW = o.leftOffset !== undefined ? o.leftOffset : '14%';
-  var leftW = o.leftWidth || '48%';
+  var offW = o.leftOffset !== undefined ? o.leftOffset : '18%';
+  var leftW = o.leftWidth || '44%';
   var rightW = o.rightWidth || '38%';
   var left = o.leftLabel === null ? '' : ('<div>' + esc(o.leftLabel || 'Mengetahui,') + '</div><div>Kepala Sekolah</div><div style="height:62px"></div><div><b><u>' + esc(sch.headmaster_name || '................................') + '</u></b></div><div>NIP. ' + esc(sch.headmaster_nip || '................................') + '</div>');
   var right = '<div>' + esc(sch.city || '') + (sch.city ? ', ' : '') + (o.dateText || longDate(new Date())) + '</div><div>' + esc(o.rightLabel || 'Guru Mata Pelajaran') + '</div><div style="height:62px"></div><div><b><u>' + esc(o.name || '................................') + '</u></b></div><div>NIP. ' + esc(o.nip || '................................') + '</div>';
-  return '<table class="sig-t" style="width:100%;border:0;border-collapse:collapse;margin-top:16px;font-size:12px;break-inside:avoid"><tr>' +
-    (offW ? '<td style="width:' + offW + ';border:0;padding:0"></td>' : '') +
+  return '<table class="sig-t" style="width:100%;table-layout:fixed;border:0;border-collapse:collapse;margin-top:16px;font-size:12px;break-inside:avoid"><tr>' +
+    (offW ? '<td style="width:' + offW + ';border:0;padding:0">&nbsp;</td>' : '') +
     '<td style="width:' + (offW ? leftW : '50%') + ';border:0;vertical-align:top;padding:0 10px 0 0">' + left + '</td>' +
     '<td style="width:' + (offW ? rightW : '50%') + ';border:0;vertical-align:top;padding:0 0 0 8px">' + right + '</td>' +
     '</tr></table>';
@@ -11463,7 +11466,7 @@ function raporPrintHtml(R) {
     '<h4 style="margin:10px 0 4px">B. Sikap dan Ekstrakurikuler</h4><table class="dt"><tbody><tr><td style="width:30%">Sikap / perilaku</td><td>' + esc(R.attitude || '-') + '</td></tr><tr><td>Ekstrakurikuler</td><td>' + esc(R.ekskul || '-') + '</td></tr></tbody></table>' +
     '<h4 style="margin:10px 0 4px">C. Ketidakhadiran</h4><table class="dt"><tbody><tr><td>Sakit</td><td>' + ((R.absen || {}).S || 0) + ' hari</td><td>Izin</td><td>' + ((R.absen || {}).I || 0) + ' hari</td><td>Alpa</td><td>' + ((R.absen || {}).A || 0) + ' hari</td></tr></tbody></table>' +
     '<h4 style="margin:10px 0 4px">D. Catatan Wali Kelas</h4><div style="border:1px solid #64748b;border-radius:6px;padding:8px;min-height:50px">' + esc(R.note || '-') + '</div>' +
-    '<table class="sig-t" style="border:0;width:100%;margin-top:18px;font-size:12px;border-collapse:collapse;break-inside:avoid"><tr><td style="border:0;width:14%"></td><td style="border:0;width:48%;vertical-align:top">Mengetahui,<br>Orang Tua/Wali<br><br><br><br><br>.........................................</td><td style="border:0;width:38%;vertical-align:top">' + esc(sch.city || '') + ', ' + longDate(new Date()) + '<br>Wali Kelas ' + esc(R.student.class_name) + '<br><br><br><br><br><b><u>' + esc(R.homeroom || '................................') + '</u></b><br>NIP. ' + esc(R.homeroom_nip || '') + '</td></tr></table>';
+    '<table class="sig-t" style="border:0;width:100%;table-layout:fixed;margin-top:18px;font-size:12px;border-collapse:collapse;break-inside:avoid"><tr><td style="border:0;width:18%">&nbsp;</td><td style="border:0;width:44%;vertical-align:top">Mengetahui,<br>Orang Tua/Wali<br><br><br><br><br>.........................................</td><td style="border:0;width:38%;vertical-align:top">' + esc(sch.city || '') + ', ' + longDate(new Date()) + '<br>Wali Kelas ' + esc(R.student.class_name) + '<br><br><br><br><br><b><u>' + esc(R.homeroom || '................................') + '</u></b><br>NIP. ' + esc(R.homeroom_nip || '') + '</td></tr></table>';
 }
 
 /* ====================================================================
@@ -11900,7 +11903,7 @@ function holidayNote(D) {
 function presenceFooterHtml(D, sch) {
   var L = D.students.filter(function (s) { return s.gender === 'L'; }).length, P = D.students.filter(function (s) { return s.gender === 'P'; }).length;
   return '<table class="phf"><tr><td class="phf-note"><b>CATATAN :</b> <span style="font-size:9px">· = hadir &nbsp; S = sakit &nbsp; I = izin &nbsp; A = alpa &nbsp; (kolom merah = hari Minggu / libur) &nbsp; % KHD = persentase kehadiran pada hari yang tercatat jurnal</span>' + holidayNote(D) + '<div style="margin-top:3px">L = ' + L + ' &nbsp;&nbsp; P = ' + P + '</div><div class="ph-lines"></div></td>' +
-    '<td class="phf-sig"><table><tr><td style="width:50%">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>' + esc(sch.headmaster_name || '................') + '</b><br>NIP. ' + esc(sch.headmaster_nip || '') + '</td><td>' + esc(sch.city || '') + ', ......................... ' + D.year + '<br>Guru Mapel,<br><br><br><br><b>' + esc(D.header.teacher.name) + '</b><br>NIP. ' + esc(D.header.teacher.nip || '') + '</td></tr></table></td></tr></table>';
+    '<td class="phf-sig"><table style="width:100%;table-layout:fixed;border:0"><tr><td style="width:52%;border:0;padding-right:8px">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>' + esc(sch.headmaster_name || '................') + '</b><br>NIP. ' + esc(sch.headmaster_nip || '') + '</td><td style="width:48%;border:0">' + esc(sch.city || '') + ', ......................... ' + D.year + '<br>Guru Mapel,<br><br><br><br><b>' + esc(D.header.teacher.name) + '</b><br>NIP. ' + esc(D.header.teacher.nip || '') + '</td></tr></table></td></tr></table>';
 }
 VIEWS.presence = function () {
   var c = $('#content'), D = null, sch = S.boot.school || {}, sup = isSup(), saved = {};
@@ -11988,7 +11991,7 @@ function gradeFooterHtml(G) {
     tp += '<div style="margin-top:6px"><b>Lingkup Materi ' + l + ' / BAB :</b> ' + esc((cfg.lm_names || [])[l - 1] || '') + '</div>' + lines.map(function (t) { return '<div>TP' + t + ' : ' + esc(cfg.tp_texts['LM' + l + 'TP' + t]) + '</div>'; }).join('');
   }
   return '<table class="gf" style="width:100%;margin-top:6px;font-size:11px;border-collapse:collapse"><tr><td style="width:52%;vertical-align:top;border:0;padding:4px"><b>CATATAN :</b> ' + esc(cfg.notes || '') + '<div style="margin-top:4px">L = ' + L + ' &nbsp;&nbsp; P = ' + P + '</div>' + tp + '</td>' +
-    '<td style="vertical-align:top;border:0;padding:4px"><table style="width:100%;border:0"><tr><td style="border:0;width:50%">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>' + esc(H.school.headmaster_name || '................') + '</b><br>NIP. ' + esc(H.school.headmaster_nip || '') + '</td><td style="border:0">' + esc(H.school.city || '') + ', ......................... 20..<br>Guru Mata Pelajaran<br><br><br><br><b>' + esc(H.teacher.name) + '</b><br>NIP. ' + esc(H.teacher.nip || '') + '</td></tr></table></td></tr></table>';
+    '<td style="vertical-align:top;border:0;padding:4px"><table style="width:100%;table-layout:fixed;border:0"><tr><td style="border:0;width:52%;padding-right:8px">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>' + esc(H.school.headmaster_name || '................') + '</b><br>NIP. ' + esc(H.school.headmaster_nip || '') + '</td><td style="border:0;width:48%">' + esc(H.school.city || '') + ', ......................... 20..<br>Guru Mata Pelajaran<br><br><br><br><b>' + esc(H.teacher.name) + '</b><br>NIP. ' + esc(H.teacher.nip || '') + '</td></tr></table></td></tr></table>';
 }
 function gradeExcelHeaderLabel(k) {
   if (/^F([1-4])_([1-4])$/.test(k.c)) {
@@ -14211,14 +14214,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.10';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.11';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.10';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.11';
     });
   }
 
