@@ -13516,6 +13516,22 @@ function finish(r) {
       ]
     },
     {
+      g: 'Master Data & Sistem',
+      items: [
+        { id: 'school', t: 'Profil Sekolah', i: 'school', roles: ['ADMIN'] },
+        { id: 'classes', t: 'Kelas', i: 'chalkboard' },
+        { id: 'homerooms', t: 'Data Wali Kelas', i: 'user-tie', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
+        { id: 'subjects', t: 'Mata Pelajaran', i: 'book' },
+        { id: 'teachers', t: 'Data Guru', i: 'chalkboard-user', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
+        { id: 'students', t: 'Siswa & Peserta', i: 'users' },
+        { id: 'calendar', t: 'Kalender Akademik', i: 'calendar-days' },
+        { id: 'users', t: 'Pengguna', i: 'user-shield', roles: ['ADMIN'] },
+        { id: 'backup', t: 'Backup & Pemulihan', i: 'shield-halved', roles: ['ADMIN'] },
+        { id: 'settings', t: 'Pengaturan Sistem', i: 'gear', roles: ['ADMIN'] },
+        { id: 'logs', t: 'Log Aktivitas', i: 'clock-rotate-left', roles: ['ADMIN'] }
+      ]
+    },
+    {
       g: 'Koreksi LJK (OMR)',
       items: [
         { id: 'ljk-scan', t: 'Pindai & Entri LJK', i: 'camera', offline: 1 },
@@ -13535,22 +13551,6 @@ function finish(r) {
         { id: 'essay', t: 'Koreksi Uraian CBT', i: 'pen-to-square' },
         { id: 'analysis', t: 'Analisis CBT', i: 'chart-column' },
         { id: 'remedial', t: 'Remedial CBT', i: 'life-ring' }
-      ]
-    },
-    {
-      g: 'Master Data & Sistem',
-      items: [
-        { id: 'school', t: 'Profil Sekolah', i: 'school', roles: ['ADMIN'] },
-        { id: 'classes', t: 'Kelas', i: 'chalkboard' },
-        { id: 'homerooms', t: 'Data Wali Kelas', i: 'user-tie', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
-        { id: 'subjects', t: 'Mata Pelajaran', i: 'book' },
-        { id: 'teachers', t: 'Data Guru', i: 'chalkboard-user', roles: ['ADMIN', 'GURU', 'KEPSEK'] },
-        { id: 'students', t: 'Siswa & Peserta', i: 'users' },
-        { id: 'calendar', t: 'Kalender Akademik', i: 'calendar-days' },
-        { id: 'users', t: 'Pengguna', i: 'user-shield', roles: ['ADMIN'] },
-        { id: 'backup', t: 'Backup & Pemulihan', i: 'shield-halved', roles: ['ADMIN'] },
-        { id: 'settings', t: 'Pengaturan Sistem', i: 'gear', roles: ['ADMIN'] },
-        { id: 'logs', t: 'Log Aktivitas', i: 'clock-rotate-left', roles: ['ADMIN'] }
       ]
     }
   ];
@@ -14195,14 +14195,14 @@ function finish(r) {
     var el = document.getElementById('sync-badge');
     if (!el) return;
     if (APP.offlineOnly) {
-      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.8';
+      el.textContent = 'Mode LJK Offline · Tersimpan di Perangkat · v2.3.9';
       return;
     }
     var seQPromise = SE.getQueueCount ? SE.getQueueCount() : Promise.resolve(0);
     Promise.all([ST.queueAll(), seQPromise]).then(function (res) {
       var total = (res[0] ? res[0].length : 0) + (Number(res[1]) || 0);
       var st = navigator.onLine ? 'Online' : 'Offline';
-      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.8';
+      el.textContent = st + (total ? ' · ' + total + ' antrean sinkron' : (navigator.onLine ? ' · Terhubung' : ' · Mode Cache Lokal')) + ' · v2.3.9';
     });
   }
 
