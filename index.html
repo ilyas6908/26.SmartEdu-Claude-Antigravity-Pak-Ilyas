@@ -649,7 +649,8 @@ table.tb {
 .empty { text-align: center; color: var(--mu); padding: 34px 12px; }
 
 /* Login Screen */
-.loginwrap { min-height: 100vh; display: grid; grid-template-columns: 1.08fr 1fr; background: var(--bg); }
+.loginwrap { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); background: var(--bg); }
+.loginwrap > div { min-width: 0; }
 .lhero {
   background: radial-gradient(circle at 18% 20%, #1e3a8a, #0f172a 65%);
   color: #fff;
@@ -659,7 +660,7 @@ table.tb {
   justify-content: center;
 }
 @media (max-width: 900px) {
-  .loginwrap { grid-template-columns: 1fr; }
+  .loginwrap { grid-template-columns: minmax(0, 1fr); }
   .lhero { display: none; }
 }
 .tabs { display: flex; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-bottom: 14px; gap: 4px; }
@@ -1790,18 +1791,23 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 }
 .th-brand-title {
   margin: 0;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: clamp(32px, 3.2vw, 46px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   color: #fff;
 }
-.th-brand-title span {
+.th-brand-title > .th-brand-sub,
+.th-brand-title > span:not(.se-grad-text) {
   display: block;
   font-size: 15px;
   font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
   color: #cbd5e1;
-  margin-top: 4px;
+  -webkit-text-fill-color: #cbd5e1;
+  background: none;
+  margin-top: 6px;
 }
 .th-brand-credit {
   color: #7dd3fc;
@@ -1945,6 +1951,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 }
 @media (max-width: 720px) {
   .th-hero--dash { padding: 14px 14px; border-radius: 14px; }
+  .se-magic-border--banner { --magic-r: 14px; }
+  .se-magic-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .th-prefix { display: block; font-size: 11.5px; margin-bottom: 2px; }
   .th-headline { font-size: 16.5px; min-height: 3.1em; }
   .th-sub { font-size: 12px; }
@@ -1957,6 +1965,180 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .th-caret { animation: thCaretBlink 1.15s steps(2, start) infinite; }
+  .se-grad-text { animation: none; background-position: 35% 50%; }
+  .se-magic-border::before { animation: none; transform: translate(-50%, -50%) rotate(-32deg); }
+}
+
+/* Linear Magic Border (conic-gradient cahaya berputar mulus mengelilingi kartu gelap tipis) */
+@keyframes seMagicSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.se-magic-border {
+  --magic-r: 14px;
+  --magic-bw: 1.5px;
+  --magic-dur: 5.5s;
+  --magic-delay: 0s;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--magic-r);
+  padding: var(--magic-bw);
+  background: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 28px -18px rgba(2, 6, 23, 0.72);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.se-magic-border::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(165%, 440px);
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 210deg,
+    rgba(56, 189, 248, 0.24) 246deg,
+    #38bdf8 280deg,
+    #818cf8 308deg,
+    #c084fc 330deg,
+    rgba(255, 255, 255, 0.92) 344deg,
+    rgba(125, 211, 252, 0.3) 354deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: seMagicSpin var(--magic-dur) linear infinite;
+  animation-delay: var(--magic-delay);
+  pointer-events: none;
+  z-index: 0;
+}
+.se-magic-border:hover {
+  box-shadow: 0 16px 34px -16px rgba(56, 189, 248, 0.34);
+}
+.se-magic-border--banner {
+  --magic-r: 16px;
+  --magic-dur: 7.5s;
+  margin-bottom: 14px;
+}
+.se-magic-border--banner::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 35deg,
+    rgba(56, 189, 248, 0.24) 65deg,
+    #38bdf8 95deg,
+    #818cf8 122deg,
+    rgba(255, 255, 255, 0.85) 142deg,
+    transparent 165deg 215deg,
+    rgba(192, 132, 252, 0.26) 245deg,
+    #c084fc 278deg,
+    #38bdf8 308deg,
+    rgba(255, 255, 255, 0.85) 330deg,
+    transparent 360deg
+  );
+}
+.th-hero--in-magic {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0;
+  border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border-radius: calc(var(--magic-r) - var(--magic-bw));
+}
+.se-magic-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.se-magic-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: calc(var(--magic-r) - var(--magic-bw));
+  background: linear-gradient(155deg, #0f172a 0%, #090e1c 58%, #070b14 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 11px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.se-feat-card:hover {
+  transform: translateY(-1px);
+}
+.se-feat-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #7dd3fc;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.22));
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.se-feat-card:hover .se-feat-ico {
+  color: #e0f2fe;
+  border-color: rgba(125, 211, 252, 0.5);
+}
+.se-feat-body { min-width: 0; flex: 1; }
+.se-feat-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f8fafc;
+}
+.se-feat-desc {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #94a3b8;
+}
+
+/* Tipografi Gradient Text Effect (background-clip: text + animasi multi-warna lembut) */
+@keyframes seGradFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.se-grad-text {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.02em 0 0.06em;
+  background-image: var(--se-grad-bg, linear-gradient(120deg, #1e3a8a 0%, #2563eb 24%, #0284c7 48%, #7c3aed 72%, #0d9488 90%, #1e3a8a 100%));
+  background-size: 260% 260%;
+  background-position: 0% 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: seGradFlow 9s ease-in-out infinite;
+  will-change: background-position;
+}
+.se-grad-text--hero {
+  --se-grad-bg: linear-gradient(120deg, #ffffff 0%, #38bdf8 22%, #818cf8 46%, #c084fc 68%, #2dd4bf 88%, #ffffff 100%);
+  filter: drop-shadow(0 6px 24px rgba(56, 189, 248, 0.22));
+}
+.se-grad-text--surface {
+  --se-grad-bg: linear-gradient(120deg, #1e3a8a 0%, #2563eb 22%, #0284c7 46%, #7c3aed 70%, #0d9488 88%, #1e3a8a 100%);
+}
+[data-theme="dark"] .se-grad-text--surface {
+  --se-grad-bg: linear-gradient(120deg, #f8fafc 0%, #38bdf8 24%, #818cf8 48%, #c084fc 72%, #2dd4bf 90%, #f8fafc 100%);
+  filter: drop-shadow(0 4px 16px rgba(56, 189, 248, 0.18));
+}
+.se-grad-title {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.se-grad-text::selection {
+  -webkit-text-fill-color: #ffffff;
+  background: rgba(56, 189, 248, 0.35);
+}
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .se-grad-text { background: none; color: #1d4ed8; -webkit-text-fill-color: currentColor; animation: none; filter: none; }
+  .se-grad-text--hero, [data-theme="dark"] .se-grad-text--surface { color: #38bdf8; }
 }
 
 /* Print Area */
@@ -1964,6 +2146,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 @media print {
   html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; margin: 0 !important; background: #fff !important; }
   body > *:not(#print-area) { display: none !important; }
+  .se-grad-text { background: none !important; color: #000 !important; -webkit-text-fill-color: #000 !important; filter: none !important; animation: none !important; }
+  .se-magic-border::before { display: none !important; animation: none !important; }
   #wa-cta-root, .hdr-portals { display: none !important; }
   #print-area { display: block !important; position: static !important; overflow: visible !important; height: auto !important; max-height: none !important; width: 100% !important; color: #000; background: #fff; padding-bottom: 20px; }
   #print-area .se-doc-footer {
@@ -3173,6 +3357,27 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   }
 
   /**
+   * Komponen Kartu Gelap Tipis dengan efek Linear Magic Border (lapisan conic-gradient berputar mulus).
+   */
+  function magicCard(opts) {
+    opts = opts || {};
+    var idx = Number(opts.index) || 0;
+    var delay = opts.delay !== undefined ? String(opts.delay) : ((-idx * 1.35).toFixed(2) + 's');
+    var durAttr = opts.duration ? ('--magic-dur:' + esc(opts.duration) + ';') : '';
+    var radiusAttr = opts.radius ? ('--magic-r:' + esc(opts.radius) + ';') : '';
+    var iconName = opts.icon || 'circle-check';
+    return '<div class="se-magic-border se-feat-card' + (opts.className ? ' ' + esc(opts.className) : '') + '" style="--magic-delay:' + esc(delay) + ';' + durAttr + radiusAttr + '">' +
+      '<div class="se-magic-inner">' +
+        '<div class="se-feat-ico" aria-hidden="true">' + ico(iconName, 16) + '</div>' +
+        '<div class="se-feat-body">' +
+          '<div class="se-feat-title">' + esc(opts.title || '') + '</div>' +
+          (opts.desc ? '<div class="se-feat-desc">' + esc(opts.desc) + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /**
    * Komponen Hero Banner gelap modern dengan pendar cahaya pojok kanan atas,
    * headline mengetik bergantian otomatis via JavaScript, dan kursor ketik berkedip.
    */
@@ -3193,8 +3398,10 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     var brandTitle = opts.brandTitle || '';
     var brandCredit = opts.brandCredit || '';
     var checklist = Array.isArray(opts.checklist) ? opts.checklist : [];
+    var featureCards = Array.isArray(opts.featureCards) ? opts.featureCards : [];
     var pills = Array.isArray(opts.pills) ? opts.pills : phrases;
-    var variantCls = (opts.variant === 'login' ? ' th-hero--login' : ' th-hero--dash') + (opts.compact ? ' is-compact' : '');
+    var useMagicBanner = !!(opts.magicBorder && opts.variant !== 'login');
+    var variantCls = (opts.variant === 'login' ? ' th-hero--login' : ' th-hero--dash') + (opts.compact ? ' is-compact' : '') + (useMagicBanner ? ' th-hero--in-magic' : '');
     var actionsHtml = (Array.isArray(opts.actions) && opts.actions.length)
       ? '<div class="th-actions">' + opts.actions.map(function (a) {
         var cls = a.primary ? 'btn btn-p sm' : (a.sky ? 'btn btn-sky sm' : 'btn sm th-btn-ghost');
@@ -3203,10 +3410,22 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       }).join('') + '</div>'
       : '';
 
+    var rawBrandTitle = brandTitle ? String(brandTitle) : '';
+    var brandTitleHtml = rawBrandTitle;
+    if (rawBrandTitle && opts.gradientTitle) {
+      var subIdx = rawBrandTitle.indexOf('<span');
+      if (subIdx > 0) {
+        brandTitleHtml = '<span class="se-grad-text se-grad-text--hero">' + rawBrandTitle.slice(0, subIdx) + '</span>' +
+          rawBrandTitle.slice(subIdx).replace(/^<span(?![^>]*class=)/i, '<span class="th-brand-sub"');
+      } else if (rawBrandTitle.indexOf('se-grad-text') === -1) {
+        brandTitleHtml = '<span class="se-grad-text se-grad-text--hero">' + rawBrandTitle + '</span>';
+      }
+    }
+
     var brandHtml = (brandImg || brandTitle)
       ? '<div class="th-brand">' +
         (brandImg ? '<img src="' + esc(brandImg) + '" alt="Logo Sekolah" class="th-brand-img">' : '') +
-        (brandTitle ? '<div><h1 class="th-brand-title">' + brandTitle + '</h1>' + (brandCredit ? '<div class="th-brand-credit">' + esc(brandCredit) + '</div>' : '') + '</div>' : '') +
+        (brandTitle ? '<div><h1 class="th-brand-title">' + brandTitleHtml + '</h1>' + (brandCredit ? '<div class="th-brand-credit">' + esc(brandCredit) + '</div>' : '') + '</div>' : '') +
         '</div>'
       : '';
 
@@ -3217,13 +3436,23 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       }).join('') + '</div>'
       : '';
 
-    var checkHtml = checklist.length
-      ? '<div class="th-checklist">' + checklist.map(function (t) {
-        return '<div class="th-check-row">' + ico('circle-check', 16) + '<span>' + esc(t) + '</span></div>';
+    var checkHtml = featureCards.length
+      ? '<div class="se-magic-grid">' + featureCards.map(function (fc, idx) {
+        return magicCard({
+          index: idx,
+          icon: fc.icon || 'circle-check',
+          title: fc.title || '',
+          desc: fc.desc || '',
+          duration: fc.duration
+        });
       }).join('') + '</div>'
-      : '';
+      : (checklist.length
+        ? '<div class="th-checklist">' + checklist.map(function (t) {
+          return '<div class="th-check-row">' + ico('circle-check', 16) + '<span>' + esc(t) + '</span></div>';
+        }).join('') + '</div>'
+        : '');
 
-    container.innerHTML =
+    var sectionHtml =
       '<section class="th-hero' + variantCls + '" aria-label="Sorotan Fitur Utama">' +
         '<div class="th-hero-glow" aria-hidden="true"></div>' +
         '<div class="th-hero-glow2" aria-hidden="true"></div>' +
@@ -3241,6 +3470,10 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
           checkHtml +
         '</div>' +
       '</section>';
+
+    container.innerHTML = useMagicBanner
+      ? '<div class="se-magic-border se-magic-border--banner">' + sectionHtml + '</div>'
+      : sectionHtml;
 
     hydrateIcons(container);
 
@@ -3364,6 +3597,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     calendarGrid1M: calendarGrid1M,
     defaultPartners: defaultPartners,
     logoSlider: logoSlider,
+    magicCard: magicCard,
     typingHeroBanner: typingHeroBanner,
     mountWhatsAppCta: mountWhatsAppCta,
     setWhatsAppVisible: setWhatsAppVisible
@@ -8918,6 +9152,7 @@ VIEWS.dashboard = function () {
         : ['Koreksi LJK OMR Cerdas via Kamera 100% Offline', 'Jurnal Mengajar Harian, Presensi & Buku Nilai Terpadu', 'AI Generator Soal TKA/HOTS & Perangkat Ajar', 'CBT Online Anti-Cheat, Proktor & Analisis Butir Soal', 'Cetak Rapor, Leger, Label & Tanda Terima Otomatis'];
       var heroCtrl = global.SEUi.typingHeroBanner(dashHeroEl, {
         variant: 'dash',
+        magicBorder: true,
         eyebrow: (S.boot.school.school_name || 'SMP Negeri 1 Gondang') + (perLbl ? ' · ' + perLbl : ''),
         prefix: 'Fitur Unggulan:',
         phrases: heroPhrases,
@@ -14375,10 +14610,6 @@ function finish(r) {
     var hasSrv = API.hasServer();
     var gasUrl = API.getGasUrl();
 
-    var features = stu
-      ? ['Masuk memakai username & password kartu peserta', 'Token ujian diberikan pengawas ruang', 'Jawaban tersimpan otomatis meski koneksi putus sesaat', 'Dapat diinstal di HP, Tablet, Laptop & iOS']
-      : ['Koreksi LJK OMR via kamera / galeri 100% offline', 'Administrasi Guru, Jurnal, Presensi, Jadwal & Leger', 'AI Generator Soal TKA/HOTS & Perangkat Ajar Gemini', 'CBT Online anti-cheat, Proktor & Analisis Psikometri'];
-
     var loginPhrases = stu
       ? ['Portal Ujian Online (CBT) Aman & Cepat', 'Simpan Jawaban Otomatis Meski Sinyal Terputus', 'Tersedia di HP Android, iPhone, Tablet & Laptop']
       : ['Koreksi LJK OMR Cerdas via Kamera 100% Offline', 'Jurnal Mengajar Harian, Presensi & Buku Nilai Terpadu', 'AI Generator Soal TKA/HOTS & Perangkat Ajar', 'CBT Online Anti-Cheat, Proktor & Analisis Butir'];
@@ -14386,12 +14617,12 @@ function finish(r) {
     root.innerHTML =
       '<div class="loginwrap">' +
       '<div class="lhero" id="lg-hero" style="padding:0"></div>' +
-      '<div style="display:grid;place-items:center;padding:24px 16px">' +
-      '<div style="width:100%;max-width:420px">' +
+      '<div style="display:grid;place-items:center;padding:24px 16px;min-width:0">' +
+      '<div style="width:100%;max-width:420px;min-width:0">' +
       '<div style="text-align:center;margin-bottom:16px">' +
       '<img src="assets/logo-sekolah.png" alt="Logo" style="display:block;margin:0 auto 10px;height:82px;width:auto;object-fit:contain">' +
       '<div style="font-size:11.5px;font-weight:700;color:var(--p);letter-spacing:.08em">' + (stu ? 'PORTAL UJIAN ONLINE (CBT)' : 'APLIKASI SEKOLAH TERPADU') + '</div>' +
-      '<h2 id="lg-sch" style="font-size:20px;font-weight:800;margin-top:4px">26. SmartEdu One</h2>' +
+      '<h2 id="lg-sch" class="se-grad-text se-grad-text--surface se-grad-title">26. SmartEdu One</h2>' +
       '<div class="hdr-credit" style="margin-top:3px">' + APP_CREDIT + '</div>' +
       '<div id="lg-srv-st" class="hint">' + (hasSrv ? (navigator.onLine ? 'Terhubung ke Server Google Apps Script' : 'Offline — gunakan Mode LJK Offline atau tunggu sinyal') : 'Belum terhubung ke Server GAS (Mode Offline LJK tersedia)') + '</div>' +
       '</div>' +
@@ -14492,10 +14723,25 @@ function finish(r) {
       setTimeout(doLogin, 250);
     }
     ensureWaCta(!stu);
+    var featureCards = stu
+      ? [
+          { icon: 'id-card', title: 'Kartu Ujian Resmi', desc: 'Masuk memakai username & password kartu peserta' },
+          { icon: 'key', title: 'Token Ruang Pengawas', desc: 'Akses ujian terverifikasi oleh pengawas ruang' },
+          { icon: 'cloud-check', title: 'Simpan Jawaban Otomatis', desc: 'Progres aman tersimpan walau sinyal terputus' },
+          { icon: 'smartphone', title: 'Multi-Perangkat PWA', desc: 'Nyaman di HP Android, iPhone, Tablet & Laptop' }
+        ]
+      : [
+          { icon: 'camera', title: 'Koreksi LJK OMR Cerdas', desc: 'Scan lembar jawab via kamera/galeri 100% offline' },
+          { icon: 'book-open', title: 'Administrasi Guru Lengkap', desc: 'Jurnal, presensi, jadwal, buku nilai & leger rapor' },
+          { icon: 'wand-magic-sparkles', title: 'AI Generator & Perangkat', desc: 'Susun modul ajar & bank soal TKA/HOTS cepat' },
+          { icon: 'shield-halved', title: 'CBT & Analisis Psikometri', desc: 'Ujian anti-cheat, proktor & analisis butir soal' }
+        ];
+
     var lgHeroEl = document.getElementById('lg-hero');
     if (lgHeroEl && UI.typingHeroBanner) {
       loginHeroCtrl = UI.typingHeroBanner(lgHeroEl, {
         variant: 'login',
+        gradientTitle: true,
         brandImg: 'assets/logo-sekolah.png',
         brandTitle: '26. SmartEdu One<span>Platform Sekolah &amp; Evaluasi Terpadu</span>',
         brandCredit: APP_CREDIT,
@@ -14504,7 +14750,7 @@ function finish(r) {
         subtitle: stu
           ? 'Masuk dengan username & password dari Kartu Peserta untuk mengerjakan asesmen CBT secara tertib dan responsif.'
           : 'Satu aplikasi untuk administrasi guru harian, koreksi LJK OMR berbasis kamera, asesmen CBT, hingga laporan sekolah siap cetak.',
-        checklist: features,
+        featureCards: featureCards,
         showPills: false
       });
     }
