@@ -360,13 +360,18 @@ table.tb {
 }
 .app-scroll {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   -webkit-overflow-scrolling: touch;
 }
 #content {
   flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 18px 20px 20px;
 }
 .hdr-credit {
@@ -1707,6 +1712,253 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   .ttd-preview-sheet .ttd-page, .ttd-preview-sheet .ttd-prev-ft { min-width: 680px; }
 }
 
+/* Hero Banner Gelap Modern + Typing Text Effect + Pendar Pojok Kanan Atas */
+.th-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, #070b14 0%, #0f172a 55%, #172554 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 18px 40px -20px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.th-hero--dash {
+  margin-bottom: 14px;
+  padding: 20px 24px;
+}
+.th-hero--login {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  padding: 42px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+}
+.th-hero-glow {
+  position: absolute;
+  top: -115px;
+  right: -85px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(99, 102, 241, 0.26) 38%, rgba(15, 23, 42, 0) 72%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 0;
+}
+.th-hero-glow2 {
+  position: absolute;
+  top: -36px;
+  right: 22px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(165, 180, 252, 0.28) 0%, rgba(56, 189, 248, 0.12) 45%, rgba(15, 23, 42, 0) 74%);
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 0;
+}
+.th-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(circle at 92% 10%, #000 0%, rgba(0, 0, 0, 0.35) 38%, transparent 68%);
+  mask-image: radial-gradient(circle at 92% 10%, #000 0%, rgba(0, 0, 0, 0.35) 38%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+.th-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+.th-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.th-brand-img {
+  height: 74px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+}
+.th-brand-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fff;
+}
+.th-brand-title span {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+.th-brand-credit {
+  color: #7dd3fc;
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.th-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  margin-bottom: 10px;
+}
+.th-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+}
+.th-headline {
+  margin: 0;
+  font-size: clamp(19px, 2.35vw, 27px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  min-height: 2.65em;
+}
+.th-prefix {
+  color: #93c5fd;
+  font-weight: 700;
+}
+.th-text {
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(56, 189, 248, 0.22);
+}
+.th-caret {
+  display: inline-block;
+  width: 2.5px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.14em;
+  border-radius: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+  animation: thCaretBlink 0.9s steps(2, start) infinite;
+}
+.th-caret.is-typing {
+  animation: none;
+  opacity: 1;
+}
+@keyframes thCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.th-sub {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 68ch;
+}
+.th-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.th-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.55);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.th-pill:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #ffffff;
+}
+.th-pill.is-active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+}
+.th-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+}
+.th-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.th-btn-ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+  color: #f8fafc !important;
+}
+.th-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(226, 232, 240, 0.55) !important;
+}
+.th-checklist {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  color: #e2e8f0;
+}
+.th-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.th-check-row svg {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .th-hero--dash { padding: 14px 14px; border-radius: 14px; }
+  .th-prefix { display: block; font-size: 11.5px; margin-bottom: 2px; }
+  .th-headline { font-size: 16.5px; min-height: 3.1em; }
+  .th-sub { font-size: 12px; }
+  .th-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .th-pills::-webkit-scrollbar { display: none; }
+  .th-pill { white-space: nowrap; flex-shrink: 0; font-size: 11px; padding: 4px 9px; }
+  .th-actions { gap: 6px; margin-top: 10px; }
+  .th-actions .btn { padding: 6px 10px; font-size: 12px; }
+  .th-hero-glow { width: 240px; height: 240px; top: -80px; right: -70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-caret { animation: thCaretBlink 1.15s steps(2, start) infinite; }
+}
+
 /* Print Area */
 #print-area { display: none; }
 @media print {
@@ -2920,6 +3172,174 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     pdf.text(printStamp(opts.date), pw - m, y, { align: 'right' });
   }
 
+  /**
+   * Komponen Hero Banner gelap modern dengan pendar cahaya pojok kanan atas,
+   * headline mengetik bergantian otomatis via JavaScript, dan kursor ketik berkedip.
+   */
+  function typingHeroBanner(container, opts) {
+    if (!container) return null;
+    opts = opts || {};
+    var phrases = (Array.isArray(opts.phrases) && opts.phrases.length) ? opts.phrases : [
+      'Koreksi LJK OMR via Kamera 100% Offline',
+      'Jurnal Mengajar, Presensi & Buku Nilai Terpadu',
+      'AI Generator Soal TKA/HOTS & Perangkat Ajar',
+      'CBT Online Anti-Cheat, Proktor & Analisis Butir',
+      'Cetak Rapor, Leger, Label & Tanda Terima Otomatis'
+    ];
+    var eyebrow = opts.eyebrow !== undefined ? opts.eyebrow : '26. SMARTEDU ONE · PLATFORM TERPADU';
+    var prefix = opts.prefix !== undefined ? opts.prefix : '';
+    var subtitle = opts.subtitle !== undefined ? opts.subtitle : 'Satu ruang kerja terpadu untuk administrasi guru, evaluasi CBT/LJK otomatis, hingga laporan sekolah siap cetak.';
+    var brandImg = opts.brandImg || '';
+    var brandTitle = opts.brandTitle || '';
+    var brandCredit = opts.brandCredit || '';
+    var checklist = Array.isArray(opts.checklist) ? opts.checklist : [];
+    var pills = Array.isArray(opts.pills) ? opts.pills : phrases;
+    var variantCls = (opts.variant === 'login' ? ' th-hero--login' : ' th-hero--dash') + (opts.compact ? ' is-compact' : '');
+    var actionsHtml = (Array.isArray(opts.actions) && opts.actions.length)
+      ? '<div class="th-actions">' + opts.actions.map(function (a) {
+        var cls = a.primary ? 'btn btn-p sm' : (a.sky ? 'btn btn-sky sm' : 'btn sm th-btn-ghost');
+        var attr = a.go ? (' data-go="' + esc(a.go) + '"') : '';
+        return '<button type="button" class="' + cls + '"' + attr + (a.id ? ' id="' + esc(a.id) + '"' : '') + '>' + (a.icon ? ico(a.icon, 14) + ' ' : '') + esc(a.label) + '</button>';
+      }).join('') + '</div>'
+      : '';
+
+    var brandHtml = (brandImg || brandTitle)
+      ? '<div class="th-brand">' +
+        (brandImg ? '<img src="' + esc(brandImg) + '" alt="Logo Sekolah" class="th-brand-img">' : '') +
+        (brandTitle ? '<div><h1 class="th-brand-title">' + brandTitle + '</h1>' + (brandCredit ? '<div class="th-brand-credit">' + esc(brandCredit) + '</div>' : '') + '</div>' : '') +
+        '</div>'
+      : '';
+
+    var pillsHtml = (opts.showPills !== false && pills.length > 1)
+      ? '<div class="th-pills" role="tablist" aria-label="Pilih sorotan fitur">' + pills.map(function (lb, idx) {
+        var shortTxt = String(lb).length > 34 ? String(lb).slice(0, 32).trim() + '…' : String(lb);
+        return '<button type="button" class="th-pill' + (idx === 0 ? ' is-active' : '') + '" data-th-idx="' + idx + '" title="' + esc(lb) + '"><span class="th-pill-dot" aria-hidden="true"></span><span>' + esc(shortTxt) + '</span></button>';
+      }).join('') + '</div>'
+      : '';
+
+    var checkHtml = checklist.length
+      ? '<div class="th-checklist">' + checklist.map(function (t) {
+        return '<div class="th-check-row">' + ico('circle-check', 16) + '<span>' + esc(t) + '</span></div>';
+      }).join('') + '</div>'
+      : '';
+
+    container.innerHTML =
+      '<section class="th-hero' + variantCls + '" aria-label="Sorotan Fitur Utama">' +
+        '<div class="th-hero-glow" aria-hidden="true"></div>' +
+        '<div class="th-hero-glow2" aria-hidden="true"></div>' +
+        '<div class="th-hero-grid" aria-hidden="true"></div>' +
+        '<div class="th-hero-inner">' +
+          brandHtml +
+          (eyebrow ? '<div class="th-eyebrow"><span class="th-live-dot" aria-hidden="true"></span><span>' + esc(eyebrow) + '</span></div>' : '') +
+          '<h2 class="th-headline">' +
+            (prefix ? '<span class="th-prefix">' + esc(prefix) + ' </span>' : '') +
+            '<span class="th-typing-wrap"><span class="th-text" aria-live="polite"></span><span class="th-caret" aria-hidden="true"></span></span>' +
+          '</h2>' +
+          (subtitle ? '<p class="th-sub">' + esc(subtitle) + '</p>' : '') +
+          pillsHtml +
+          actionsHtml +
+          checkHtml +
+        '</div>' +
+      '</section>';
+
+    hydrateIcons(container);
+
+    var textEl = container.querySelector('.th-text');
+    var caretEl = container.querySelector('.th-caret');
+    var pillEls = Array.prototype.slice.call(container.querySelectorAll('.th-pill'));
+    var reduced = false;
+    try { reduced = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    var typeMs = Number(opts.typeMs) || (reduced ? 62 : 44);
+    var deleteMs = Number(opts.deleteMs) || (reduced ? 30 : 22);
+    var holdMs = Number(opts.holdMs) || 2200;
+    var pauseBetweenMs = Number(opts.pauseBetweenMs) || 280;
+
+    var pIdx = 0, cIdx = 0, deleting = false, timer = null, destroyed = false;
+
+    function syncPills() {
+      for (var i = 0; i < pillEls.length; i++) {
+        pillEls[i].classList.toggle('is-active', i === pIdx);
+      }
+    }
+
+    function stop() {
+      destroyed = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+
+    function schedule(fn, delay) {
+      if (destroyed) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        timer = null;
+        if (destroyed || !container.isConnected) { stop(); return; }
+        fn();
+      }, delay);
+    }
+
+    function renderStep() {
+      if (destroyed || !textEl) return;
+      var full = String(phrases[pIdx] || '');
+
+      if (!deleting) {
+        cIdx++;
+        textEl.textContent = full.slice(0, cIdx);
+        if (caretEl) caretEl.classList.toggle('is-typing', cIdx < full.length);
+        syncPills();
+        if (cIdx >= full.length) {
+          deleting = true;
+          schedule(renderStep, holdMs);
+        } else {
+          schedule(renderStep, typeMs);
+        }
+      } else {
+        cIdx--;
+        textEl.textContent = full.slice(0, Math.max(0, cIdx));
+        if (caretEl) caretEl.classList.add('is-typing');
+        if (cIdx <= 0) {
+          deleting = false;
+          cIdx = 0;
+          pIdx = (pIdx + 1) % phrases.length;
+          syncPills();
+          schedule(renderStep, pauseBetweenMs);
+        } else {
+          schedule(renderStep, deleteMs);
+        }
+      }
+    }
+
+    function jumpTo(idx) {
+      if (destroyed) return;
+      pIdx = ((Number(idx) || 0) % phrases.length + phrases.length) % phrases.length;
+      cIdx = 0;
+      deleting = false;
+      syncPills();
+      if (timer) { clearTimeout(timer); timer = null; }
+      renderStep();
+    }
+
+    for (var k = 0; k < pillEls.length; k++) {
+      pillEls[k].onclick = function (ev) {
+        var idx = Number(ev.currentTarget.getAttribute('data-th-idx'));
+        if (!isNaN(idx)) jumpTo(idx);
+      };
+    }
+
+    if (opts.actions && typeof opts.onAction === 'function') {
+      container.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-go]');
+        if (btn) opts.onAction(btn.getAttribute('data-go'), btn);
+      });
+    }
+
+    // Mulai ketik segera dari karakter pertama (awal tampil teks ringkas agar tidak kosong sebelum ketik pertama)
+    if (textEl) textEl.textContent = '';
+    syncPills();
+    renderStep();
+
+    return { destroy: stop, jumpTo: jumpTo };
+  }
+
   global.SEUi = {
     ico: ico,
     hydrateIcons: hydrateIcons,
@@ -2944,6 +3364,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     calendarGrid1M: calendarGrid1M,
     defaultPartners: defaultPartners,
     logoSlider: logoSlider,
+    typingHeroBanner: typingHeroBanner,
     mountWhatsAppCta: mountWhatsAppCta,
     setWhatsAppVisible: setWhatsAppVisible
   };
@@ -7494,7 +7915,7 @@ function resolvePrintMedia(html) {
 /* ====================================================================
    1. STATE & UTILITAS
    ==================================================================== */
-var S = { token: null, user: null, boot: null, view: null, timers: [], charts: [], sel: {}, viewPeriod: null };
+var S = { token: null, user: null, boot: null, view: null, timers: [], charts: [], cleanups: [], sel: {}, viewPeriod: null };
 var LS = (function () { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch (e) { var m = {}; return { getItem: function (k) { return m[k] || null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; } })();
 var SS_MEM = (function () { try { sessionStorage.setItem('_t', '1'); sessionStorage.removeItem('_t'); return sessionStorage; } catch (e) { return { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} }; } })();
 var DEVICE = LS.getItem('se_dev') || (function () { var d = 'D' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); LS.setItem('se_dev', d); return d; })();
@@ -8276,7 +8697,8 @@ function mkChart(id, cfg) {
   }
   var c = new Chart(cv, cfg); S.charts.push(c); return c;
 }
-function clearView() { S.timers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); S.timers = []; S.charts.forEach(function (c) { try { c.destroy(); } catch (e) {} }); S.charts = []; }
+function clearView() { S.timers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); S.timers = []; (S.cleanups || []).forEach(function (fn) { try { fn(); } catch (e) {} }); S.cleanups = []; S.charts.forEach(function (c) { try { c.destroy(); } catch (e) {} }); S.charts = []; }
+function onCleanup(fn) { if (typeof fn === 'function') S.cleanups.push(fn); }
 function every(fn, ms) { var t = setInterval(fn, ms); S.timers.push(t); return t; }
 function tbl(cols, rows, o) {
   o = o || {};
@@ -8479,12 +8901,37 @@ VIEWS.dashboard = function () {
     var recentCard = '<div class="card" style="margin-bottom:0"><h3>Jurnal Terbaru</h3>' + (d.recent.length ? d.recent.map(function (j) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd)"><b>' + esc(j.topic) + '</b><div class="hint" style="margin:2px 0 0">' + fmtDate(j.date) + ' • ' + esc(j.cls || '') + ' • ' + esc(j.subject || '') + '</div></div>'; }).join('') : '<div class="empty">Belum ada jurnal bulan ini.</div>') + '</div>';
     var upcomingCard = '<div class="card" style="margin-bottom:0"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div>';
     c.innerHTML = pageHead('Selamat datang, ' + esc(S.boot.name), 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
+      '<div id="dash-hero-banner"></div>' +
       '<div class="kpi-grid">' + cards.map(function (x) { return '<div class="sc"><div class="ic" style="background:' + x[3] + '"><i class="fa-solid fa-' + x[2] + '"></i></div><div><b>' + x[1] + '</b><span>' + x[0] + (x[4] || '') + '</span></div></div>'; }).join('') + '</div>' +
       '<div id="dash-ann-box"></div>' +
       recapHtml +
       '<div class="grid2"><div class="card"><h3>Kehadiran Siswa Bulan Ini</h3><div style="height:240px;margin-top:8px"><canvas id="ch1"></canvas></div></div><div class="card"><h3>Jurnal Mengajar per Hari</h3><div style="height:240px;margin-top:8px"><canvas id="ch2"></canvas></div></div></div>' +
       '<div class="grid2" style="margin-top:12px;align-items:start"><div id="dash-cal1m"></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
       partnerHtml;
+    var dashHeroEl = $('#dash-hero-banner', c);
+    if (dashHeroEl && global.SEUi && global.SEUi.typingHeroBanner) {
+      var perLbl = (S.boot.period && S.boot.period.semester) ? (S.boot.period.semester + ' ' + (S.boot.period.academic_year || '')) : '';
+      var heroPhrases = ro
+        ? (sup
+          ? ['Pemantauan Kelengkapan Jurnal & Kehadiran Siswa', 'Supervisi Rekap Koreksi LJK & Capaian KKTP', 'Pantau Leger, Rapor & Perangkat Ajar Guru', 'Arsip Multi-Periode Semester & Tahun Pelajaran']
+          : ['Riwayat Jurnal Mengajar & Rekap Presensi Arsip', 'Buku Nilai Kurikulum Merdeka & Capaian Kompetensi', 'Pratinjau Rapor, Leger, Label & Tanda Terima'])
+        : ['Koreksi LJK OMR Cerdas via Kamera 100% Offline', 'Jurnal Mengajar Harian, Presensi & Buku Nilai Terpadu', 'AI Generator Soal TKA/HOTS & Perangkat Ajar', 'CBT Online Anti-Cheat, Proktor & Analisis Butir Soal', 'Cetak Rapor, Leger, Label & Tanda Terima Otomatis'];
+      var heroCtrl = global.SEUi.typingHeroBanner(dashHeroEl, {
+        variant: 'dash',
+        eyebrow: (S.boot.school.school_name || 'SMP Negeri 1 Gondang') + (perLbl ? ' · ' + perLbl : ''),
+        prefix: 'Fitur Unggulan:',
+        phrases: heroPhrases,
+        subtitle: ro
+          ? 'Pantau seluruh rekap administrasi, evaluasi belajar, serta arsip data lintas semester dalam satu dasbor terstruktur.'
+          : 'Kelola administrasi mengajar harian, pindai LJK otomatis, dan terbitkan laporan PDF/Excel resmi lebih cepat.',
+        actions: ro
+          ? (sup
+            ? [{ label: 'Pemantauan Sekolah', go: 'pemantauan', icon: 'user-check', primary: true }, { label: 'Rekap LJK Sekolah', go: 'ljk-kepsek', icon: 'camera' }]
+            : [{ label: 'Riwayat Jurnal', go: 'journal', icon: 'book-open', primary: true }, { label: 'Buku Nilai', go: 'grades', icon: 'table-cells' }])
+          : [{ label: 'Mulai Pindai LJK', go: 'ljk-scan', icon: 'camera', sky: true }, { label: 'Isi Jurnal', go: 'journal', icon: 'book-open' }, { label: 'Perangkat Ajar AI', go: 'plans', icon: 'wand-magic-sparkles' }]
+      });
+      if (heroCtrl && heroCtrl.destroy) onCleanup(heroCtrl.destroy);
+    }
     var calCtrl = null;
     function drawDashAnn(evList) {
       var box = $('#dash-ann-box', c);
@@ -13822,10 +14269,11 @@ function finish(r) {
 
   /* Preload app.css teks untuk generator PDF / cetak iframe offline */
   if (!global.__APP_CSS_TEXT && /^https?:/.test(global.location.protocol)) {
-    fetch('src/app.css?v=2.3.12').then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+    fetch('src/app.css?v=2.3.13').then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
       if (txt) global.__APP_CSS_TEXT = txt;
     }).catch(function () {});
   }
+  var loginHeroCtrl = null;
 
   var NAV = [
     {
@@ -13921,6 +14369,7 @@ function finish(r) {
 
   function renderLogin() {
     SE.clearView();
+    if (loginHeroCtrl && loginHeroCtrl.destroy) { loginHeroCtrl.destroy(); loginHeroCtrl = null; }
     var root = document.getElementById('root');
     var stu = APP_MODE === 'siswa';
     var hasSrv = API.hasServer();
@@ -13930,19 +14379,13 @@ function finish(r) {
       ? ['Masuk memakai username & password kartu peserta', 'Token ujian diberikan pengawas ruang', 'Jawaban tersimpan otomatis meski koneksi putus sesaat', 'Dapat diinstal di HP, Tablet, Laptop & iOS']
       : ['Koreksi LJK OMR via kamera / galeri 100% offline', 'Administrasi Guru, Jurnal, Presensi, Jadwal & Leger', 'AI Generator Soal TKA/HOTS & Perangkat Ajar Gemini', 'CBT Online anti-cheat, Proktor & Analisis Psikometri'];
 
+    var loginPhrases = stu
+      ? ['Portal Ujian Online (CBT) Aman & Cepat', 'Simpan Jawaban Otomatis Meski Sinyal Terputus', 'Tersedia di HP Android, iPhone, Tablet & Laptop']
+      : ['Koreksi LJK OMR Cerdas via Kamera 100% Offline', 'Jurnal Mengajar Harian, Presensi & Buku Nilai Terpadu', 'AI Generator Soal TKA/HOTS & Perangkat Ajar', 'CBT Online Anti-Cheat, Proktor & Analisis Butir'];
+
     root.innerHTML =
       '<div class="loginwrap">' +
-      '<div class="lhero">' +
-      '<img src="assets/logo-sekolah.png" alt="Logo Sekolah" style="height:108px;width:auto;object-fit:contain;margin-bottom:18px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))">' +
-      '<h1 style="font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#fff">26. SmartEdu One<span style="display:block;font-size:18px;font-weight:600;color:#cbd5e1;margin-top:6px">Platform Sekolah &amp; Evaluasi Terpadu</span></h1>' +
-      '<div style="color:#93c5fd;font-weight:600;margin-top:8px">' + APP_CREDIT + '</div>' +
-      '<p style="margin:14px 0 22px;color:#cbd5e1;font-size:15px;max-width:440px;line-height:1.6">' +
-      (stu ? 'Portal Ujian Online (CBT). Masuk dengan akun peserta Anda.' : 'Platform sekolah terpadu: Koreksi LJK OMR Cerdas + SmartEdu Enterprise dalam satu aplikasi multi-device.') +
-      '</p>' +
-      features.map(function (t) {
-        return '<div style="margin:7px 0;display:flex;align-items:center;gap:10px;color:#e2e8f0">' + UI.ico('circle-check', 16) + '<span>' + t + '</span></div>';
-      }).join('') +
-      '</div>' +
+      '<div class="lhero" id="lg-hero" style="padding:0"></div>' +
       '<div style="display:grid;place-items:center;padding:24px 16px">' +
       '<div style="width:100%;max-width:420px">' +
       '<div style="text-align:center;margin-bottom:16px">' +
@@ -14049,6 +14492,22 @@ function finish(r) {
       setTimeout(doLogin, 250);
     }
     ensureWaCta(!stu);
+    var lgHeroEl = document.getElementById('lg-hero');
+    if (lgHeroEl && UI.typingHeroBanner) {
+      loginHeroCtrl = UI.typingHeroBanner(lgHeroEl, {
+        variant: 'login',
+        brandImg: 'assets/logo-sekolah.png',
+        brandTitle: '26. SmartEdu One<span>Platform Sekolah &amp; Evaluasi Terpadu</span>',
+        brandCredit: APP_CREDIT,
+        eyebrow: stu ? 'PORTAL PESERTA CBT ONLINE' : 'EKOSISTEM SEKOLAH TERPADU',
+        phrases: loginPhrases,
+        subtitle: stu
+          ? 'Masuk dengan username & password dari Kartu Peserta untuk mengerjakan asesmen CBT secara tertib dan responsif.'
+          : 'Satu aplikasi untuk administrasi guru harian, koreksi LJK OMR berbasis kamera, asesmen CBT, hingga laporan sekolah siap cetak.',
+        checklist: features,
+        showPills: false
+      });
+    }
     var lgPartners = document.getElementById('lg-partners');
     if (lgPartners && !stu && UI.logoSlider) {
       lgPartners.innerHTML = UI.logoSlider(null, { compact: true, title: 'Ekosistem & Mitra Pendidikan' });
@@ -14231,6 +14690,7 @@ function finish(r) {
             { id: 'ljk-scan', t: 'Scan LJK', i: 'camera' }
           ]);
 
+    if (loginHeroCtrl && loginHeroCtrl.destroy) { loginHeroCtrl.destroy(); loginHeroCtrl = null; }
     var root = document.getElementById('root');
     root.innerHTML =
       '<div class="app-shell">' +
