@@ -1831,10 +1831,10 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 }
 .th-brand-title {
   margin: 0;
-  font-size: clamp(32px, 3.2vw, 46px);
+  font-size: clamp(36px, 3.7vw, 52px);
   font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
   color: #fff;
 }
 .th-brand-title > .th-brand-sub,
@@ -2005,7 +2005,6 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .th-caret { animation: thCaretBlink 1.15s steps(2, start) infinite; }
-  .se-grad-text { animation: none; background-position: 35% 50%; }
   .se-magic-border::before { animation: none; transform: translate(-50%, -50%) rotate(-32deg); }
   .sc.se-spot-light::after, .se-magic-inner::after { transition: none; }
   .btn.is-pulse { animation: none; }
@@ -2163,41 +2162,58 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   display: inline-block;
   max-width: 100%;
   padding: 0.02em 0 0.06em;
-  background-image: var(--se-grad-bg, linear-gradient(120deg, #1e3a8a 0%, #2563eb 24%, #0284c7 48%, #7c3aed 72%, #0d9488 90%, #1e3a8a 100%));
-  background-size: 260% 260%;
+  background-image: var(--se-grad-bg, linear-gradient(120deg, #1e3a8a 0%, #2563eb 20%, #6366f1 40%, #db2777 58%, #d97706 76%, #0d9488 90%, #1e3a8a 100%));
+  background-size: 220% 220%;
   background-position: 0% 50%;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: seGradFlow 9s ease-in-out infinite;
+  animation: seGradFlow 6.5s ease-in-out infinite;
   will-change: background-position;
 }
 .se-grad-text--hero {
-  --se-grad-bg: linear-gradient(120deg, #ffffff 0%, #38bdf8 22%, #818cf8 46%, #c084fc 68%, #2dd4bf 88%, #ffffff 100%);
-  filter: drop-shadow(0 6px 24px rgba(56, 189, 248, 0.22));
+  --se-grad-bg: linear-gradient(120deg, #f8fafc 0%, #38bdf8 20%, #818cf8 40%, #f472b6 58%, #fbbf24 76%, #2dd4bf 90%, #f8fafc 100%);
+  filter: drop-shadow(0 8px 28px rgba(129, 140, 248, 0.28));
 }
 .se-grad-text--surface {
-  --se-grad-bg: linear-gradient(120deg, #1e3a8a 0%, #2563eb 22%, #0284c7 46%, #7c3aed 70%, #0d9488 88%, #1e3a8a 100%);
+  --se-grad-bg: linear-gradient(120deg, #1e3a8a 0%, #2563eb 20%, #6366f1 40%, #db2777 58%, #d97706 76%, #0d9488 90%, #1e3a8a 100%);
 }
 [data-theme="dark"] .se-grad-text--surface {
-  --se-grad-bg: linear-gradient(120deg, #f8fafc 0%, #38bdf8 24%, #818cf8 48%, #c084fc 72%, #2dd4bf 90%, #f8fafc 100%);
-  filter: drop-shadow(0 4px 16px rgba(56, 189, 248, 0.18));
+  --se-grad-bg: linear-gradient(120deg, #f8fafc 0%, #38bdf8 20%, #818cf8 40%, #f472b6 58%, #fbbf24 76%, #2dd4bf 90%, #f8fafc 100%);
+  filter: drop-shadow(0 6px 20px rgba(56, 189, 248, 0.22));
+}
+.se-grad-text--typing {
+  display: inline;
+  padding: 0;
+  --se-grad-bg: linear-gradient(120deg, #ffffff 0%, #7dd3fc 26%, #c4b5fd 52%, #5eead4 78%, #ffffff 100%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .se-grad-title {
   margin: 4px 0 0;
-  font-size: clamp(26px, 4vw, 34px);
+  font-size: clamp(28px, 4.6vw, 38px);
   font-weight: 900;
-  line-height: 1.12;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.se-grad-title--dash {
+  margin: 0;
+  font-size: clamp(23px, 3.1vw, 31px);
+  font-weight: 900;
+  line-height: 1.15;
   letter-spacing: -0.025em;
 }
 .se-grad-text::selection {
   -webkit-text-fill-color: #ffffff;
   background: rgba(56, 189, 248, 0.35);
 }
+@media (prefers-reduced-motion: reduce) {
+  .se-grad-text { animation-duration: 11s; }
+}
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
   .se-grad-text { background: none; color: #1d4ed8; -webkit-text-fill-color: currentColor; animation: none; filter: none; }
-  .se-grad-text--hero, [data-theme="dark"] .se-grad-text--surface { color: #38bdf8; }
+  .se-grad-text--hero, .se-grad-text--typing, [data-theme="dark"] .se-grad-text--surface { color: #38bdf8; }
 }
 
 /* Print Area */
@@ -3570,7 +3586,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
           (eyebrow ? '<div class="th-eyebrow"><span class="th-live-dot" aria-hidden="true"></span><span>' + esc(eyebrow) + '</span></div>' : '') +
           '<h2 class="th-headline">' +
             (prefix ? '<span class="th-prefix">' + esc(prefix) + ' </span>' : '') +
-            '<span class="th-typing-wrap"><span class="th-text" aria-live="polite"></span><span class="th-caret" aria-hidden="true"></span></span>' +
+            '<span class="th-typing-wrap"><span class="th-text se-grad-text se-grad-text--typing" aria-live="polite"></span><span class="th-caret" aria-hidden="true"></span></span>' +
           '</h2>' +
           (subtitle ? '<p class="th-sub">' + esc(subtitle) + '</p>' : '') +
           pillsHtml +
@@ -9267,7 +9283,7 @@ VIEWS.dashboard = function () {
       : '';
     var recentCard = '<div class="card" style="margin-bottom:0"><h3>Jurnal Terbaru</h3>' + (d.recent.length ? d.recent.map(function (j) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd)"><b>' + esc(j.topic) + '</b><div class="hint" style="margin:2px 0 0">' + fmtDate(j.date) + ' • ' + esc(j.cls || '') + ' • ' + esc(j.subject || '') + '</div></div>'; }).join('') : '<div class="empty">Belum ada jurnal bulan ini.</div>') + '</div>';
     var upcomingCard = '<div class="card" style="margin-bottom:0"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div>';
-    c.innerHTML = pageHead('Selamat datang, ' + esc(S.boot.name), 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
+    c.innerHTML = pageHead('<span class="se-grad-text se-grad-text--surface se-grad-title--dash">Selamat datang, ' + esc(S.boot.name) + '</span>', 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
       '<div id="dash-hero-banner"></div>' +
       '<div class="kpi-grid">' + cards.map(function (x) {
         return '<div class="sc sc-go se-spot-light" role="button" tabindex="0" data-go="' + x[5] + '" title="Buka menu ' + esc(x[0]) + '">' +
