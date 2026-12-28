@@ -1,6 +1,6 @@
 // Service Worker — 26. SmartEdu One
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v46';
+const VERSI = 'smartedu26-v47';
 const ASET = [
   './',
   'index.html',
@@ -8,7 +8,8 @@ const ASET = [
   'assets/icon-192.png',
   'assets/logo-sekolah.png',
   'assets/logo-kab.png',
-  'lib/qrcode.min.js'
+  'lib/qrcode.min.js',
+  'lib/prota-promes-engine.js'
 ];
 
 self.addEventListener('install', function (e) {
