@@ -1,7 +1,7 @@
 {
   "name": "26. SmartEdu One",
-  "version": "49",
-  "swVersion": "smartedu26-v49",
+  "version": "50",
+  "swVersion": "smartedu26-v50",
   "engineVersion": "1.1.0",
   "releasedAt": "2026-12-28",
   "notes": "Sinkron SIM Sekolah Pro v3.30.0: engine Prota/Promes v1.1.0 (ekspor Excel .xlsx ber-rumus =SUM aktif), auto-update version.json checker, dan badge versi di footer."

@@ -9097,9 +9097,19 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
     }
   }
 
+  function canManageResetOrDelete(ctx) {
+    if (ctx && typeof ctx.canResetDelete === 'function') return Boolean(ctx.canResetDelete());
+    var boot = (ctx && ctx.S && ctx.S.boot) || {};
+    var role = String(boot.role || '').trim().toUpperCase();
+    if (role === 'ADMIN' || role === 'KEPSEK' || role === 'KEPALA_SEKOLAH' || role === 'WAKA' || role === 'WAKA_AKADEMIK' || role === 'WAKA_KURIKULUM' || role === 'KURIKULUM') return true;
+    var titleBlob = [boot.jabatan, boot.title, boot.position, boot.roleLabel].join(' ');
+    return /waka\s*(akademik|kurikulum)|wakil\s*kepala|kepala\s*sekolah|kepsek|admin/i.test(titleBlob);
+  }
+
   function render(container, ctx) {
     if (!container) return;
     var ro = ctx && typeof ctx.isRO === 'function' ? ctx.isRO() : false;
+    var canResetDel = canManageResetOrDelete(ctx);
     var scope = ctx && typeof ctx.seScope === 'function' ? ctx.seScope() : 'default';
     var boot = (ctx && ctx.S && ctx.S.boot) || {};
     var sch = boot.school || {};
@@ -9149,7 +9159,7 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
       (ro ? '' : '<button type="button" class="btn btn-p sm" id="bindl_add"><i class="fa-solid fa-plus"></i> Tambah Modul</button>') +
       '<button type="button" class="btn sm" id="bindl_export"><i class="fa-solid fa-download"></i> Ekspor JSON</button>' +
       (ro ? '' : '<button type="button" class="btn sm" id="bindl_import"><i class="fa-solid fa-upload"></i> Impor JSON</button>') +
-      (ro ? '' : '<button type="button" class="btn sm btn-d" id="bindl_reset"><i class="fa-solid fa-rotate"></i> Reset Bawaan</button>') +
+      (canResetDel ? '<button type="button" class="btn sm btn-d" id="bindl_reset" title="Khusus Admin, Kepala Sekolah &amp; Waka Akademik"><i class="fa-solid fa-rotate"></i> Reset Bawaan</button>' : '<span class="badge b-gray">Reset/Hapus: Admin · Kepsek · Waka</span>') +
       '<input type="file" id="bindl_import_file" accept=".json,application/json" style="display:none">' +
       '</div>' +
       '</div>' +
@@ -9214,7 +9224,7 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
             '<button type="button" class="btn btn-p sm" data-bact="preview" data-kode="' + escHtml(d.kodeDokumen) + '"><i class="fa-solid fa-eye"></i> Pratinjau &amp; Cetak</button>' +
             '<button type="button" class="btn sm" data-bact="word" data-kode="' + escHtml(d.kodeDokumen) + '"><i class="fa-solid fa-download"></i> Word (.doc)</button>' +
             (ro ? '' : '<button type="button" class="btn sm" data-bact="edit" data-kode="' + escHtml(d.kodeDokumen) + '"><i class="fa-solid fa-pen"></i> Edit</button>') +
-            (ro ? '' : '<button type="button" class="btn sm btn-d" data-bact="del" data-kode="' + escHtml(d.kodeDokumen) + '"><i class="fa-solid fa-trash"></i> Hapus</button>') +
+            (canResetDel ? '<button type="button" class="btn sm btn-d" data-bact="del" data-kode="' + escHtml(d.kodeDokumen) + '" title="Khusus Admin, Kepala Sekolah &amp; Waka Akademik"><i class="fa-solid fa-trash"></i> Hapus</button>' : '') +
             '</div>' +
             '</div>';
         }
@@ -9659,7 +9669,8 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
         });
       } else if (act === 'edit' && !ro) {
         openEditModal(doc);
-      } else if (act === 'del' && !ro) {
+      } else if (act === 'del') {
+        if (!canResetDel) return ctx.toast('Akses dibatasi: Hapus perangkat hanya untuk Admin, Kepala Sekolah, dan Waka Akademik.', 'err');
         ctx.confirmBox('Hapus perangkat <strong>' + escHtml(doc.judul) + '</strong> (' + escHtml(doc.kodeDokumen) + ') dari daftar?', function () {
           deleteDoc(scope, doc.kodeDokumen);
           ctx.toast('Perangkat dihapus dari daftar aktif.', 'ok');
@@ -9764,6 +9775,7 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
     var rstBtn = container.querySelector('#bindl_reset');
     if (rstBtn) {
       rstBtn.onclick = function () {
+        if (!canResetDel) return ctx.toast('Akses dibatasi: Reset Bawaan hanya untuk Admin, Kepala Sekolah, dan Waka Akademik.', 'err');
         ctx.confirmBox('Kembalikan seluruh Bank Modul BIN pada akun &amp; periode ini ke 33 perangkat bawaan asli?', function () {
           resetScopeOverrides(scope);
           state.page = 1;
@@ -16881,7 +16893,7 @@ function finish(r) {
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v49 • Engine v1.1.0</span></footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v50 • Engine v1.1.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17382,8 +17394,8 @@ function finish(r) {
             .then(function (d) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
-              if (el) el.textContent = 'SW v' + (d.version || '49') + ' • Engine v' + (d.engineVersion || '1.1.0');
-              if (String(d.version || '') !== '49' && typeof window.__seNotifyUpdate === 'function') {
+              if (el) el.textContent = 'SW v' + (d.version || '50') + ' • Engine v' + (d.engineVersion || '1.1.0');
+              if (String(d.version || '') !== '50' && typeof window.__seNotifyUpdate === 'function') {
                 window.__seNotifyUpdate();
               }
             }).catch(function () {});
