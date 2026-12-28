@@ -16881,7 +16881,7 @@ function finish(r) {
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + '</footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v49 • Engine v1.1.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17374,6 +17374,20 @@ function finish(r) {
           });
           r.update();
         }).catch(function () {});
+      }
+      if (typeof fetch === 'function') {
+        setTimeout(function () {
+          fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (!d) return;
+              var el = document.getElementById('se26FooterVer');
+              if (el) el.textContent = 'SW v' + (d.version || '49') + ' • Engine v' + (d.engineVersion || '1.1.0');
+              if (String(d.version || '') !== '49' && typeof window.__seNotifyUpdate === 'function') {
+                window.__seNotifyUpdate();
+              }
+            }).catch(function () {});
+        }, 2500);
       }
     }
   </script>
