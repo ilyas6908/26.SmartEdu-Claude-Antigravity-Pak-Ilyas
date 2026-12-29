@@ -1252,10 +1252,65 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
     animation: none;
     opacity: 1 !important;
   }
+  .topbar-notif-btn.has-notifs svg,
+  .topbar-notif-btn.has-notifs i,
   .hdr-notif-btn.has-notifs svg,
   .hdr-notif-btn.has-notifs i {
     animation: none;
   }
+}
+.wa-notif-box {
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--bd);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.wa-notif-head {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 7px;
+  color: var(--ink);
+}
+.wa-notif-item {
+  border: 1px solid var(--bd);
+  background: var(--surface);
+  border-radius: 9px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+}
+.wa-notif-item:last-child { margin-bottom: 0; }
+.wa-notif-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+.wa-notif-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(13, 148, 136, 0.14);
+  color: #0f766e;
+}
+.wa-notif-tag.is-today { background: rgba(220, 38, 38, 0.16); color: #dc2626; }
+.wa-notif-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.wa-notif-body {
+  font-size: 11.5px;
+  color: var(--mu);
+  line-height: 1.45;
+  margin-top: 2px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 .ann-card {
   border-left: 4px solid #0d9488;
@@ -3626,6 +3681,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       '<button type="button" class="wa-b-close" id="wa-b-close" aria-label="Tutup gelembung sapaan">' + ico('xmark', 16) + '</button>' +
       '</div>' +
       '<div class="wa-b-body">' +
+      '<div id="wa-notif-section" class="wa-notif-box" hidden></div>' +
       '<div class="wa-msg">' +
       '<div><b>Halo Bapak/Ibu!</b> Ada yang bisa kami bantu hari ini?</div>' +
       '<div style="margin-top:4px;color:var(--mu);font-size:12px">Konsultasi akun, sinkronisasi GAS, LJK OMR, maupun CBT tersedia langsung lewat WhatsApp.</div>' +
@@ -13546,6 +13602,33 @@ function refreshAgendaAlerts(showLoginToast) {
       el.title = badgeTitle;
       el.classList.toggle('hidden', dg.badgeCount <= 0);
     });
+    var waNotifSec = document.getElementById('wa-notif-section');
+    if (waNotifSec) {
+      var waItems = []
+        .concat(dg.today || [])
+        .concat(dg.upcoming30 || [])
+        .concat(dg.recentAnn || []);
+      if (!waItems.length) {
+        waNotifSec.hidden = true;
+        waNotifSec.innerHTML = '';
+      } else {
+        waNotifSec.hidden = false;
+        waNotifSec.innerHTML =
+          '<div class="wa-notif-head">Agenda &amp; Pengumuman (' + waItems.length + ')</div>' +
+          waItems.slice(0, 20).map(function (e) {
+            var isTd = e.start_date <= dg.todayKey && (e.end_date || e.start_date) >= dg.todayKey;
+            var meta = calTypeMeta(e.type);
+            return '<div class="wa-notif-item">' +
+              '<div class="wa-notif-meta">' +
+                '<span class="wa-notif-tag' + (isTd ? ' is-today' : '') + '">' + esc(isTd ? 'Hari Ini' : meta[0]) + '</span>' +
+                '<small style="color:var(--mu);font-size:10.5px">' + esc(calFmtRange(e)) + '</small>' +
+              '</div>' +
+              '<div class="wa-notif-title">' + esc(e.title) + '</div>' +
+              (e.notes ? '<div class="wa-notif-body">' + nl2br(e.notes) + '</div>' : '') +
+            '</div>';
+          }).join('');
+      }
+    }
     if (hdrBtn) hdrBtn.classList.toggle('has-notifs', dg.badgeCount > 0);
     if (!showLoginToast || !dg.badgeCount) return dg;
     var preview = dg.today.length ? dg.today : dg.upcoming7;
@@ -13578,14 +13661,12 @@ function openAgendaNotifModal() {
       return String(e.start_date || '').slice(0, 7) <= curMo && String(e.end_date || e.start_date || '').slice(0, 7) >= curMo;
     }).sort(function (a, b) { return String(a.start_date).localeCompare(String(b.start_date)); });
     var body =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px">' +
-      '<p class="hint" style="margin:0">Daftar catatan pengumuman dan agenda kalender sekolah untuk seluruh guru &amp; pengguna.</p>' +
-      (adm ? '<button type="button" class="btn sm btn-p" id="agm_add"><i class="fa-solid fa-plus"></i> Tambah Pengumuman / Agenda</button>' : '') +
-      '</div>' +
+      (adm ? '<div style="display:flex;justify-content:flex-end;margin:4px 0 8px"><button type="button" class="btn sm btn-p" id="agm_add"><i class="fa-solid fa-plus"></i> Tambah Pengumuman / Agenda</button></div>' : '') +
       '<h4 style="margin:10px 0 4px">Hari Ini (' + esc(longDate(new Date())) + ')</h4>' +
       (dg.today.length ? dg.today.map(function (e) { return renderAnnItemHtml(e, adm); }).join('') : '<div class="hint">Tidak ada agenda pada hari ini.</div>') +
       '<h4 style="margin:14px 0 4px">14 Hari Ke Depan</h4>' +
       (dg.upcoming14.length ? dg.upcoming14.map(function (e) { return renderAnnItemHtml(e, adm); }).join('') : '<div class="hint">Belum ada agenda mendatang dalam 14 hari.</div>') +
+      (dg.recentAnn && dg.recentAnn.length ? ('<h4 style="margin:14px 0 4px">Pengumuman 30 Hari Terakhir</h4>' + dg.recentAnn.map(function (e) { return renderAnnItemHtml(e, adm); }).join('')) : '') +
       '<h4 style="margin:14px 0 4px">Semua Agenda Bulan Ini</h4>' +
       (moItems.length ? moItems.map(function (e) { return renderAnnItemHtml(e, adm); }).join('') : '<div class="hint">Belum ada catatan agenda pada bulan ini.</div>');
     var mm = modal({
