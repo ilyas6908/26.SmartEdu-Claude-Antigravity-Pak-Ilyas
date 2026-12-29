@@ -1195,23 +1195,67 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 
 /* Lonceng Notifikasi & Pengumuman Agenda */
 .hdr-notif-btn { position: relative; }
-.hdr-notif-badge {
+.hdr-notif-btn.has-notifs svg,
+.hdr-notif-btn.has-notifs i {
+  animation: seBellSwing 2.2s ease-in-out infinite;
+  transform-origin: top center;
+}
+.hdr-notif-badge,
+.wa-notif-badge {
   position: absolute;
   top: -5px;
   right: -5px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: 99px;
-  background: #dc2626;
+  background: #ef4444;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--surface);
   line-height: 1;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8), 0 2px 10px rgba(220, 38, 38, 0.65);
+  z-index: 4;
+  pointer-events: none;
+  animation: seWaBadgeBlink 1.15s ease-in-out infinite;
+}
+.wa-notif-badge.hidden,
+.hdr-notif-badge.hidden {
+  display: none !important;
+}
+@keyframes seWaBadgeBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.78), 0 2px 10px rgba(220, 38, 38, 0.6);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.18);
+    box-shadow: 0 0 0 7px rgba(239, 68, 68, 0), 0 4px 14px rgba(239, 68, 68, 0.9);
+  }
+}
+@keyframes seBellSwing {
+  0%, 72%, 100% { transform: rotate(0deg); }
+  78% { transform: rotate(14deg); }
+  84% { transform: rotate(-12deg); }
+  90% { transform: rotate(8deg); }
+  95% { transform: rotate(-5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdr-notif-badge,
+  .wa-notif-badge {
+    animation: none;
+    opacity: 1 !important;
+  }
+  .hdr-notif-btn.has-notifs svg,
+  .hdr-notif-btn.has-notifs i {
+    animation: none;
+  }
 }
 .ann-card {
   border-left: 4px solid #0d9488;
@@ -3602,6 +3646,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
       '<span class="wa-fab-ico wa-ico-open">' + ico('whatsapp', 26) + '</span>' +
       '<span class="wa-fab-ico wa-ico-close">' + ico('xmark', 22) + '</span>' +
       '<span class="wa-fab-pulse" aria-hidden="true"></span>' +
+      '<span id="wa-notif-badge" class="wa-notif-badge hidden" aria-live="polite">0</span>' +
       '</button>';
 
     var bubble = document.getElementById('wa-bubble');
@@ -13406,12 +13451,15 @@ function computeAgendaDigest(list) {
     if (a.start_date !== b.start_date) return String(a.start_date).localeCompare(String(b.start_date));
     return prio(a) - prio(b);
   }
-  var today = [], upcoming7 = [], upcoming14 = [], upcoming30 = [];
+  var today = [], upcoming7 = [], upcoming14 = [], upcoming30 = [], recentAnn = [];
+  var dPast30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+  var kPast30 = ymd(dPast30);
   list.forEach(function (e) {
     var st = String(e.start_date || ''), en = String(e.end_date || e.start_date || '');
     if (!st) return;
     if (st <= td && en >= td) today.push(e);
     else if (st > td && st <= k7) upcoming7.push(e);
+    else if (e.type === 'PENGUMUMAN' && en < td && st >= kPast30) recentAnn.push(e);
     if (st > td && st <= k14) upcoming14.push(e);
     if (st > td && st <= k30) upcoming30.push(e);
   });
@@ -13419,7 +13467,8 @@ function computeAgendaDigest(list) {
   upcoming7.sort(sortFn);
   upcoming14.sort(sortFn);
   upcoming30.sort(sortFn);
-  return { todayKey: td, today: today, upcoming7: upcoming7, upcoming14: upcoming14, upcoming30: upcoming30, badgeCount: today.length + upcoming7.length };
+  recentAnn.sort(sortFn);
+  return { todayKey: td, today: today, upcoming7: upcoming7, upcoming14: upcoming14, upcoming30: upcoming30, recentAnn: recentAnn, badgeCount: today.length + upcoming30.length + recentAnn.length };
 }
 function renderAnnItemHtml(e, allowEdit) {
   var td = ymd(new Date()), isTd = e.start_date <= td && (e.end_date || e.start_date) >= td;
@@ -13486,11 +13535,18 @@ function refreshAgendaAlerts(showLoginToast) {
   if (!S.token || !S.boot || S.boot.role === 'SISWA') return Promise.resolve();
   return calLoad(false).then(function (list) {
     var dg = computeAgendaDigest(list || []);
+    var badgeTxt = dg.badgeCount > 99 ? '99+' : String(dg.badgeCount);
+    var badgeTitle = dg.badgeCount + ' Agenda / Pengumuman aktif';
     var badgeEl = document.getElementById('hdr-notif-badge');
-    if (badgeEl) {
-      badgeEl.textContent = dg.badgeCount > 99 ? '99+' : String(dg.badgeCount);
-      badgeEl.classList.toggle('hidden', dg.badgeCount <= 0);
-    }
+    var hdrBtn = document.getElementById('hdr-notif');
+    var waBadgeEl = document.getElementById('wa-notif-badge');
+    [badgeEl, waBadgeEl].forEach(function (el) {
+      if (!el) return;
+      el.textContent = badgeTxt;
+      el.title = badgeTitle;
+      el.classList.toggle('hidden', dg.badgeCount <= 0);
+    });
+    if (hdrBtn) hdrBtn.classList.toggle('has-notifs', dg.badgeCount > 0);
     if (!showLoginToast || !dg.badgeCount) return dg;
     var preview = dg.today.length ? dg.today : dg.upcoming7;
     var sig = preview.map(function (e) { return e.id + ':' + e.start_date + ':' + (e.title || ''); }).join('|');
