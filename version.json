@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "51",
-  "swVersion": "smartedu26-v51",
+  "version": "52",
+  "swVersion": "smartedu26-v52",
   "engineVersion": "1.1.0",
   "releasedAt": "2026-12-30",
-  "notes": "Perbaikan Template Sampul (1-6) & Bank Perangkat 267 Dokumen (14 Mapel): SW v51 network-first lib/*.js, cache-bust ?v=51, tombol Cetak Sampul selalu tampil dengan auto-loader."
+  "notes": "Smart Floating Menu Tooltip Engine: petunjuk otomatis saat kursor mengarah ke seluruh menu sidebar, dock bawah, laci Lainnya, pintasan dashboard, sub-tab Perangkat Ajar, dan tombol bar atas."
 }

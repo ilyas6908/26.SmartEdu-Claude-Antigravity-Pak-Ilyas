@@ -17607,13 +17607,206 @@ function finish(r) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
               if (el) el.textContent = 'SW v' + (d.version || '50') + ' • Engine v' + (d.engineVersion || '1.1.0');
-              if (String(d.version || '') !== '50' && typeof window.__seNotifyUpdate === 'function') {
+              if (String(d.version || '') !== '52' && typeof window.__seNotifyUpdate === 'function') {
                 window.__seNotifyUpdate();
               }
             }).catch(function () {});
         }, 2500);
       }
     }
+  </script>
+
+  <style>
+    .sim-hover-tip {
+      position: fixed;
+      z-index: 12000;
+      max-width: 300px;
+      min-width: 190px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f1f5f9;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      font-family: inherit;
+      line-height: 1.4;
+      text-align: left;
+    }
+    html[data-theme="light"] .sim-hover-tip,
+    body.light .sim-hover-tip {
+      background: rgba(255, 255, 255, 0.98);
+      color: #0f172a;
+      border-color: rgba(79, 70, 229, 0.32);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .sim-hover-tip.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+    .sim-hover-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .sim-hover-tip-title { font-size: 12.5px; font-weight: 800; color: #7dd3fc; }
+    html[data-theme="light"] .sim-hover-tip-title, body.light .sim-hover-tip-title { color: #3730a3; }
+    .sim-hover-tip-tag { flex-shrink: 0; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.3); text-transform: uppercase; letter-spacing: 0.03em; }
+    html[data-theme="light"] .sim-hover-tip-tag, body.light .sim-hover-tip-tag { background: rgba(79, 70, 229, 0.1); color: #4338ca; border-color: rgba(79, 70, 229, 0.22); }
+    .sim-hover-tip-desc { font-size: 11.5px; color: #cbd5e1; margin: 0; }
+    html[data-theme="light"] .sim-hover-tip-desc, body.light .sim-hover-tip-desc { color: #334155; }
+    .sim-hover-tip-hint { margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(148, 163, 184, 0.28); font-size: 10.5px; font-weight: 600; color: #94a3b8; }
+    @media (hover: none), (pointer: coarse) { .sim-hover-tip { display: none !important; } }
+  </style>
+  <script>
+    (function () {
+      var STORE_KEY = 'se26_menu_tooltip_v1';
+      var enabled = true;
+      try { if (localStorage.getItem(STORE_KEY) === '0') enabled = false; } catch (e) {}
+
+      var VIEW_TIPS = {
+        dashboard: ['Dashboard Utama', 'Ringkasan statistik sekolah, pintasan cepat modul, jadwal hari ini, serta agenda & pengumuman aktif.'],
+        pemantauan: ['Pemantauan Sekolah', 'Pantau progres pengisian jurnal, presensi, nilai & perangkat ajar seluruh guru secara real-time.'],
+        'ljk-kepsek': ['Rekap LJK Sekolah', 'Gabungan hasil koreksi LJK lintas guru dari Google Sheets untuk supervisi pimpinan.'],
+        journal: ['Jurnal & Presensi', 'Catat jurnal mengajar harian, materi/TP, presensi siswa H/S/I/A & foto bukti mengajar dalam 1 formulir.'],
+        presence: ['Rekap Presensi', 'Lihat rekapitulasi kehadiran siswa per kelas, bulan & semester siap cetak/ekspor.'],
+        schedule: ['Jadwal Pelajaran', 'Atur dan lihat jadwal mengajar mingguan per kelas, hari & guru pengampu.'],
+        grades: ['Buku Nilai', 'Input nilai formatif/sumatif, bobot penilaian & rekap ketuntasan KKTP per mapel.'],
+        leger: ['Rapor & Leger', 'Rekap leger nilai akhir kelas serta cetak dokumen rapor siswa berformat rapi.'],
+        'label-rapor': ['Cetak Label Rapor', 'Buat dan cetak label nama/identitas sampul rapor siap tempel per kelas.'],
+        'tanda-terima': ['Cetak Tanda Terima Rapor', 'Cetak daftar tanda tangan pengambilan rapor siswa berkop sekolah.'],
+        plans: ['Perangkat Ajar AI', 'Bank lengkap 267 dokumen (14 mapel VII–IX), generator Prota/Promes JP otomatis, impor DOCX/PDF & Template Sampul (1–6).'],
+        report: ['Laporan Bulanan', 'Susun dan cetak laporan bulanan kinerja guru/wali kelas secara otomatis.'],
+        school: ['Profil Sekolah', 'Atur identitas sekolah, NPSN, alamat, kepala sekolah, logo & kop surat resmi.'],
+        classes: ['Data Kelas', 'Kelola daftar rombongan belajar / kelas aktif (VII-A hingga IX-H).'],
+        homerooms: ['Data Wali Kelas', 'Tetapkan guru wali kelas untuk setiap rombel beserta akses laporan kelasnya.'],
+        subjects: ['Mata Pelajaran', 'Kelola daftar mata pelajaran, kode mapel, dan alokasi JP per minggu.'],
+        teachers: ['Data Guru', 'Direktori guru & tenaga kependidikan lengkap dengan NIP, mapel & kontak WA.'],
+        students: ['Siswa & Peserta', 'Kelola buku induk siswa, akun peserta ujian CBT, impor Excel & ekspor data.'],
+        calendar: ['Kalender Akademik', 'Lihat jadwal efektif, hari libur, agenda sekolah & pengumuman (tersambung ke lonceng/WA).'],
+        users: ['Manajemen Pengguna', 'Kelola akun login, peran akses (Admin, Kepsek, Guru) & reset kata sandi.'],
+        backup: ['Backup & Pemulihan', 'Cadangkan dan pulihkan seluruh database sekolah untuk keamanan data jangka panjang.'],
+        settings: ['Pengaturan Sistem', 'Konfigurasi koneksi Cloud GAS, tahun ajaran/semester aktif & preferensi aplikasi.'],
+        logs: ['Log Aktivitas', 'Pantau jejak audit perubahan data & aktivitas pengguna demi transparansi.'],
+        'ljk-scan': ['Pindai & Entri LJK', 'Koreksi Lembar Jawaban Komputer (OMR) otomatis lewat kamera atau entri cepat (jalan offline).'],
+        'ljk-kunci': ['Kunci, TP & Bank LJK', 'Kelola kunci jawaban, pemetaan Tujuan Pembelajaran (TP) & bank template LJK.'],
+        'ljk-hasil': ['Hasil, Katrol & Ekspor', 'Lihat skor LJK, terapkan katrol nilai otomatis & ekspor hasil ke Excel/PDF.'],
+        'ljk-ana': ['Analisis & Remedial LJK', 'Analisis tingkat kesukaran, daya pembeda, KR-20 & daftar siswa wajib remedial.'],
+        'ljk-atur': ['Template, Cetak & Backup LJK', 'Atur format lembar LJK siap cetak serta cadangkan data koreksi offline.'],
+        aigen: ['AI Generator Soal', 'Susun butir soal PG/uraian lengkap kisi-kisi & kunci jawaban otomatis berbantuan AI.'],
+        bank: ['Bank Soal', 'Simpan, saring, duplikasi, impor & unduh soal per mapel, kelas dan tingkat kognitif.'],
+        packages: ['Paket & Jadwal Ujian', 'Rakit paket ujian CBT dari Bank Soal dan atur jadwal, durasi serta token akses.'],
+        proctor: ['Pengawasan CBT', 'Pantau status pengerjaan peserta ujian secara langsung, reset sesi atau paksa selesai.'],
+        essay: ['Koreksi Uraian CBT', 'Periksa dan beri skor jawaban esai/uraian siswa secara terstruktur.'],
+        analysis: ['Analisis CBT', 'Evaluasi statistik nilai, distribusi skor & ketuntasan hasil ujian CBT.'],
+        remedial: ['Remedial CBT', 'Daftar peserta yang belum tuntas serta tindak lanjut program remedial.']
+      };
+      var SUB_TIPS = {
+        bindl: ['Bank Perangkat Semua Mapel', 'Pustaka 267 dokumen (14 mapel kelas VII–IX) lengkap CP, ATP, Prota, Promes, KKTP & Modul Ajar.'],
+        sampul: ['Template Sampul (1–6)', 'Desain sampul resmi dengan 16 ilustrasi mapel SMP, Eco-Print, QR & ekspor PDF/Word.'],
+        atp: ['Susun ATP dengan AI', 'Rancang Alur Tujuan Pembelajaran berbasis CP & jumlah TP/JP target secara otomatis.'],
+        prota: ['Program Tahunan (Prota)', 'Distribusi JP otomatis per semester untuk seluruh mata pelajaran kelas VII–IX.'],
+        promes: ['Program Semester (Promes)', 'Sebaran JP otomatis ke minggu efektif lengkap perhitungan TOTAL otomatis.'],
+        saved: ['Dokumen Tersimpan', 'Daftar perangkat ajar yang sudah disimpan, siap disunting ulang atau dicetak.']
+      };
+
+      var tipEl = null, showT = null, hideT = null, curEl = null, lastAt = 0, sEl = null, sTitle = '';
+      function ensure() {
+        if (tipEl && tipEl.isConnected) return tipEl;
+        tipEl = document.createElement('div');
+        tipEl.id = 'seMenuHoverTip';
+        tipEl.className = 'sim-hover-tip';
+        tipEl.setAttribute('role', 'tooltip');
+        document.body.appendChild(tipEl);
+        return tipEl;
+      }
+      function restoreTitle() {
+        if (sEl && sTitle) { try { sEl.setAttribute('title', sTitle); } catch (e) {} }
+        sEl = null; sTitle = '';
+      }
+      function clean(s) { return String(s || '').replace(/\s+/g, ' ').replace(/[↗→‹›×]/g, '').trim(); }
+      function resolve(el) {
+        if (!el || !el.getAttribute) return null;
+        if (el.id === 'bnav-more') return { t: 'Semua Menu (Lainnya)', d: 'Buka laci seluruh menu aplikasi sesuai hak akses peran Anda.', g: 'Dock Bawah', h: 'Klik untuk melihat daftar lengkap' };
+        var vk = el.getAttribute('data-v') || el.getAttribute('data-go');
+        if (vk && VIEW_TIPS[vk]) {
+          var isDock = el.closest && el.closest('#bnav');
+          var isDrawer = el.classList && el.classList.contains('drawer-item');
+          return { t: VIEW_TIPS[vk][0], d: VIEW_TIPS[vk][1], g: isDock ? 'Dock Bawah' : (isDrawer ? 'Menu Laci' : 'Menu'), h: 'Klik untuk membuka' };
+        }
+        var sk = el.getAttribute('data-sub');
+        if (sk && SUB_TIPS[sk]) return { t: SUB_TIPS[sk][0], d: SUB_TIPS[sk][1], g: 'Sub-Menu', h: 'Klik untuk beralih tab' };
+        var title = el.getAttribute('title') || el.getAttribute('aria-label');
+        if (title && el.closest && el.closest('aside, header, .topbar, .nav, #bnav, .drawer, .ws-subtabs')) {
+          return { t: clean(el.textContent) || 'Aksi Cepat', d: title, g: 'Aksi', h: '' };
+        }
+        return null;
+      }
+      function escH(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+      function place(target, tip) {
+        var r = target.getBoundingClientRect();
+        var vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
+        tip.style.left = '0px'; tip.style.top = '0px';
+        var tw = tip.offsetWidth || 240, th = tip.offsetHeight || 80, gap = 10;
+        var inSide = target.closest && target.closest('aside, .side, .sidebar, #side');
+        var inDock = target.closest && target.closest('#bnav');
+        var left, top;
+        if (inSide && r.right + gap + tw < vw - 8) { left = r.right + gap; top = r.top + (r.height - th) / 2; }
+        else if (inDock || r.top > vh - th - 60) { left = r.left + (r.width - tw) / 2; top = r.top - th - gap; if (top < 8) top = r.bottom + gap; }
+        else { left = r.left + (r.width - tw) / 2; top = r.bottom + gap; if (top + th > vh - 8) top = r.top - th - gap; }
+        tip.style.left = Math.round(Math.max(8, Math.min(vw - tw - 8, left))) + 'px';
+        tip.style.top = Math.round(Math.max(8, Math.min(vh - th - 8, top))) + 'px';
+      }
+      function show(target) {
+        if (!enabled) return;
+        if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+        var inf = resolve(target); if (!inf) return;
+        var tip = ensure();
+        restoreTitle();
+        var ot = target.getAttribute('title');
+        if (ot) { sEl = target; sTitle = ot; target.removeAttribute('title'); }
+        tip.innerHTML = '<div class="sim-hover-tip-head"><span class="sim-hover-tip-title">' + escH(inf.t) + '</span><span class="sim-hover-tip-tag">' + escH(inf.g) + '</span></div><p class="sim-hover-tip-desc">' + escH(inf.d) + '</p>' + (inf.h ? '<div class="sim-hover-tip-hint">' + escH(inf.h) + '</div>' : '');
+        place(target, tip);
+        tip.classList.add('is-visible');
+        lastAt = Date.now();
+      }
+      function hide(imm) {
+        if (showT) { clearTimeout(showT); showT = null; }
+        if (hideT) { clearTimeout(hideT); hideT = null; }
+        var fn = function () { if (tipEl) tipEl.classList.remove('is-visible'); restoreTitle(); curEl = null; };
+        if (imm) fn(); else hideT = setTimeout(fn, 60);
+      }
+      var SEL = 'a[data-v],button[data-v],[data-go],#bnav-more,.drawer-item[data-v],.ws-subtab[data-sub],header [title],.topbar [title],aside [title]';
+      document.addEventListener('pointerover', function (e) {
+        if (e.pointerType === 'touch') return;
+        var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+        if (!t || (curEl === t && tipEl && tipEl.classList.contains('is-visible'))) return;
+        if (hideT) { clearTimeout(hideT); hideT = null; }
+        if (showT) clearTimeout(showT);
+        curEl = t;
+        showT = setTimeout(function () { show(t); }, (Date.now() - lastAt < 550) ? 40 : 170);
+      }, true);
+      document.addEventListener('pointerout', function (e) {
+        if (!curEl) return;
+        var rel = e.relatedTarget;
+        if (rel && curEl.contains && curEl.contains(rel)) return;
+        if (!(rel && rel.closest && rel.closest(SEL))) hide(false);
+      }, true);
+      document.addEventListener('pointerdown', function () { hide(true); }, true);
+      document.addEventListener('scroll', function () { hide(true); }, true);
+      document.addEventListener('focusin', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+        if (t) { curEl = t; showT = setTimeout(function () { show(t); }, 100); }
+      }, true);
+      document.addEventListener('focusout', function () { hide(true); }, true);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hide(true);
+        if (e.altKey && (e.key === 'h' || e.key === 'H')) {
+          enabled = !enabled;
+          try { localStorage.setItem(STORE_KEY, enabled ? '1' : '0'); } catch (err) {}
+          if (!enabled) hide(true);
+        }
+      });
+      window.SEMenuTooltip = { isEnabled: function () { return enabled; }, setEnabled: function (v) { enabled = !!v; try { localStorage.setItem(STORE_KEY, enabled ? '1' : '0'); } catch (err) {} if (!enabled) hide(true); }, resolve: resolve };
+    })();
   </script>
 </body>
 </html>
