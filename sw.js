@@ -1,6 +1,6 @@
 // Service Worker — 26. SmartEdu One
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v50';
+const VERSI = 'smartedu26-v51';
 const ASET = [
   './',
   'index.html',
@@ -8,8 +8,14 @@ const ASET = [
   'assets/icon-192.png',
   'assets/logo-sekolah.png',
   'assets/logo-kab.png',
+  'assets/omr-bindl.css',
   'lib/qrcode.min.js',
-  'lib/prota-promes-engine.js'
+  'lib/prota-promes-engine.js',
+  'lib/kurikulum-lintas-mapel-dl.js',
+  'lib/kurikulum-semua-mapel-dl.js',
+  'lib/perangkat-importer.js',
+  'lib/cover-templates.js',
+  'lib/bin-deeplearning.js'
 ];
 
 self.addEventListener('install', function (e) {
@@ -45,7 +51,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
   if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return;
 
-  if (req.mode === 'navigate' || /\/src\/|manifest\.webmanifest$/i.test(url.pathname)) {
+  if (req.mode === 'navigate' || /\/(src|lib)\/|omr-bindl\.css|manifest\.webmanifest$/i.test(url.pathname)) {
     var cacheKey = req.mode === 'navigate' ? 'index.html' : req;
     e.respondWith(
       caches.match(cacheKey, { ignoreSearch: true }).then(function (cached) {

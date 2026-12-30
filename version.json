@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "50",
-  "swVersion": "smartedu26-v50",
+  "version": "51",
+  "swVersion": "smartedu26-v51",
   "engineVersion": "1.1.0",
-  "releasedAt": "2026-12-28",
-  "notes": "Sinkron SIM Sekolah Pro v3.30.0: engine Prota/Promes v1.1.0 (ekspor Excel .xlsx ber-rumus =SUM aktif), auto-update version.json checker, dan badge versi di footer."
+  "releasedAt": "2026-12-30",
+  "notes": "Perbaikan Template Sampul (1-6) & Bank Perangkat 267 Dokumen (14 Mapel): SW v51 network-first lib/*.js, cache-bust ?v=51, tombol Cetak Sampul selalu tampil dengan auto-loader."
 }

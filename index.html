@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=51">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -9944,12 +9944,12 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 })(window);
 
 </script>
-<script src="lib/kurikulum-lintas-mapel-dl.js"></script>
-<script src="lib/prota-promes-engine.js"></script>
-<script src="lib/kurikulum-semua-mapel-dl.js"></script>
-<script src="lib/perangkat-importer.js"></script>
-<script src="lib/cover-templates.js"></script>
-<script src="lib/bin-deeplearning.js"></script>
+<script src="lib/kurikulum-lintas-mapel-dl.js?v=51"></script>
+<script src="lib/prota-promes-engine.js?v=51"></script>
+<script src="lib/kurikulum-semua-mapel-dl.js?v=51"></script>
+<script src="lib/perangkat-importer.js?v=51"></script>
+<script src="lib/cover-templates.js?v=51"></script>
+<script src="lib/bin-deeplearning.js?v=51"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -12951,12 +12951,25 @@ VIEWS.plans = function () {
     else if (t === 'prota') drawProta();
     else if (t === 'modul') drawModul();
     else if (t === 'sampul') {
-      if (global.SimCoverTemplates && typeof global.SimCoverTemplates.mountCoverStudio === 'function') {
-        global.SimCoverTemplates.mountCoverStudio($('#ap_body'), {
-          toast: function (ttl, msg) { toast(ttl + (msg ? ': ' + msg : ''), 'ok'); }
-        });
+      var mountSampul = function () {
+        var ct = window.SimCoverTemplates;
+        if (ct && typeof ct.mountCoverStudio === 'function') {
+          ct.mountCoverStudio($('#ap_body'), {
+            toast: function (ttl, msg) { toast(ttl + (msg ? ': ' + msg : ''), 'ok'); }
+          });
+        } else {
+          $('#ap_body').innerHTML = '<div class="card"><p class="hint">Modul Template Sampul gagal dimuat. Coba tekan Ctrl+Shift+R.</p></div>';
+        }
+      };
+      if (window.SimCoverTemplates && typeof window.SimCoverTemplates.mountCoverStudio === 'function') {
+        mountSampul();
       } else {
-        $('#ap_body').innerHTML = '<div class="card"><p class="hint">Modul Template Sampul belum dimuat.</p></div>';
+        $('#ap_body').innerHTML = '<div class="card"><p class="hint">Memuat Studio Template Sampul (1–6)…</p></div>';
+        var _cs = document.createElement('script');
+        _cs.src = 'lib/cover-templates.js?v=51&cb=' + Date.now();
+        _cs.onload = mountSampul;
+        _cs.onerror = function () { $('#ap_body').innerHTML = '<div class="card"><p class="hint">Gagal memuat lib/cover-templates.js.</p></div>'; };
+        document.head.appendChild(_cs);
       }
     } else if (t === 'bindl') {
       if (global.BinDeepLearningModule && typeof global.BinDeepLearningModule.render === 'function') {
