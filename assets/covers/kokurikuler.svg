@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <rect width="640" height="640" fill="#ffffff"/>
+  <circle cx="320" cy="315" r="245" fill="#f0fdf4"/>
+  <!-- Sun & Leaves -->
+  <circle cx="520" cy="128" r="40" fill="#fde047"/>
+  <g fill="#22c55e" opacity="0.28">
+    <ellipse cx="110" cy="180" rx="46" ry="20" transform="rotate(-30 110 180)"/>
+    <ellipse cx="535" cy="420" rx="52" ry="22" transform="rotate(28 535 420)"/>
+  </g>
+  <!-- 3 Collaborating SMP Students -->
+  <!-- Left student -->
+  <circle cx="178" cy="242" r="52" fill="#ffe0bd"/>
+  <path d="M126 238 C126 186 230 186 230 238 C215 215 190 208 178 210 C155 208 136 218 126 238 Z" fill="#1e293b"/>
+  <circle cx="160" cy="245" r="5.5" fill="#0f172a"/><circle cx="196" cy="245" r="5.5" fill="#0f172a"/>
+  <path d="M164 265 Q178 280 192 265" fill="none" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/>
+  <path d="M110 490 L126 318 C132 300 224 300 230 318 L244 490 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <polygon points="172,312 184,312 188,354 178,366 168,354" fill="#1e3a8a"/>
+  <!-- Right student (hijab) -->
+  <circle cx="462" cy="242" r="58" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <circle cx="462" cy="245" r="44" fill="#ffe0bd"/>
+  <circle cx="445" cy="248" r="5.5" fill="#0f172a"/><circle cx="479" cy="248" r="5.5" fill="#0f172a"/>
+  <path d="M448 268 Q462 282 476 268" fill="none" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/>
+  <path d="M394 490 L410 318 C416 300 508 300 514 318 L528 490 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <!-- Center student -->
+  <circle cx="320" cy="212" r="58" fill="#ffe0bd"/>
+  <path d="M262 206 C262 148 378 148 378 206 C362 182 340 175 320 176 C295 174 275 186 262 206 Z" fill="#0f172a"/>
+  <circle cx="300" cy="216" r="6" fill="#0f172a"/><circle cx="340" cy="216" r="6" fill="#0f172a"/>
+  <path d="M304 238 Q320 256 336 238" fill="none" stroke="#9a3412" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M242 520 L258 294 C264 276 376 276 382 294 L398 520 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  <polygon points="313,286 327,286 332,334 320,348 308,334" fill="#1e3a8a"/>
+  <!-- Project Board & Potted Plant -->
+  <rect x="218" y="388" width="204" height="142" rx="14" fill="#15803d" stroke="#166534" stroke-width="4"/>
+  <rect x="230" y="400" width="180" height="118" rx="8" fill="#ffffff"/>
+  <text x="320" y="446" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="22" fill="#15803d">KOKURIKULER</text>
+  <text x="320" y="472" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="13" fill="#ca8a04">PROYEK KOLABORASI</text>
+  <rect x="260" y="486" width="120" height="12" rx="6" fill="#86efac"/>
+  <!-- Small Sprout Pot -->
+  <polygon points="104,458 158,458 150,516 112,516" fill="#c2410c"/>
+  <path d="M131 458 L131 416" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="116" cy="418" rx="18" ry="10" transform="rotate(-30 116 418)" fill="#22c55e"/>
+  <ellipse cx="146" cy="412" rx="18" ry="10" transform="rotate(25 146 412)" fill="#4ade80"/>
+</svg>

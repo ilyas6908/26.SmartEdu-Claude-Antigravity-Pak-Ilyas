@@ -1312,6 +1312,23 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   white-space: pre-wrap;
   word-break: break-word;
 }
+.cv-studio { display: flex; flex-direction: column; gap: 6px; }
+.cv-tpl-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.cv-tpl-btn { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 3px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--bd); background: var(--surface-2); color: var(--ink); cursor: pointer; }
+.cv-tpl-btn strong { font-size: 12.5px; color: var(--ink); }
+.cv-tpl-btn span { font-size: 10.5px; color: var(--mu); line-height: 1.25; }
+.cv-tpl-btn.is-active { border-color: #0d9488; background: rgba(13, 148, 136, 0.14); }
+.cv-layout { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.15fr); gap: 12px; align-items: start; }
+.cv-preview-stage { background: #e2e8f0; padding: 12px; border-radius: 12px; overflow: auto; max-height: 760px; }
+.cv-studio .panel-card { background: var(--surface); border: 1px solid var(--bd); border-radius: 12px; padding: 12px; }
+.cv-studio .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cv-studio .field-group { margin-bottom: 8px; }
+.cv-studio .field-label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; color: var(--mu); }
+.cv-studio .input, .cv-studio .select { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bd); background: var(--surface); color: var(--ink); font-size: 12px; }
+.cv-studio .btn-primary { background: #0d9488; color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+.cv-studio .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--bd); border-radius: 8px; padding: 6px 10px; font-weight: 600; cursor: pointer; }
+@media (max-width: 1024px) { .cv-tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cv-layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .cv-tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cv-studio .grid-2 { grid-template-columns: 1fr; } }
 .ann-card {
   border-left: 4px solid #0d9488;
   background: var(--surface);
@@ -2689,6 +2706,7 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
   <!-- Pustaka Ringan Langsung + Loader Non-Blocking untuk Pustaka Besar (Excel/PDF/ZIP/Chart) -->
   <script defer src="lib/qrcode.min.js"></script>
 <script defer src="lib/prota-promes-engine.js"></script>
+<script defer src="lib/cover-templates.js"></script>
   <script>
     window.SELoadLibs = (function () {
       var MAP = {
@@ -9259,6 +9277,7 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
       (ro ? '' : '<button type="button" class="btn btn-sky sm" id="bindl_gen_pp"><i class="fa-solid fa-wand-magic-sparkles"></i> Prota/Promes Otomatis</button>') +
       (ro ? '' : '<button type="button" class="btn btn-p sm" id="bindl_add"><i class="fa-solid fa-plus"></i> Tambah Modul</button>') +
       '<button type="button" class="btn sm" id="bindl_export"><i class="fa-solid fa-download"></i> Ekspor JSON</button>' +
+      '<button type="button" class="btn sm btn-sky" id="bindl_open_cover" title="Buka Studio Template Sampul (1–6) sesuai mapel &amp; guru"><i class="fa-solid fa-book"></i> Cetak Sampul (1–6)</button>' +
       (ro ? '' : '<button type="button" class="btn sm" id="bindl_import"><i class="fa-solid fa-upload"></i> Impor JSON</button>') +
       (canResetDel ? '<button type="button" class="btn sm btn-d" id="bindl_reset" title="Khusus Admin, Kepala Sekolah &amp; Waka Akademik"><i class="fa-solid fa-rotate"></i> Reset Bawaan</button>' : '<span class="badge b-gray">Reset/Hapus: Admin · Kepsek · Waka</span>') +
       '<input type="file" id="bindl_import_file" accept=".json,application/json" style="display:none">' +
@@ -9836,6 +9855,26 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 
     var addBtn = container.querySelector('#bindl_add');
     if (addBtn) addBtn.onclick = function () { openEditModal(null); };
+
+    var openCoverBtn = container.querySelector('#bindl_open_cover');
+    if (openCoverBtn) {
+      openCoverBtn.onclick = function () {
+        if (!window.SimCoverTemplates || typeof window.SimCoverTemplates.mountCoverStudio !== 'function') {
+          return ctx.toast('Modul Template Sampul belum termuat.', 'err');
+        }
+        ctx.modal({
+          title: 'Studio Template Sampul Perangkat Ajar (1–6)',
+          wide: true, hideOk: true, cancelText: 'Tutup',
+          body: '<div id="se26_cover_host"></div>',
+          onOpen: function (h) {
+            var b = (h && h.body) || (h && h.el) || document;
+            window.SimCoverTemplates.mountCoverStudio(b.querySelector('#se26_cover_host'), {
+              toast: function (t, m) { ctx.toast(t + (m ? ': ' + m : ''), 'ok'); }
+            });
+          }
+        });
+      };
+    }
 
     var expBtn = container.querySelector('#bindl_export');
     if (expBtn) {

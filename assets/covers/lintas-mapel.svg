@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <rect width="640" height="640" fill="#ffffff"/>
+  <circle cx="320" cy="318" r="245" fill="#f0fdfa"/>
+  <!-- Floating Connected Puzzle Chips -->
+  <g font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="18" text-anchor="middle">
+    <rect x="66" y="138" width="96" height="44" rx="12" fill="#0f766e"/>
+    <text x="114" y="166" fill="#fff">SAINS</text>
+    <rect x="478" y="138" width="96" height="44" rx="12" fill="#4338ca"/>
+    <text x="526" y="166" fill="#fff">LITERASI</text>
+    <rect x="52" y="346" width="96" height="44" rx="12" fill="#d97706"/>
+    <text x="100" y="374" fill="#fff">SOSIAL</text>
+    <rect x="492" y="346" width="96" height="44" rx="12" fill="#db2777"/>
+    <text x="540" y="374" fill="#fff">KREATIF</text>
+  </g>
+  <path d="M162 162 L244 210 M478 162 L396 210 M148 368 L220 390 M492 368 L420 390" stroke="#14b8a6" stroke-width="4" stroke-dasharray="8 6"/>
+  <!-- Cute SMP Student -->
+  <circle cx="320" cy="186" r="76" fill="#ffe0bd"/>
+  <path d="M244 180 C244 110 396 110 396 180 C376 146 346 136 320 140 C288 138 258 150 244 180 Z" fill="#1e293b"/>
+  <circle cx="292" cy="190" r="8" fill="#0f172a"/><circle cx="348" cy="190" r="8" fill="#0f172a"/>
+  <circle cx="295" cy="187" r="2.5" fill="#fff"/><circle cx="351" cy="187" r="2.5" fill="#fff"/>
+  <path d="M296 218 Q320 242 344 218" fill="none" stroke="#9a3412" stroke-width="5" stroke-linecap="round"/>
+  <path d="M208 456 L230 292 C236 270 258 260 320 260 C382 260 404 270 410 292 L432 456 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  <polygon points="312,284 328,284 334,340 320,355 306,340" fill="#1e3a8a"/>
+  <path d="M208 456 L208 556 L432 556 L432 456 Z" fill="#1e3a8a"/>
+  <!-- Stack of Colorful Books -->
+  <rect x="200" y="362" width="240" height="44" rx="10" fill="#4338ca"/>
+  <rect x="210" y="406" width="220" height="44" rx="10" fill="#0f766e"/>
+  <rect x="196" y="450" width="248" height="46" rx="10" fill="#d97706"/>
+  <text x="320" y="391" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="900" font-size="18" fill="#ffffff">LINTAS MAPEL</text>
+  <text x="320" y="435" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="16" fill="#ccfbf1">DEEP LEARNING</text>
+  <text x="320" y="480" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="16" fill="#fef3c7">TERPADU FASE D</text>
+  <circle cx="204" cy="432" r="20" fill="#ffe0bd" stroke="#e5b887" stroke-width="2"/>
+  <circle cx="436" cy="432" r="20" fill="#ffe0bd" stroke="#e5b887" stroke-width="2"/>
+</svg>
