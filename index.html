@@ -10021,7 +10021,7 @@ function stripLogoCanvasBg(srcCanvas) {
     var w = srcCanvas.width, h = srcCanvas.height;
     if (!w || !h) return srcCanvas;
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    var ctx = cv.getContext('2d'); ctx.drawImage(srcCanvas, 0, 0);
+    var ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(srcCanvas, 0, 0);
     var imgData = ctx.getImageData(0, 0, w, h), d = imgData.data;
     var corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, 0], [w >> 1, h - 1], [0, h >> 1], [w - 1, h >> 1]];
     var transCnt = 0, bgSamples = [];
@@ -10037,7 +10037,11 @@ function stripLogoCanvasBg(srcCanvas) {
       var mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]);
       return mx >= 205 && (mx - mn) <= 32 && Math.abs(p[0] - r0) + Math.abs(p[1] - g0) + Math.abs(p[2] - b0) <= 45;
     });
-    if (!isLightUniform) return cv;
+    var isDarkUniform = !isLightUniform && bgSamples.every(function (p) {
+      var mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]);
+      return mx <= 62 && (mx - mn) <= 30 && Math.abs(p[0] - r0) + Math.abs(p[1] - g0) + Math.abs(p[2] - b0) <= 48;
+    });
+    if (!isLightUniform && !isDarkUniform) return cv;
     var avgR = Math.round(bgSamples.reduce(function (s, p) { return s + p[0]; }, 0) / bgSamples.length);
     var avgG = Math.round(bgSamples.reduce(function (s, p) { return s + p[1]; }, 0) / bgSamples.length);
     var avgB = Math.round(bgSamples.reduce(function (s, p) { return s + p[2]; }, 0) / bgSamples.length);
@@ -10047,6 +10051,7 @@ function stripLogoCanvasBg(srcCanvas) {
       if (a < 20) return true;
       var dr = Math.abs(d[off] - avgR), dg = Math.abs(d[off + 1] - avgG), db = Math.abs(d[off + 2] - avgB);
       var mx = Math.max(d[off], d[off + 1], d[off + 2]), mn = Math.min(d[off], d[off + 1], d[off + 2]);
+      if (isDarkUniform) return (dr + dg + db <= 72 && (mx - mn) <= 34) || (mx <= 34 && (mx - mn) <= 22);
       return (dr + dg + db <= 68 && (mx - mn) <= 34) || (mx >= 236 && (mx - mn) <= 22);
     }
     function pushSeed(x, y) {
@@ -10063,14 +10068,15 @@ function stripLogoCanvasBg(srcCanvas) {
       if (cy > 0) pushSeed(cx, cy - 1);
       if (cy + 1 < h) pushSeed(cx, cy + 1);
     }
-    // Haluskan piksel putih/abu tipis tepat di batas tepi luar agar bebas halo
+    // Haluskan piksel halo tipis (putih/gelap) tepat di batas tepi luar agar bebas kotak
     for (var py = 1; py < h - 1; py++) {
       for (var px = 1; px < w - 1; px++) {
         var pidx = py * w + px, poff = pidx * 4;
         if (d[poff + 3] === 0) continue;
         if (vis[pidx - 1] || vis[pidx + 1] || vis[pidx - w] || vis[pidx + w]) {
           var mxp = Math.max(d[poff], d[poff + 1], d[poff + 2]), mnp = Math.min(d[poff], d[poff + 1], d[poff + 2]);
-          if (mxp >= 220 && (mxp - mnp) <= 28) d[poff + 3] = Math.round(d[poff + 3] * 0.25);
+          if (isDarkUniform && mxp <= 78 && (mxp - mnp) <= 32) d[poff + 3] = Math.round(d[poff + 3] * 0.2);
+          else if (isLightUniform && mxp >= 220 && (mxp - mnp) <= 28) d[poff + 3] = Math.round(d[poff + 3] * 0.25);
         }
       }
     }
@@ -10115,12 +10121,22 @@ function warmCleanSchoolLogo() {
       if (!dataUri) return '';
       _driveImgCache[id] = dataUri;
       return cleanLogoSrcToPng(dataUri).then(function (clean) {
-        if (clean) { _cleanLogoCache[id] = clean; _cleanLogoCache[raw] = clean; }
+        if (clean) {
+          _cleanLogoCache[id] = clean;
+          _cleanLogoCache[raw] = clean;
+          try { document.querySelectorAll('img[data-sch-logo="1"]').forEach(function (el) { el.src = clean; }); } catch (e) {}
+        }
         return clean || dataUri;
       });
     }).catch(function () { return ''; });
   }
-  return cleanLogoSrcToPng(raw).then(function (clean) { if (clean) _cleanLogoCache[raw] = clean; return clean || ''; });
+  return cleanLogoSrcToPng(raw).then(function (clean) {
+    if (clean) {
+      _cleanLogoCache[raw] = clean;
+      try { document.querySelectorAll('img[data-sch-logo="1"]').forEach(function (el) { el.src = clean; }); } catch (e) {}
+    }
+    return clean || '';
+  });
 }
 function collectDriveIdsFromText(txt) {
   var ids = [], seen = {}, s = String(txt || '');

@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "52",
-  "swVersion": "smartedu26-v52",
+  "version": "53",
+  "swVersion": "smartedu26-v53",
   "engineVersion": "1.1.0",
-  "releasedAt": "2026-12-30",
-  "notes": "Smart Floating Menu Tooltip Engine: petunjuk otomatis saat kursor mengarah ke seluruh menu sidebar, dock bawah, laci Lainnya, pintasan dashboard, sub-tab Perangkat Ajar, dan tombol bar atas."
+  "releasedAt": "2026-12-31",
+  "notes": "Fix latar hitam logo sekolah kanan pada Kop Surat: stripLogoCanvasBg kini membersihkan latar seragam terang MAUPUN hitam/gelap dengan anti-alias tepi luar serta memperbarui img[data-sch-logo] langsung ke PNG transparan."
 }
