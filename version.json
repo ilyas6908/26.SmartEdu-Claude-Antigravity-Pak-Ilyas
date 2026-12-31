@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "54",
-  "swVersion": "smartedu26-v54",
-  "engineVersion": "1.2.0",
+  "version": "55",
+  "swVersion": "smartedu26-v55",
+  "engineVersion": "1.3.0",
   "releasedAt": "2026-12-31",
-  "notes": "Sinkron prota-promes-engine.js v1.2.0: deteksi minggu kosong/libur dari header (contoh Juli minggu 1–2 otomatis digeser ke minggu ke-3), pewarnaan merah samar, toggle minggu efektif & sinkron kalender."
+  "notes": "Sinkron prota-promes-engine.js v1.3.0: autoShiftPromesIfNeeded (geser JP otomatis dari kolom merah lama saat pratinjau/cetak/Excel), kunci angka di sel merah namun tetap izinkan keterangan teks (Libur Semester 1/2, MPLS, STS, SAS, ASAT)."
 }
