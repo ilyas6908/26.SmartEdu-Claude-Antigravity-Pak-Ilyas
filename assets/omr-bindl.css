@@ -564,6 +564,32 @@ html[data-theme="dark"] #busy { background: rgba(11, 17, 32, 0.72); }
 
 /* Print Area Engine */
 #print-area { display: none; }
+
+/* Curriculum Regulation Monitor & Update Modal */
+.bindl-reg-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.bindl-reg-badge.is-ok { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45); }
+.bindl-reg-badge.is-update { background: rgba(250, 204, 21, 0.24); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.65); }
+.bindl-reg-actions { margin-top: 8px; }
+.bindl-reg-status-box { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; border: 1px solid var(--bd, #cbd5e1); background: #f8fafc; color: #0f172a; margin-bottom: 12px; }
+.bindl-reg-status-box.is-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.bindl-reg-status-box.is-update { background: #fefce8; border-color: #facc15; color: #854d0e; }
+.bindl-reg-status-box.is-warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+.bindl-reg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bd, #cbd5e1); background: var(--sf, #fff); font-size: 0.82rem; margin-bottom: 12px; }
+.bindl-reg-sec { margin-top: 12px; }
+.bindl-reg-sec h5 { margin: 0 0 6px; font-size: 0.86rem; }
+.bindl-reg-src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.bindl-reg-src-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--bd, #cbd5e1); text-decoration: none; color: inherit; background: var(--sf, #fff); font-size: 0.78rem; transition: border-color .15s ease, transform .15s ease; }
+.bindl-reg-src-item:hover { border-color: #0d9488; transform: translateY(-1px); }
+.bindl-reg-src-item span { color: var(--mu, #64748b); }
 @media print {
   html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; background: #fff !important; }
   body > *:not(#print-area) { display: none !important; }

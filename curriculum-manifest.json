@@ -1,0 +1,72 @@
+{
+  "manifestVersion": "1.0.0",
+  "regulationCode": "BSKAP No. 046/H/KR/2025",
+  "regulationShort": "046/H/KR/2025",
+  "regulationTitle": "Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan (BSKAP) Kemendikdasmen tentang Capaian Pembelajaran pada PAUD, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah",
+  "replaces": "BSKAP No. 032/H/KR/2024",
+  "effectiveDate": "2025-07-16",
+  "lastVerified": "2026-12-31",
+  "status": "ACTIVE",
+  "phase": "Fase D",
+  "grades": ["VII", "VIII", "IX"],
+  "totalSubjects": 14,
+  "totalDocs": 267,
+  "masterUrl": "https://sim-sekolah-pro.vercel.app/curriculum-manifest.json",
+  "officialSources": [
+    {
+      "name": "Kurikulum Kemendikdasmen (BSKAP)",
+      "url": "https://kurikulum.kemdikbud.go.id/",
+      "desc": "Pusat rujukan resmi Capaian Pembelajaran (CP), ATP, dan panduan Pembelajaran Mendalam."
+    },
+    {
+      "name": "JDIH Kemendikdasmen",
+      "url": "https://jdih.kemendikdasmen.go.id/",
+      "desc": "Salinan hukum resmi Permendikdasmen dan Keputusan Kepala BSKAP terbaru."
+    },
+    {
+      "name": "Sistem Informasi Perbukuan (SIBI)",
+      "url": "https://buku.kemendikdasmen.go.id/",
+      "desc": "Buku teks utama & panduan guru resmi PDF terbaru untuk semua mapel SMP."
+    },
+    {
+      "name": "Ruang GTK — Rumah Pendidikan",
+      "url": "https://rumah.pendidikan.go.id/",
+      "desc": "Perangkat ajar, modul projek kokurikuler, dan asesmen kurasi kementerian."
+    },
+    {
+      "name": "Pusmendik (Asesmen Nasional)",
+      "url": "https://pusmendik.kemdikbud.go.id/",
+      "desc": "Kisi-kisi & contoh soal literasi/numerasi serta panduan asesmen nasional."
+    }
+  ],
+  "subjects": [
+    { "code": "BIN", "name": "Bahasa Indonesia", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "MTK", "name": "Matematika", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "IPA", "name": "Ilmu Pengetahuan Alam", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "IPS", "name": "Ilmu Pengetahuan Sosial", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "BIG", "name": "Bahasa Inggris", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "PPKN", "name": "Pendidikan Pancasila", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "KKA", "name": "Koding dan Kecerdasan Artifisial", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "PAI", "name": "Pendidikan Agama Islam dan Budi Pekerti", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "PJOK", "name": "Pendidikan Jasmani, Olahraga, dan Kesehatan", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "INF", "name": "Informatika", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "SB", "name": "Seni Budaya", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "PKR", "name": "Prakarya", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "BDA", "name": "Bahasa Daerah (Bahasa Jawa)", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" },
+    { "code": "BK", "name": "Bimbingan dan Konseling", "version": "2025.046", "grades": ["VII", "VIII", "IX"], "reg": "046/H/KR/2025" }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-31",
+      "reg": "BSKAP No. 046/H/KR/2025",
+      "summary": "Manifest awal terverifikasi untuk seluruh 14 mapel SMP (267 dokumen Fase D Kelas VII–IX) dengan fitur Cek Update Kurikulum, ekspor/impor paket non-destruktif, & pemantau mingguan GitHub Actions."
+    },
+    {
+      "version": "0.9.0",
+      "date": "2025-07-16",
+      "reg": "BSKAP No. 046/H/KR/2025",
+      "summary": "Pemberlakuan SK Kepala BSKAP No. 046/H/KR/2025 menggantikan SK No. 032/H/KR/2024 sebagai rujukan utama CP/ATP/Prota/Promes/KKTP/Modul Ajar."
+    }
+  ]
+}

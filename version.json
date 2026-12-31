@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "57",
-  "swVersion": "smartedu26-v57",
+  "version": "58",
+  "swVersion": "smartedu26-v58",
   "engineVersion": "1.3.0",
   "releasedAt": "2026-12-31",
-  "notes": "Sinkron penuh dari SIM Sekolah Pro v3.38.8: perbaikan cetak/unduh PDF asli Bank Modul (cover 0.87–0.90 hMm tanpa halaman ke-2 kosong + print-color-adjust:exact, render PDF asli 2× DPI via lib/pdf.min.js tanpa teks OCR acak/Kop ganda/border merah, fullBleedPdf margin 4mm, Word .doc jaga richHtml), bundling lib/pdf.min.js & lib/pdf.worker.min.js, & cache-busting ?v=57."
+  "notes": "Sinkron penuh dari SIM Sekolah Pro v3.39.1: curriculum-manifest.json (BSKAP No. 046/H/KR/2025, 14 mapel, 5 tautan resmi Kemendikdasmen), badge status regulasi + tombol Cek Update Kurikulum + modal ekspor/impor paket .json non-destruktif di Bank Modul, & cache-busting ?v=58."
 }
