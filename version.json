@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "53",
-  "swVersion": "smartedu26-v53",
-  "engineVersion": "1.1.0",
+  "version": "54",
+  "swVersion": "smartedu26-v54",
+  "engineVersion": "1.2.0",
   "releasedAt": "2026-12-31",
-  "notes": "Fix latar hitam logo sekolah kanan pada Kop Surat: stripLogoCanvasBg kini membersihkan latar seragam terang MAUPUN hitam/gelap dengan anti-alias tepi luar serta memperbarui img[data-sch-logo] langsung ke PNG transparan."
+  "notes": "Sinkron prota-promes-engine.js v1.2.0: deteksi minggu kosong/libur dari header (contoh Juli minggu 1–2 otomatis digeser ke minggu ke-3), pewarnaan merah samar, toggle minggu efektif & sinkron kalender."
 }
