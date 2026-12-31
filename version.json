@@ -1,8 +1,8 @@
 {
   "name": "26. SmartEdu One",
-  "version": "55",
-  "swVersion": "smartedu26-v55",
+  "version": "56",
+  "swVersion": "smartedu26-v56",
   "engineVersion": "1.3.0",
   "releasedAt": "2026-12-31",
-  "notes": "Sinkron prota-promes-engine.js v1.3.0: autoShiftPromesIfNeeded (geser JP otomatis dari kolom merah lama saat pratinjau/cetak/Excel), kunci angka di sel merah namun tetap izinkan keterangan teks (Libur Semester 1/2, MPLS, STS, SAS, ASAT)."
+  "notes": "Sinkron penuh lib/bin-deeplearning.js, lib/perangkat-importer.js (fokus PDF & Excel) & assets/omr-bindl.css dari SIM Sekolah Pro v3.38.7: Sampul Hal. 1 non-destruktif (PDF/file asli tidak diubah, dropdown Sampul #1–#6, Word export), Promes kunci sel merah + auto-shift, Smart Upsert anti-duplikat, & cache-busting ?v=56."
 }
