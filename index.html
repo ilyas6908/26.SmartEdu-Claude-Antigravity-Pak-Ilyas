@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=56">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=57">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -2713,7 +2713,8 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
         jszip: { chk: function () { return !!window.JSZip; }, src: ['lib/jszip.min.js'] },
         jspdf: { chk: function () { return !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable); }, src: ['lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js'] },
         chart: { chk: function () { return !!window.Chart; }, src: ['lib/chart.umd.min.js'] },
-        html2canvas: { chk: function () { return !!window.html2canvas; }, src: ['lib/html2canvas.min.js'] }
+        html2canvas: { chk: function () { return !!window.html2canvas; }, src: ['lib/html2canvas.min.js'] },
+        pdfjs: { chk: function () { return !!window.pdfjsLib; }, src: ['lib/pdf.min.js'] }
       };
       var busy = {};
       function addScript(url) {
@@ -9944,12 +9945,12 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 })(window);
 
 </script>
-<script src="lib/kurikulum-lintas-mapel-dl.js?v=56"></script>
-<script src="lib/prota-promes-engine.js?v=56"></script>
-<script src="lib/kurikulum-semua-mapel-dl.js?v=56"></script>
-<script src="lib/perangkat-importer.js?v=56"></script>
-<script src="lib/cover-templates.js?v=56"></script>
-<script src="lib/bin-deeplearning.js?v=56"></script>
+<script src="lib/kurikulum-lintas-mapel-dl.js?v=57"></script>
+<script src="lib/prota-promes-engine.js?v=57"></script>
+<script src="lib/kurikulum-semua-mapel-dl.js?v=57"></script>
+<script src="lib/perangkat-importer.js?v=57"></script>
+<script src="lib/cover-templates.js?v=57"></script>
+<script src="lib/bin-deeplearning.js?v=57"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -10651,8 +10652,9 @@ function paperSpec(paper, landscape) {
   };
 }
 function printDocHtml(html, landscape, paper, opts) {
+  opts = opts || {};
   var sp = paperSpec(paper, landscape);
-  var pg = '@page{' + sp.pageCss + '}';
+  var pg = opts.fullBleedPdf ? ('@page{size:' + (sp.size || (landscape ? 'A4 landscape' : 'A4 portrait')) + ';margin:4mm;}') : ('@page{' + sp.pageCss + '}');
   var rawCss = (global.__APP_CSS_TEXT || Array.prototype.map.call(document.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n'));
   var css = rawCss
     .replace(/#print-area\s*\{\s*display:\s*none\s*;?\s*\}/gi, '')
@@ -10852,12 +10854,13 @@ function waitDomImages(root, maxMs) {
   }));
 }
 /** Cadangan untuk komputer: dialog cetak peramban pada halaman ini. */
-function printInPage(html, landscape, paper) {
+function printInPage(html, landscape, paper, opts) {
+  opts = opts || {};
   var sp = paperSpec(paper, landscape);
   var st = document.getElementById('pgstyle'); if (!st) { st = document.createElement('style'); st.id = 'pgstyle'; document.head.appendChild(st); }
-  st.textContent = '@page{' + sp.pageCss + '}';
+  st.textContent = opts.fullBleedPdf ? ('@page{size:' + (sp.size || (landscape ? 'A4 landscape' : 'A4 portrait')) + ';margin:4mm;}') : ('@page{' + sp.pageCss + '}');
   var area = $('#print-area');
-  area.innerHTML = html + buildPrintFooterHtml(new Date());
+  area.innerHTML = opts.fullBleedPdf ? html : (html + buildPrintFooterHtml(new Date()));
   var locked = document.body.classList.contains('noscroll'); document.body.classList.remove('noscroll');
   var restore = function () { window.removeEventListener('afterprint', restore); if (locked && $('#modal-root').children.length) document.body.classList.add('noscroll'); };
   window.addEventListener('afterprint', restore); setTimeout(restore, 120000);
@@ -10884,7 +10887,7 @@ function printHtml(html, landscape, name, opts) {
       var el = m.el;
       function updatePrev() {
         var sp = paperSpec(curPaper, landscape);
-        try { $('#pp_prev', el).srcdoc = printDocHtml(curHtml, landscape, curPaper); } catch (e) {}
+        try { $('#pp_prev', el).srcdoc = printDocHtml(curHtml, landscape, curPaper, opts); } catch (e) {}
         var inf = $('#pp_info', el); if (inf) inf.textContent = sp.label + (landscape ? ' · Mendatar' : ' · Tegak');
       }
       updatePrev();
@@ -10907,8 +10910,8 @@ function printHtml(html, landscape, name, opts) {
       $('#pp_open', el).onclick = function () { if (lastBlob) window.open(URL.createObjectURL(lastBlob), '_blank'); };
       $('#pp_print', el).onclick = function () {
         var b = this; b.disabled = true; busy(true, 'Menyiapkan cetak…');
-        mediaReady.then(function (hReady) { busy(false); b.disabled = false; printInPage(hReady, landscape, curPaper); })
-          .catch(function () { busy(false); b.disabled = false; printInPage(curHtml, landscape, curPaper); });
+        mediaReady.then(function (hReady) { busy(false); b.disabled = false; printInPage(hReady, landscape, curPaper, opts); })
+          .catch(function () { busy(false); b.disabled = false; printInPage(curHtml, landscape, curPaper, opts); });
       };
     }
   });
@@ -12982,7 +12985,7 @@ VIEWS.plans = function () {
       } else {
         $('#ap_body').innerHTML = '<div class="card"><p class="hint">Memuat Studio Template Sampul (1–6)…</p></div>';
         var _cs = document.createElement('script');
-        _cs.src = 'lib/cover-templates.js?v=56&cb=' + Date.now();
+        _cs.src = 'lib/cover-templates.js?v=57&cb=' + Date.now();
         _cs.onload = mountSampul;
         _cs.onerror = function () { $('#ap_body').innerHTML = '<div class="card"><p class="hint">Gagal memuat lib/cover-templates.js.</p></div>'; };
         document.head.appendChild(_cs);

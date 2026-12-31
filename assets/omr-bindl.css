@@ -179,12 +179,56 @@ textarea.promes-wk-locked::placeholder {
   margin-bottom: 18px;
   padding-bottom: 14px;
   border-bottom: 2px dashed rgba(13, 110, 102, 0.35);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.bindl-orig-pdf-page {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  line-height: 0;
+}
+.bindl-orig-pdf-page img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 0;
 }
 @media print {
-  .bindl-cover-preview-wrap {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
+  #print-area .bindl-cover-preview-wrap {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #print-area .bindl-cover-preview-wrap > * {
+    border: 0 !important;
+    box-shadow: none !important;
+    max-height: 266mm !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #print-area .bindl-orig-pdf-page {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  #print-area .bindl-orig-pdf-page:last-of-type,
+  #print-area .bindl-orig-pdf-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 }
 
