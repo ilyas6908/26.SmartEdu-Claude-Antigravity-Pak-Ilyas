@@ -1,29 +1,23 @@
 {
   "name": "26. SmartEdu One",
-  "version": "60",
-  "build": 60,
-  "swVersion": "smartedu26-v60",
-  "engineVersion": "1.4.0",
+  "version": "61",
+  "build": 61,
+  "swVersion": "smartedu26-v61",
+  "engineVersion": "1.5.0",
   "releasedAt": "2027-01-01",
-  "notes": "Sinkron penuh dari SIM Sekolah Pro v3.40.0: Master Minggu Efektif Sekolah Terpadu (prota-promes-engine.js v1.4.0), cascade otomatis ke seluruh Promes (14 mapel VII–IX), override per tingkat, Kunci Master, Tarik Master & Undo 1-klik.",
+  "notes": "Sinkron penuh dari SIM Sekolah Pro v3.41.0: preset resmi Kalender Pendidikan Provinsi Jawa Timur TP 2026/2027 + SKB 3 Menteri (kaldik-jatim.json, prota-promes-engine.js v1.5.0) — tombol 1-klik di Panel Promes langsung mengisi Ganjil 23 mgg / Genap 25 mgg.",
   "history": [
+    {
+      "version": "61",
+      "build": 61,
+      "date": "2027-01-01",
+      "notes": "Sinkron preset Kaldik Jawa Timur TP 2026/2027 (kaldik-jatim.json, prota-promes-engine.js v1.5.0, bin-deeplearning.js) + precache offline SW v61."
+    },
     {
       "version": "60",
       "build": 60,
       "date": "2027-01-01",
-      "notes": "Sinkron Master Minggu Efektif Sekolah Terpadu (prota-promes-engine.js v1.4.0, bin-deeplearning.js, omr-bindl.css): Terapkan ke Sekolah (cascade ke seluruh Promes), Tarik Master, override per tingkat VII/VIII/IX, Kunci Master & Undo."
-    },
-    {
-      "version": "59",
-      "build": 59,
-      "date": "2027-01-01",
-      "notes": "Pasang kartu notifikasi pembaruan aplikasi seragam (lib/update-notifier.js): ikon sparkle, Riwayat Versi (modal changelog), tombol Mengerti (anti-loop), & Muat Ulang otomatis bila server lebih baru."
-    },
-    {
-      "version": "58",
-      "build": 58,
-      "date": "2026-12-31",
-      "notes": "Sinkron penuh curriculum-manifest.json (BSKAP No. 046/H/KR/2025, 14 mapel, 5 tautan resmi Kemendikdasmen) & tombol Cek Update Kurikulum."
+      "notes": "Sinkron Master Minggu Efektif Sekolah Terpadu (prota-promes-engine.js v1.4.0, bin-deeplearning.js, omr-bindl.css)."
     }
   ]
 }

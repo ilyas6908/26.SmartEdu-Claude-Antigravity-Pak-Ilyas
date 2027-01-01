@@ -1,11 +1,12 @@
 // Service Worker — 26. SmartEdu One
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v60';
+const VERSI = 'smartedu26-v61';
 const ASET = [
   './',
   'index.html',
   'manifest.webmanifest',
   'curriculum-manifest.json',
+  'kaldik-jatim.json',
   'assets/icon-192.png',
   'assets/logo-sekolah.png',
   'assets/logo-kab.png',

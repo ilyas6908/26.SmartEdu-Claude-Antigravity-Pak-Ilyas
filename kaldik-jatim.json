@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "updatedAt": "2027-01-01",
+  "region": "Jawa Timur",
+  "defaultAcademicYear": "2026/2027",
+  "years": {
+    "2026/2027": {
+      "academicYear": "2026/2027",
+      "source": "Keputusan Kepala Dinas Pendidikan Provinsi Jawa Timur (Kaldik 2026/2027) + SKB 3 Menteri 2026–2027",
+      "notes": "Preset dapat disesuaikan bebas oleh sekolah (kebijakan 5 vs 6 hari sekolah, jadwal STS/SAS internal, serta penyesuaian Sidang Isbat awal Ramadan & Idulfitri 1448 H).",
+      "ganjil": {
+        "blocked": {
+          "0": "L",
+          "1": "L",
+          "2": "MPLS",
+          "15": "STS",
+          "27": "SAS",
+          "28": "L",
+          "29": "L"
+        },
+        "effectiveCount": 23,
+        "totalSlots": 30
+      },
+      "genap": {
+        "blocked": {
+          "0": "L",
+          "11": "L",
+          "27": "ASAT",
+          "28": "L",
+          "29": "L"
+        },
+        "effectiveCount": 25,
+        "totalSlots": 30
+      },
+      "holidays": [
+        { "date": "2026-07-01", "title": "Libur Kenaikan Kelas (1–12 Jul 2026)", "type": "Libur", "category": "Libur Kaldik Jatim" },
+        { "date": "2026-07-13", "title": "Hari Pertama Masuk Sekolah & MPLS TP 2026/2027", "type": "MPLS", "category": "Kaldik Jatim" },
+        { "date": "2026-08-17", "title": "Libur Nasional HUT RI ke-81", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2026-08-25", "title": "Libur Maulid Nabi Muhammad SAW 1448 H", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2026-10-01", "title": "Kegiatan Tengah Semester (KTS) / STS Ganjil (1–3 Okt)", "type": "STS", "category": "Kaldik Jatim" },
+        { "date": "2026-12-21", "title": "Libur Semester Ganjil (21–31 Des 2026)", "type": "Libur", "category": "Libur Kaldik Jatim" },
+        { "date": "2026-12-25", "title": "Libur Hari Raya Natal", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-01-01", "title": "Libur Tahun Baru 2027 Masehi", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-01-04", "title": "Hari Pertama Masuk Sekolah Semester Genap", "type": "Kegiatan", "category": "Kaldik Jatim" },
+        { "date": "2027-01-05", "title": "Libur Isra Mikraj Nabi Muhammad SAW 1448 H", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-02-05", "title": "Cuti Bersama Tahun Baru Imlek 2578", "type": "Libur", "category": "Cuti Bersama" },
+        { "date": "2027-02-06", "title": "Libur Tahun Baru Imlek 2578 Kongzili", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-03-08", "title": "Libur Hari Suci Nyepi 1949", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-03-09", "title": "Cuti Bersama Idulfitri 1448 H", "type": "Libur", "category": "Cuti Bersama" },
+        { "date": "2027-03-10", "title": "Libur Hari Raya Idulfitri 1448 H (Hari 1)", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-03-11", "title": "Libur Hari Raya Idulfitri 1448 H (Hari 2)", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-03-12", "title": "Cuti Bersama Idulfitri 1448 H", "type": "Libur", "category": "Cuti Bersama" },
+        { "date": "2027-03-15", "title": "Cuti Bersama Idulfitri 1448 H", "type": "Libur", "category": "Cuti Bersama" },
+        { "date": "2027-03-26", "title": "Libur Wafat Yesus Kristus (Jumat Agung)", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-05-01", "title": "Libur Hari Buruh Internasional", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-05-06", "title": "Libur Kenaikan Yesus Kristus", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-05-17", "title": "Libur Hari Raya Iduladha 1448 H", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-05-20", "title": "Libur Hari Raya Waisak 2571 BE", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-06-01", "title": "Libur Hari Lahir Pancasila", "type": "Libur", "category": "Libur Nasional" },
+        { "date": "2027-06-21", "title": "Perkiraan Awal Libur Akhir Tahun Ajaran 2026/2027", "type": "Libur", "category": "Libur Kaldik Jatim" }
+      ]
+    }
+  }
+}
