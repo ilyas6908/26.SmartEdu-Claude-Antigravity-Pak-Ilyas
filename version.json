@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "61",
-  "build": 61,
-  "swVersion": "smartedu26-v61",
+  "version": "62",
+  "build": 62,
+  "swVersion": "smartedu26-v62",
   "engineVersion": "1.5.0",
   "releasedAt": "2027-01-01",
-  "notes": "Sinkron penuh dari SIM Sekolah Pro v3.41.0: preset resmi Kalender Pendidikan Provinsi Jawa Timur TP 2026/2027 + SKB 3 Menteri (kaldik-jatim.json, prota-promes-engine.js v1.5.0) — tombol 1-klik di Panel Promes langsung mengisi Ganjil 23 mgg / Genap 25 mgg.",
+  "notes": "Pilar 26 PAKETAPLIKASI.MD: Parade Foto Guru di sinar memancar Mitra + 3 logo resmi (Kab. Mojokerto, Dies Natalis 44, SMPN 1 Gondang) + bintang meletus, Pita Nama kecil, 3 Tema Bingkai (Emas/Cyan/Merdeka), Galeri hingga 6 foto GTK (dinamis N*8s), & ekspor/impor JSON lintas perangkat.",
   "history": [
+    {
+      "version": "62",
+      "build": 62,
+      "date": "2027-01-01",
+      "notes": "Terapkan Pilar 26 (mitra-showcase.css + mitra-showcase.js + 3 PNG logo resmi): sinar aurora, ledakan bintang, parade foto guru + galeri 6 GTK, pita nama, 3 tema bingkai (Emas/Cyan/Merdeka), & ekspor/impor JSON siap sinkron."
+    },
     {
       "version": "61",
       "build": 61,

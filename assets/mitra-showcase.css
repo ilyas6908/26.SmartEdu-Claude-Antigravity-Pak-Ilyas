@@ -1,0 +1,421 @@
+/* ============================================================================
+ * MITRA SHOWCASE — Pilar 26 PAKETAPLIKASI.MD (Universal Drop-In Module)
+ * Aurora Beams + Firework Bursts + Starbursts + 3 Official Logos
+ * + Profile/Team Photo Parade (N*8s dynamic) + Name Ribbon + 3 Frames + 6 Gallery
+ * + Cloud Sync API (window.MitraShowcase.exportData / importData)
+ * ============================================================================ */
+
+.ms-host-active {
+  position: relative !important;
+  overflow: hidden !important;
+}
+.ms-host-active > *:not(.ms-fx-layer):not(.ms-stage):not(.ms-config-btn) {
+  position: relative;
+  z-index: 3;
+}
+
+.ms-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* 2 sweeping aurora beams */
+.ms-beam {
+  position: absolute;
+  top: -35%;
+  width: 36%;
+  height: 185%;
+  border-radius: 50%;
+  opacity: 0;
+  filter: blur(22px);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.ms-beam-1 {
+  left: 16%;
+  background: linear-gradient(125deg, transparent 10%, rgba(56, 189, 248, 0.32) 38%, rgba(250, 204, 21, 0.24) 55%, rgba(244, 63, 94, 0.22) 74%, transparent 92%);
+  animation: msBeamSweepA 14s ease-in-out infinite;
+}
+.ms-beam-2 {
+  right: 12%;
+  background: linear-gradient(235deg, transparent 10%, rgba(168, 85, 247, 0.28) 38%, rgba(34, 211, 238, 0.26) 58%, rgba(52, 211, 153, 0.2) 76%, transparent 92%);
+  animation: msBeamSweepB 16s ease-in-out 2s infinite;
+}
+@keyframes msBeamSweepA {
+  0%, 100% { opacity: 0.14; transform: translateX(-28%) rotate(-18deg) scale(0.95); }
+  50% { opacity: 0.56; transform: translateX(34%) rotate(12deg) scale(1.08); }
+}
+@keyframes msBeamSweepB {
+  0%, 100% { opacity: 0.14; transform: translateX(28%) rotate(18deg) scale(0.94); }
+  50% { opacity: 0.52; transform: translateX(-34%) rotate(-12deg) scale(1.06); }
+}
+
+/* Firework bursts */
+.ms-burst {
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.12);
+  will-change: transform, opacity;
+  animation: msBurstAnim 4.8s cubic-bezier(0.16, 0.84, 0.32, 1) infinite;
+}
+.ms-burst::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--ms-c1, #ff4d94) 0deg 6deg,
+    transparent 6deg 20deg,
+    var(--ms-c2, #fbbf24) 20deg 25deg,
+    transparent 25deg 40deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 10%, #000 32%, #000 58%, transparent 74%);
+  mask-image: radial-gradient(circle, transparent 10%, #000 32%, #000 58%, transparent 74%);
+  filter: drop-shadow(0 0 6px var(--ms-c1, #ff4d94));
+}
+.ms-burst::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--ms-c2, #fbbf24) 40%, transparent 78%);
+}
+.ms-b1 { left: 10%; top: 30%; --ms-c1: #ff4d94; --ms-c2: #facc15; animation-delay: 0s; animation-duration: 4.9s; }
+.ms-b2 { left: 27%; top: 68%; --ms-c1: #38bdf8; --ms-c2: #a855f7; animation-delay: 1.1s; animation-duration: 5.3s; }
+.ms-b3 { left: 48%; top: 24%; --ms-c1: #34d399; --ms-c2: #facc15; animation-delay: 2.0s; animation-duration: 4.7s; }
+.ms-b4 { left: 68%; top: 70%; --ms-c1: #fb923c; --ms-c2: #f43f5e; animation-delay: 0.7s; animation-duration: 5.6s; }
+.ms-b5 { left: 88%; top: 28%; --ms-c1: #a78bfa; --ms-c2: #22d3ee; animation-delay: 2.9s; animation-duration: 5.0s; }
+.ms-b6 { left: 40%; top: 74%; --ms-c1: #facc15; --ms-c2: #fb7185; animation-delay: 3.4s; animation-duration: 4.5s; width: 84px; height: 84px; }
+.ms-b7 { left: 79%; top: 56%; --ms-c1: #2dd4bf; --ms-c2: #38bdf8; animation-delay: 1.7s; animation-duration: 5.2s; width: 84px; height: 84px; }
+@keyframes msBurstAnim {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.12) rotate(0deg); }
+  12% { opacity: 0.92; transform: translate(-50%, -50%) scale(0.85) rotate(16deg); }
+  36% { opacity: 0.72; transform: translate(-50%, -50%) scale(1.12) rotate(36deg); }
+  62%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.32) rotate(54deg); }
+}
+
+/* Twinkling 4/8-point stars */
+.ms-star {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--ms-sc, #fde047);
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+  filter: drop-shadow(0 0 7px var(--ms-sc, #fde047));
+  opacity: 0;
+  animation: msStarPop 3.4s ease-in-out infinite;
+}
+.ms-star-8 {
+  clip-path: polygon(50% 0%, 61% 24%, 85% 15%, 76% 39%, 100% 50%, 76% 61%, 85% 85%, 61% 76%, 50% 100%, 39% 76%, 15% 85%, 24% 61%, 0% 50%, 24% 39%, 15% 15%, 39% 24%);
+}
+.ms-s1 { left: 7%; top: 20%; --ms-sc: #fde047; animation-delay: 0.2s; }
+.ms-s2 { left: 19%; top: 62%; --ms-sc: #38bdf8; animation-delay: 1.0s; }
+.ms-s3 { left: 32%; top: 22%; --ms-sc: #fb7185; animation-delay: 1.8s; }
+.ms-s4 { left: 45%; top: 72%; --ms-sc: #34d399; animation-delay: 0.6s; }
+.ms-s5 { left: 56%; top: 18%; --ms-sc: #a78bfa; animation-delay: 2.3s; }
+.ms-s6 { left: 66%; top: 66%; --ms-sc: #fbbf24; animation-delay: 1.3s; }
+.ms-s7 { left: 77%; top: 24%; --ms-sc: #22d3ee; animation-delay: 2.7s; }
+.ms-s8 { left: 91%; top: 58%; --ms-sc: #f472b6; animation-delay: 0.9s; }
+.ms-s9 { left: 14%; top: 78%; --ms-sc: #fde047; animation-delay: 2.1s; width: 13px; height: 13px; }
+.ms-s10 { left: 61%; top: 38%; --ms-sc: #5eead4; animation-delay: 0.4s; width: 13px; height: 13px; }
+.ms-s11 { left: 83%; top: 78%; --ms-sc: #fb923c; animation-delay: 1.5s; width: 13px; height: 13px; }
+.ms-s12 { left: 39%; top: 44%; --ms-sc: #c084fc; animation-delay: 2.9s; width: 12px; height: 12px; }
+@keyframes msStarPop {
+  0%, 100% { opacity: 0; transform: scale(0.35) rotate(0deg); }
+  45% { opacity: 0.96; transform: scale(1.18) rotate(36deg); }
+  75% { opacity: 0.4; transform: scale(0.85) rotate(60deg); }
+}
+
+/* Parade stage above marquee */
+.ms-stage {
+  position: relative;
+  height: 82px;
+  margin: 0 0 6px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+.ms-glide {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.ms-glide::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ms-glow, rgba(250, 204, 21, 0.56)) 0%, var(--ms-glow2, rgba(56, 189, 248, 0.28)) 48%, transparent 74%);
+  filter: blur(5px);
+  animation: msHaloPulse 2.6s ease-in-out infinite;
+}
+.ms-glide::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  width: 14px;
+  height: 14px;
+  background: var(--ms-star-c, #fde047);
+  clip-path: polygon(50% 0%, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0% 50%, 38% 36%);
+  filter: drop-shadow(0 0 6px var(--ms-star-c, #fde047)) drop-shadow(0 0 2px #fff);
+  animation: msTrailStar 1.9s ease-in-out infinite;
+}
+.ms-glide img {
+  position: relative;
+  z-index: 1;
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 8px var(--ms-glow, rgba(250, 204, 21, 0.45)));
+}
+.ms-glide.is-person img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: rgba(15, 23, 42, 0.85);
+}
+.ms-glide.ms-frame-gold { --ms-glow: rgba(250, 204, 21, 0.7); --ms-glow2: rgba(245, 158, 11, 0.42); --ms-star-c: #fde047; }
+.ms-glide.ms-frame-gold img { border: 2.5px solid #facc15; box-shadow: 0 0 14px rgba(250, 204, 21, 0.72), 0 4px 12px rgba(0, 0, 0, 0.38); }
+.ms-glide.ms-frame-cyan { --ms-glow: rgba(34, 211, 238, 0.72); --ms-glow2: rgba(59, 130, 246, 0.44); --ms-star-c: #7dd3fc; }
+.ms-glide.ms-frame-cyan img { border: 2.5px solid #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.72), 0 4px 12px rgba(0, 0, 0, 0.38); }
+.ms-glide.ms-frame-merdeka { --ms-glow: rgba(244, 63, 94, 0.6); --ms-glow2: rgba(34, 197, 94, 0.44); --ms-star-c: #fde047; }
+.ms-glide.ms-frame-merdeka img {
+  border: 2.5px solid transparent;
+  background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)) padding-box,
+              linear-gradient(135deg, #ef4444, #facc15, #22c55e, #38bdf8) border-box;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.5), 0 0 18px rgba(56, 189, 248, 0.38), 0 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+.ms-pill {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: 122px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--ms-star-c, #fde047);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+  line-height: 1.35;
+}
+.ms-star-pop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.15);
+  will-change: transform, opacity;
+}
+.ms-star-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--si-c1, #fde047) 0deg 8deg, transparent 8deg 22deg, var(--si-c2, #38bdf8) 22deg 28deg, transparent 28deg 45deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 10%, #000 32%, #000 60%, transparent 78%);
+  mask-image: radial-gradient(circle, transparent 10%, #000 32%, #000 60%, transparent 78%);
+}
+.ms-star-pop::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  background: #fff;
+  clip-path: polygon(50% 0%, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0% 50%, 38% 36%);
+  filter: drop-shadow(0 0 8px var(--si-c1, #fde047));
+}
+@keyframes msHaloPulse { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.16); opacity: 1; } }
+@keyframes msTrailStar { 0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.45; } 50% { transform: scale(1.22) rotate(45deg); opacity: 1; } }
+
+/* Floating button to open Foto Sinar Mitra manager modal */
+.ms-config-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.ms-config-btn:hover { transform: translateY(-1px); border-color: #fde047; background: rgba(15, 23, 42, 0.94); }
+
+/* Config Modal (adaptive dark/light) */
+.ms-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  background: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ms-modal {
+  width: min(520px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 18px 20px;
+  background: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[data-theme="light"] .ms-modal {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+}
+.ms-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ms-modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.ms-close {
+  border: none;
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+}
+.ms-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ms-inp {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.65);
+  color: inherit;
+  font-size: 13px;
+}
+[data-theme="light"] .ms-inp { background: #f8fafc; }
+.ms-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.65);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-theme="light"] .ms-btn { background: #f1f5f9; }
+.ms-btn-p { background: #0d9488; border-color: #14b8a6; color: #fff; }
+.ms-btn-d { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #f87171; }
+.ms-btn.is-on { border-color: #facc15; box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.5); }
+.ms-btn[data-ms-frame="cyan"].is-on { border-color: #38bdf8; color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5); }
+.ms-btn[data-ms-frame="gold"].is-on { border-color: #facc15; color: #facc15; }
+.ms-btn[data-ms-frame="merdeka"].is-on { border-color: #fb7185; background: linear-gradient(135deg, rgba(239,68,68,.2), rgba(250,204,21,.2), rgba(34,197,94,.2)); }
+.ms-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ms-preview-av {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ms-preview-av img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.ms-gal-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ms-gal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px 2px 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.1);
+  font-size: 12px;
+  max-width: 165px;
+}
+.ms-gal-chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: center top; }
+.ms-gal-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.ms-gal-chip button { border: none; background: transparent; color: #f87171; font-size: 15px; cursor: pointer; padding: 0 2px; line-height: 1; }
+.ms-note { font-size: 11px; opacity: 0.78; margin: 6px 0 0; line-height: 1.45; }
+
+@media (max-width: 1024px) {
+  .ms-stage { height: 70px; }
+  .ms-glide, .ms-glide img, .ms-glide.is-person img { width: 42px; height: 42px; }
+  .ms-pill { font-size: 0.55rem; bottom: -14px; max-width: 102px; }
+}
+@media (max-width: 640px) {
+  .ms-stage { height: 62px; }
+  .ms-glide, .ms-glide img, .ms-glide.is-person img { width: 36px; height: 36px; }
+  .ms-pill { font-size: 0.5rem; bottom: -13px; max-width: 88px; padding: 1px 5px; }
+  .ms-burst { width: 76px; height: 76px; }
+  .ms-config-btn { font-size: 10px; padding: 3px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-beam { animation: none; opacity: 0.25; }
+  .ms-burst, .ms-star, .ms-star-pop { animation: none; opacity: 0; }
+  .ms-stage { display: flex; align-items: center; justify-content: center; gap: 22px; }
+  .ms-glide { position: static; animation: none !important; opacity: 1; transform: none; }
+}
+@media print {
+  .ms-fx-layer, .ms-stage, .ms-config-btn, .ms-modal-back { display: none !important; }
+}

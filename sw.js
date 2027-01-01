@@ -1,6 +1,6 @@
 // Service Worker — 26. SmartEdu One
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v61';
+const VERSI = 'smartedu26-v62';
 const ASET = [
   './',
   'index.html',
@@ -10,7 +10,11 @@ const ASET = [
   'assets/icon-192.png',
   'assets/logo-sekolah.png',
   'assets/logo-kab.png',
+  'assets/logos/kab-mojokerto.png',
+  'assets/logos/dies-natalis-44.png',
+  'assets/logos/smpn1-gondang.png',
   'assets/omr-bindl.css',
+  'assets/mitra-showcase.css',
   'lib/qrcode.min.js',
   'lib/prota-promes-engine.js',
   'lib/kurikulum-lintas-mapel-dl.js',
@@ -18,6 +22,7 @@ const ASET = [
   'lib/perangkat-importer.js',
   'lib/cover-templates.js',
   'lib/bin-deeplearning.js',
+  'lib/mitra-showcase.js',
   'lib/update-notifier.js'
 ];
 
