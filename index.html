@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=58">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=59">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -9945,12 +9945,13 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 })(window);
 
 </script>
-<script src="lib/kurikulum-lintas-mapel-dl.js?v=58"></script>
-<script src="lib/prota-promes-engine.js?v=58"></script>
-<script src="lib/kurikulum-semua-mapel-dl.js?v=58"></script>
-<script src="lib/perangkat-importer.js?v=58"></script>
-<script src="lib/cover-templates.js?v=58"></script>
-<script src="lib/bin-deeplearning.js?v=58"></script>
+<script src="lib/kurikulum-lintas-mapel-dl.js?v=59"></script>
+<script src="lib/prota-promes-engine.js?v=59"></script>
+<script src="lib/kurikulum-semua-mapel-dl.js?v=59"></script>
+<script src="lib/perangkat-importer.js?v=59"></script>
+<script src="lib/cover-templates.js?v=59"></script>
+<script src="lib/bin-deeplearning.js?v=59"></script>
+<script defer src="lib/update-notifier.js?v=59" data-app-name="26. SmartEdu One" data-version="59" data-build="59" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -12985,7 +12986,7 @@ VIEWS.plans = function () {
       } else {
         $('#ap_body').innerHTML = '<div class="card"><p class="hint">Memuat Studio Template Sampul (1–6)…</p></div>';
         var _cs = document.createElement('script');
-        _cs.src = 'lib/cover-templates.js?v=58&cb=' + Date.now();
+        _cs.src = 'lib/cover-templates.js?v=59&cb=' + Date.now();
         _cs.onload = mountSampul;
         _cs.onerror = function () { $('#ap_body').innerHTML = '<div class="card"><p class="hint">Gagal memuat lib/cover-templates.js.</p></div>'; };
         document.head.appendChild(_cs);
@@ -17626,8 +17627,8 @@ function finish(r) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
               if (el) el.textContent = 'SW v' + (d.version || '50') + ' • Engine v' + (d.engineVersion || '1.1.0');
-              if (String(d.version || '') !== '52' && typeof window.__seNotifyUpdate === 'function') {
-                window.__seNotifyUpdate();
+              if (String(d.version || '') !== '59' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
+                window.AppUpdateNotifier.check(false);
               }
             }).catch(function () {});
         }, 2500);

@@ -1,6 +1,6 @@
 // Service Worker — 26. SmartEdu One
 // Naikkan nomor VERSI setiap kali memperbarui berkas aplikasi di hosting.
-const VERSI = 'smartedu26-v58';
+const VERSI = 'smartedu26-v59';
 const ASET = [
   './',
   'index.html',
@@ -16,7 +16,8 @@ const ASET = [
   'lib/kurikulum-semua-mapel-dl.js',
   'lib/perangkat-importer.js',
   'lib/cover-templates.js',
-  'lib/bin-deeplearning.js'
+  'lib/bin-deeplearning.js',
+  'lib/update-notifier.js'
 ];
 
 self.addEventListener('install', function (e) {
