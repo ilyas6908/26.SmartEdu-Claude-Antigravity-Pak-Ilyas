@@ -590,6 +590,40 @@ html[data-theme="dark"] #busy { background: rgba(11, 17, 32, 0.72); }
 .bindl-reg-src-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--bd, #cbd5e1); text-decoration: none; color: inherit; background: var(--sf, #fff); font-size: 0.78rem; transition: border-color .15s ease, transform .15s ease; }
 .bindl-reg-src-item:hover { border-color: #0d9488; transform: translateY(-1px); }
 .bindl-reg-src-item span { color: var(--mu, #64748b); }
+
+/* Master Minggu Efektif Sekolah Strip inside Promes Panel */
+.promes-master-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  font-size: 11.5px;
+}
+.promes-master-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.promes-master-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.promes-master-pill.is-open { background: rgba(16, 185, 129, 0.22); color: #059669; border: 1px solid rgba(16, 185, 129, 0.45); }
+.promes-master-pill.is-locked { background: rgba(245, 158, 11, 0.22); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.5); }
+[data-theme="dark"] .promes-master-pill.is-open { color: #34d399; }
+[data-theme="dark"] .promes-master-pill.is-locked { color: #fbbf24; }
 @media print {
   html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; background: #fff !important; }
   body > *:not(#print-area) { display: none !important; }

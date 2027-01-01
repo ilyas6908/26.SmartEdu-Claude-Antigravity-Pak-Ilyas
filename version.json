@@ -1,29 +1,29 @@
 {
   "name": "26. SmartEdu One",
-  "version": "59",
-  "build": 59,
-  "swVersion": "smartedu26-v59",
-  "engineVersion": "1.3.0",
+  "version": "60",
+  "build": 60,
+  "swVersion": "smartedu26-v60",
+  "engineVersion": "1.4.0",
   "releasedAt": "2027-01-01",
-  "notes": "Kartu notifikasi Pembaruan Aplikasi seragam (ikon sparkle, Riwayat Versi, Mengerti, anti-loop & deteksi rilis baru otomatis dari version.json) + perbaikan cek versi otomatis.",
+  "notes": "Sinkron penuh dari SIM Sekolah Pro v3.40.0: Master Minggu Efektif Sekolah Terpadu (prota-promes-engine.js v1.4.0), cascade otomatis ke seluruh Promes (14 mapel VII–IX), override per tingkat, Kunci Master, Tarik Master & Undo 1-klik.",
   "history": [
+    {
+      "version": "60",
+      "build": 60,
+      "date": "2027-01-01",
+      "notes": "Sinkron Master Minggu Efektif Sekolah Terpadu (prota-promes-engine.js v1.4.0, bin-deeplearning.js, omr-bindl.css): Terapkan ke Sekolah (cascade ke seluruh Promes), Tarik Master, override per tingkat VII/VIII/IX, Kunci Master & Undo."
+    },
     {
       "version": "59",
       "build": 59,
       "date": "2027-01-01",
-      "notes": "Pasang kartu notifikasi pembaruan aplikasi seragam (lib/update-notifier.js): ikon sparkle, Riwayat Versi (modal changelog), tombol Mengerti (anti-loop), & Muat Ulang otomatis bila server lebih baru. Perbaiki deteksi versi hardcoded lama ('52' -> '59')."
+      "notes": "Pasang kartu notifikasi pembaruan aplikasi seragam (lib/update-notifier.js): ikon sparkle, Riwayat Versi (modal changelog), tombol Mengerti (anti-loop), & Muat Ulang otomatis bila server lebih baru."
     },
     {
       "version": "58",
       "build": 58,
       "date": "2026-12-31",
-      "notes": "Sinkron penuh curriculum-manifest.json (BSKAP No. 046/H/KR/2025, 14 mapel, 5 tautan resmi Kemendikdasmen), badge status regulasi + tombol Cek Update Kurikulum & impor/ekspor paket .json non-destruktif."
-    },
-    {
-      "version": "57",
-      "build": 57,
-      "date": "2026-12-31",
-      "notes": "Perbaikan cetak/unduh PDF asli Bank Modul (cover tanpa halaman ke-2 kosong, render PDF asli 2x DPI via bundled lib/pdf.min.js, fullBleedPdf margin 4mm, Word .doc jaga richHtml)."
+      "notes": "Sinkron penuh curriculum-manifest.json (BSKAP No. 046/H/KR/2025, 14 mapel, 5 tautan resmi Kemendikdasmen) & tombol Cek Update Kurikulum."
     }
   ]
 }
