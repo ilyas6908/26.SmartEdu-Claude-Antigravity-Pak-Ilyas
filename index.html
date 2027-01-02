@@ -16,8 +16,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=63">
-  <link rel="stylesheet" href="assets/mitra-showcase.css?v=63">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=65">
+  <link rel="stylesheet" href="assets/mitra-showcase.css?v=65">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -9962,8 +9962,8 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 <script src="lib/perangkat-importer.js?v=63"></script>
 <script src="lib/cover-templates.js?v=63"></script>
 <script src="lib/bin-deeplearning.js?v=63"></script>
-<script defer src="lib/mitra-showcase.js?v=64" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
-<script defer src="lib/update-notifier.js?v=64" data-app-name="26. SmartEdu One" data-version="64" data-build="64" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
+<script defer src="lib/mitra-showcase.js?v=65" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
+<script defer src="lib/update-notifier.js?v=65" data-app-name="26. SmartEdu One" data-version="65" data-build="65" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -11191,7 +11191,8 @@ VIEWS.dashboard = function () {
       : '';
     var recentCard = '<div class="card" style="margin-bottom:0"><h3>Jurnal Terbaru</h3>' + (d.recent.length ? d.recent.map(function (j) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd)"><b>' + esc(j.topic) + '</b><div class="hint" style="margin:2px 0 0">' + fmtDate(j.date) + ' • ' + esc(j.cls || '') + ' • ' + esc(j.subject || '') + '</div></div>'; }).join('') : '<div class="empty">Belum ada jurnal bulan ini.</div>') + '</div>';
     var upcomingCard = '<div class="card" style="margin-bottom:0"><h3>Ujian Aktif</h3>' + (d.upcoming.length ? d.upcoming.map(function (u) { return '<div style="padding:9px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(u.subject) + ' • ' + (u.start_at ? fmtDT(u.start_at) : 'Tanpa jadwal') + '</div></div><button class="btn sm" data-mon="' + u.id + '">Awasi</button></div>'; }).join('') : '<div class="empty">Tidak ada ujian aktif.</div>') + '</div>';
-    c.innerHTML = pageHead('<span class="se-grad-text se-grad-text--surface se-grad-title--dash">Selamat datang, ' + esc(S.boot.name) + '</span>', 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
+    c.innerHTML = partnerHtml +
+      pageHead('<span class="se-grad-text se-grad-text--surface se-grad-title--dash">Selamat datang, ' + esc(S.boot.name) + '</span>', 'Ringkasan aktivitas ' + esc(d.month) + ' — ' + esc(S.boot.school.school_name || ''), hdrActions) +
       '<div id="dash-hero-banner"></div>' +
       '<div class="kpi-grid">' + cards.map(function (x) {
         return '<div class="sc sc-go se-spot-light" role="button" tabindex="0" data-go="' + x[5] + '" title="Buka menu ' + esc(x[0]) + '">' +
@@ -11202,8 +11203,7 @@ VIEWS.dashboard = function () {
       '<div id="dash-ann-box"></div>' +
       recapHtml +
       '<div class="grid2"><div class="card"><h3>Kehadiran Siswa Bulan Ini</h3><div style="height:240px;margin-top:8px"><canvas id="ch1"></canvas></div></div><div class="card"><h3>Jurnal Mengajar per Hari</h3><div style="height:240px;margin-top:8px"><canvas id="ch2"></canvas></div></div></div>' +
-      '<div class="grid2" style="margin-top:12px;align-items:start"><div id="dash-cal1m"></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>' +
-      partnerHtml;
+      '<div class="grid2" style="margin-top:12px;align-items:start"><div id="dash-cal1m"></div><div style="display:flex;flex-direction:column;gap:12px">' + recentCard + upcomingCard + '</div></div>';
     var kpiGridEl = $('.kpi-grid', c);
     if (kpiGridEl && global.SEUi && global.SEUi.bindSpotlight) {
       onCleanup(global.SEUi.bindSpotlight(kpiGridEl, '.sc'));
@@ -17137,7 +17137,7 @@ function finish(r) {
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v64 • Engine v1.5.0</span></footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v65 • Engine v1.5.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17638,8 +17638,8 @@ function finish(r) {
             .then(function (d) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
-              if (el) el.textContent = 'SW v' + (d.version || '64') + ' • Engine v' + (d.engineVersion || '1.5.0');
-              if (String(d.version || '') !== '64' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
+              if (el) el.textContent = 'SW v' + (d.version || '65') + ' • Engine v' + (d.engineVersion || '1.5.0');
+              if (String(d.version || '') !== '65' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
                 window.AppUpdateNotifier.check(false);
               }
             }).catch(function () {});

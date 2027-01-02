@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "64",
-  "build": 64,
-  "swVersion": "smartedu26-v64",
+  "version": "65",
+  "build": 65,
+  "swVersion": "smartedu26-v65",
   "engineVersion": "1.5.0",
   "releasedAt": "2027-01-02",
-  "notes": "Sinkron standar Navigasi Bawah 5-Slot Pill-Glass Teal-Mint (Pilar 11 PAKETAPLIKASI.MD) agar tampilan dock bawah seragam di seluruh ekosistem aplikasi.",
+  "notes": "Pindahkan Parade Foto Sinar Memancar Mitra + Marquee Logo Resmi ke bagian paling atas Dashboard Utama sesuai pembaruan PAKETAPLIKASI.MD.",
   "history": [
+    {
+      "version": "65",
+      "build": 65,
+      "date": "2027-01-02",
+      "notes": "Pindahkan Parade Foto Sinar Memancar Mitra ke bagian paling atas Dashboard Utama sesuai standar terbaru PAKETAPLIKASI.MD."
+    },
     {
       "version": "64",
       "build": 64,
