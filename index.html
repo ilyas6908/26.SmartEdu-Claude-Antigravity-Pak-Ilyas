@@ -16,8 +16,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=65">
-  <link rel="stylesheet" href="assets/mitra-showcase.css?v=65">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=66">
+  <link rel="stylesheet" href="assets/mitra-showcase.css?v=66">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -2685,6 +2685,102 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 }
 
 
+/* ============================================================================
+   PILAR 11b: HEADER 2 BARIS + GARIS MENYALA BERJALAN 4 WARNA
+   Hijau (#10b981) -> Merah (#ef4444) -> Biru (#3b82f6) -> Kuning (#eab308)
+   ============================================================================ */
+@property --nav-glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes navGlowSpin {
+  to { --nav-glow-angle: 360deg; }
+}
+.app-hdr.hdr-two-row {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: calc(9px + var(--sat)) 16px 10px;
+}
+.app-hdr.hdr-two-row .hdr-left {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.app-hdr.hdr-two-row .hdr-user-grp {
+  order: 2;
+  flex-shrink: 0;
+}
+.app-hdr.hdr-two-row .hdr-row-menu {
+  order: 3;
+  flex: 1 0 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.se-nav-glow-rail {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: 14px;
+  padding: 2.2px;
+  background: conic-gradient(
+    from var(--nav-glow-angle),
+    #10b981 0deg,
+    #22c55e 45deg,
+    #ef4444 95deg,
+    #f97316 140deg,
+    #3b82f6 195deg,
+    #06b6d4 245deg,
+    #eab308 300deg,
+    #facc15 330deg,
+    #10b981 360deg
+  );
+  animation: navGlowSpin 4.5s linear infinite;
+  box-shadow:
+    0 0 12px rgba(16, 185, 129, 0.25),
+    0 0 16px rgba(59, 130, 246, 0.2),
+    0 3px 12px rgba(15, 23, 42, 0.14);
+}
+.se-nav-glow-rail::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  background: inherit;
+  filter: blur(7px);
+  opacity: 0.36;
+  z-index: -1;
+  pointer-events: none;
+}
+.se-nav-glow-rail > .hdr-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 11.8px;
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+[data-theme="dark"] .se-nav-glow-rail > .hdr-tools {
+  background: rgba(15, 23, 42, 0.96);
+}
+.se-nav-glow-rail > .hdr-tools::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .app-hdr.hdr-two-row { padding: calc(8px + var(--sat)) 10px 8px; gap: 6px; }
+  .se-nav-glow-rail { width: 100%; border-radius: 12px; }
+  .se-nav-glow-rail > .hdr-tools { width: 100%; justify-content: flex-start; padding: 4px 7px; border-radius: 9.8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-nav-glow-rail { animation: none; }
+}
 </style>
 <script>var __c=document.getElementById('app-inline-css');if(__c)window.__APP_CSS_TEXT=__c.textContent;</script>
 </head>
@@ -9962,8 +10058,8 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 <script src="lib/perangkat-importer.js?v=63"></script>
 <script src="lib/cover-templates.js?v=63"></script>
 <script src="lib/bin-deeplearning.js?v=63"></script>
-<script defer src="lib/mitra-showcase.js?v=65" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
-<script defer src="lib/update-notifier.js?v=65" data-app-name="26. SmartEdu One" data-version="65" data-build="65" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
+<script defer src="lib/mitra-showcase.js?v=66" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
+<script defer src="lib/update-notifier.js?v=66" data-app-name="26. SmartEdu One" data-version="66" data-build="66" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -17118,12 +17214,12 @@ function finish(r) {
       '<nav>' + navHtml + '</nav>' +
       '</aside>' +
       '<div class="app-main">' +
-      '<header class="app-hdr">' +
+      '<header class="app-hdr hdr-two-row">' +
       '<div class="hdr-left">' +
       '<button class="btn sm mobile-only" id="hdr-menu" type="button" aria-label="Menu">' + UI.ico('bars', 18) + '</button>' +
       '<div class="hdr-title-wrap"><b id="vt" style="font-size:15px">26. SmartEdu One</b><div class="hdr-meta"><span id="sync-badge" class="hint" style="margin:0;font-size:11px"></span><span class="hdr-credit" id="hdr-credit">' + APP_CREDIT + '</span></div></div>' +
       '</div>' +
-      '<div class="hdr-tools">' +
+      '<div class="hdr-row-menu"><div class="se-nav-glow-rail"><div class="hdr-tools">' +
       renderHeaderPortalsHtml() +
       perBtnHtml +
       '<span class="hdr-tools-sp" aria-hidden="true"></span>' +
@@ -17131,13 +17227,13 @@ function finish(r) {
       (APP.offlineOnly ? '' : '<button class="btn sm hdr-notif-btn" id="hdr-notif" type="button" title="Pengumuman &amp; Agenda Sekolah">' + UI.ico('bell', 15) + '<span id="hdr-notif-badge" class="hdr-notif-badge hidden">0</span></button>') +
       '<button class="btn sm" id="hdr-refresh" type="button" title="Segarkan Data">' + UI.ico('rotate', 15) + '</button>' +
       '<button class="btn sm" id="hdr-theme" type="button" title="Mode Gelap/Terang">' + UI.ico(APP.theme === 'dark' ? 'sun' : 'moon', 15) + '</button>' +
-      '</div>' +
+      '</div></div></div>' +
       '<div class="hdr-user-grp">' +
       '<button class="btn sm hdr-user' + (APP.offlineOnly ? ' is-offline' : '') + '" id="hdr-acc" type="button" title="' + UI.esc(userName + ' (' + roleLabel + ') — Klik untuk Akun & PIN') + '">' + UI.ico(userIcon, 15) + '<span class="hdr-uname">' + UI.esc(userName) + '</span><span class="hdr-role">' + UI.esc(roleLabel) + '</span></button>' +
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v65 • Engine v1.5.0</span></footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v66 • Engine v1.5.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17638,7 +17734,7 @@ function finish(r) {
             .then(function (d) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
-              if (el) el.textContent = 'SW v' + (d.version || '65') + ' • Engine v' + (d.engineVersion || '1.5.0');
+              if (el) el.textContent = 'SW v' + (d.version || '66') + ' • Engine v' + (d.engineVersion || '1.5.0');
               if (String(d.version || '') !== '65' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
                 window.AppUpdateNotifier.check(false);
               }
