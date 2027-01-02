@@ -16,8 +16,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=66">
-  <link rel="stylesheet" href="assets/mitra-showcase.css?v=66">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=67">
+  <link rel="stylesheet" href="assets/mitra-showcase.css?v=67">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -2781,6 +2781,26 @@ button.cal1m-day.is-selected .cal1m-dot { background: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .se-nav-glow-rail { animation: none; }
 }
+html[data-nav-glow="calm"] .se-nav-glow-rail {
+  animation-duration: 9.5s;
+  padding: 1.5px;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.16), 0 0 10px rgba(59, 130, 246, 0.12);
+}
+html[data-nav-glow="calm"] .se-nav-glow-rail::before { opacity: 0.2; filter: blur(6px); }
+html[data-nav-glow="vivid"] .se-nav-glow-rail {
+  animation-duration: 2.6s;
+  padding: 2.8px;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.42), 0 0 24px rgba(239, 68, 68, 0.28), 0 0 24px rgba(59, 130, 246, 0.34);
+}
+html[data-nav-glow="vivid"] .se-nav-glow-rail::before { opacity: 0.62; filter: blur(11px); }
+html[data-nav-glow-eco="1"] .se-nav-glow-rail {
+  animation: none;
+  padding: 1.5px;
+  box-shadow: none;
+}
+html[data-nav-glow-eco="1"] .se-nav-glow-rail::before { opacity: 0.1; filter: blur(4px); }
+.se-glow-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0 4px; margin-top:8px; border-top:1px dashed var(--bd); }
+.se-glow-row .btn.is-active { background: linear-gradient(120deg,#10b981,#3b82f6); color:#fff; border-color:transparent; }
 </style>
 <script>var __c=document.getElementById('app-inline-css');if(__c)window.__APP_CSS_TEXT=__c.textContent;</script>
 </head>
@@ -10058,8 +10078,11 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 <script src="lib/perangkat-importer.js?v=63"></script>
 <script src="lib/cover-templates.js?v=63"></script>
 <script src="lib/bin-deeplearning.js?v=63"></script>
-<script defer src="lib/mitra-showcase.js?v=66" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
-<script defer src="lib/update-notifier.js?v=66" data-app-name="26. SmartEdu One" data-version="66" data-build="66" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
+<script>
+(function(){try{var h=document.documentElement,k='se26_nav_glow_mode_v1',m=localStorage.getItem(k)||'normal';if(m==='calm'||m==='normal'||m==='vivid')h.setAttribute('data-nav-glow',m);if(navigator.getBattery&&typeof navigator.getBattery==='function'){navigator.getBattery().then(function(b){function s(){if(!b.charging&&typeof b.level==='number'&&b.level<0.2)h.setAttribute('data-nav-glow-eco','1');else h.removeAttribute('data-nav-glow-eco');}s();if(b.addEventListener){b.addEventListener('levelchange',s);b.addEventListener('chargingchange',s);}}).catch(function(){});}}catch(e){}})();
+</script>
+<script defer src="lib/mitra-showcase.js?v=67" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
+<script defer src="lib/update-notifier.js?v=67" data-app-name="26. SmartEdu One" data-version="67" data-build="67" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -17233,7 +17256,7 @@ function finish(r) {
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v66 • Engine v1.5.0</span></footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v67 • Engine v1.5.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17425,15 +17448,31 @@ function finish(r) {
         }).join('') + '</div></div>')
       : '';
 
+    var glowCur = 'normal';
+    try { glowCur = localStorage.getItem('se26_nav_glow_mode_v1') || 'normal'; } catch (e) {}
+    var glowRowHtml = '<div class="se-glow-row"><b style="font-size:12px">Glow Rail:</b>' +
+      [['calm', 'Tenang'], ['normal', 'Sedang'], ['vivid', 'Menyala']].map(function (g) {
+        return '<button class="btn sm' + (glowCur === g[0] ? ' is-active' : '') + '" type="button" data-se-glow-pick="' + g[0] + '">' + g[1] + '</button>';
+      }).join('') +
+      '<span class="hint" style="margin:0;font-size:11px">(otomatis hemat saat baterai &lt;20%)</span></div>';
+
     root.innerHTML =
       '<div class="drawer-back" id="dr-back"><div class="drawer-sheet">' +
       '<div style="display:flex;justify-content:space-between;align-items:center"><b>Semua Menu Aplikasi</b><button class="mx" type="button" id="dr-cls">' + UI.ico('xmark', 18) + '</button></div>' +
-      groupsHtml + portalDrawerHtml +
+      glowRowHtml + groupsHtml + portalDrawerHtml +
       '</div></div>';
 
     document.getElementById('dr-cls').onclick = function () { root.innerHTML = ''; };
     document.getElementById('dr-back').onclick = function (e) {
       if (e.target.id === 'dr-back') { root.innerHTML = ''; return; }
+      var gb = e.target.closest('button[data-se-glow-pick]');
+      if (gb) {
+        var gm = gb.getAttribute('data-se-glow-pick') || 'normal';
+        try { localStorage.setItem('se26_nav_glow_mode_v1', gm); } catch (err) {}
+        document.documentElement.setAttribute('data-nav-glow', gm);
+        root.querySelectorAll('[data-se-glow-pick]').forEach(function (x) { x.classList.toggle('is-active', x === gb); });
+        return;
+      }
       var item = e.target.closest('button[data-v]');
       if (item) { root.innerHTML = ''; go(item.dataset.v); }
     };
@@ -17734,7 +17773,7 @@ function finish(r) {
             .then(function (d) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
-              if (el) el.textContent = 'SW v' + (d.version || '66') + ' • Engine v' + (d.engineVersion || '1.5.0');
+              if (el) el.textContent = 'SW v' + (d.version || '67') + ' • Engine v' + (d.engineVersion || '1.5.0');
               if (String(d.version || '') !== '65' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
                 window.AppUpdateNotifier.check(false);
               }

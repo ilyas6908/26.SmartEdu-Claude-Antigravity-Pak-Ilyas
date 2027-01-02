@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "66",
-  "build": 66,
-  "swVersion": "smartedu26-v66",
+  "version": "67",
+  "build": 67,
+  "swVersion": "smartedu26-v67",
   "engineVersion": "1.5.0",
   "releasedAt": "2027-01-02",
-  "notes": "Terapkan Pilar 11b (Header 2 baris + garis menyala berjalan 4 warna: Hijau, Merah, Biru, Kuning) sesuai standar PAKETAPLIKASI.MD.",
+  "notes": "Tambah kontrol gaya Glow Rail (Tenang / Sedang / Menyala) di menu Lainnya & Mode Hemat Baterai Otomatis (<20% & tidak mengisi daya).",
   "history": [
+    {
+      "version": "67",
+      "build": 67,
+      "date": "2027-01-02",
+      "notes": "Tambah kontrol gaya Glow Rail (Tenang / Sedang / Menyala) & Mode Hemat Baterai Otomatis (navigator.getBattery()) agar seragam dengan SIM Sekolah Pro."
+    },
     {
       "version": "66",
       "build": 66,
