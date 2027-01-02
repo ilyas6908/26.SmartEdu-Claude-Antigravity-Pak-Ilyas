@@ -506,31 +506,41 @@ table.tb {
     right: 0;
     bottom: 0;
     z-index: 40;
-    background: var(--surface);
-    border-top: 1px solid var(--bd);
-    padding: 4px 4px calc(4px + var(--sab));
-    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    background: rgba(15, 29, 34, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(94, 234, 212, 0.16);
+    padding: 6px max(10px, env(safe-area-inset-left)) calc(7px + var(--sab)) max(10px, env(safe-area-inset-right));
+    gap: 6px;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.34);
   }
   #bnav button {
     flex: 1;
-    border: 0;
+    border: 1px solid transparent;
     background: none;
-    color: var(--mu);
+    color: #c8d6d8;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 2px;
+    padding: 6px 4px;
     min-height: 52px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    border-radius: 10px;
-    transition: all 0.2s ease;
+    border-radius: 16px;
+    transition: all 0.18s ease;
   }
-  #bnav button.on { color: var(--p); background: rgba(79, 70, 229, 0.08); }
-  #bnav button.hl { outline: 2px solid var(--p); color: var(--p); }
+  #bnav button:hover { color: #ffffff; background: rgba(94, 234, 212, 0.08); }
+  #bnav button.on {
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.12);
+    border-color: rgba(94, 234, 212, 0.34);
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(20, 184, 166, 0.16);
+  }
+  #bnav button.hl { outline: 2px solid #5eead4; color: #5eead4; }
 }
 
 /* More Drawer Modal on Mobile */
@@ -9952,8 +9962,8 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 <script src="lib/perangkat-importer.js?v=63"></script>
 <script src="lib/cover-templates.js?v=63"></script>
 <script src="lib/bin-deeplearning.js?v=63"></script>
-<script defer src="lib/mitra-showcase.js?v=63" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
-<script defer src="lib/update-notifier.js?v=63" data-app-name="26. SmartEdu One" data-version="63" data-build="63" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
+<script defer src="lib/mitra-showcase.js?v=64" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
+<script defer src="lib/update-notifier.js?v=64" data-app-name="26. SmartEdu One" data-version="64" data-build="64" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -17127,7 +17137,7 @@ function finish(r) {
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v50 • Engine v1.1.0</span></footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v64 • Engine v1.5.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17628,8 +17638,8 @@ function finish(r) {
             .then(function (d) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
-              if (el) el.textContent = 'SW v' + (d.version || '50') + ' • Engine v' + (d.engineVersion || '1.1.0');
-              if (String(d.version || '') !== '63' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
+              if (el) el.textContent = 'SW v' + (d.version || '64') + ' • Engine v' + (d.engineVersion || '1.5.0');
+              if (String(d.version || '') !== '64' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
                 window.AppUpdateNotifier.check(false);
               }
             }).catch(function () {});

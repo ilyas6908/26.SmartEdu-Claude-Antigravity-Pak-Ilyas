@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "63",
-  "build": 63,
-  "swVersion": "smartedu26-v63",
+  "version": "64",
+  "build": 64,
+  "swVersion": "smartedu26-v64",
   "engineVersion": "1.5.0",
   "releasedAt": "2027-01-02",
-  "notes": "Sinkron SIM Sekolah Pro v3.44.0: perbaikan permanen JP/Minggu reset (6->5) per dokumen & per mapel, jaga nilai saat cascade Terapkan ke Sekolah, serta tombol cepat Simpan & Tutup di kiri '+ Tambah Baris'.",
+  "notes": "Sinkron standar Navigasi Bawah 5-Slot Pill-Glass Teal-Mint (Pilar 11 PAKETAPLIKASI.MD) agar tampilan dock bawah seragam di seluruh ekosistem aplikasi.",
   "history": [
+    {
+      "version": "64",
+      "build": 64,
+      "date": "2027-01-02",
+      "notes": "Sinkron standar Navigasi Bawah 5-Slot Pill-Glass Teal-Mint (#0F1D22, kapsul aktif rgba(45,212,191,0.12), border rgba(94,234,212,0.34), aksen #5EEAD4) sesuai Pilar 11 PAKETAPLIKASI.MD."
+    },
     {
       "version": "63",
       "build": 63,
