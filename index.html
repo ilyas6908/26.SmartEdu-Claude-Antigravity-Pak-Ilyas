@@ -16,8 +16,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=68">
-  <link rel="stylesheet" href="assets/mitra-showcase.css?v=68">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=69">
+  <link rel="stylesheet" href="assets/mitra-showcase.css?v=69">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -10081,9 +10081,9 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 <script>
 (function(){try{var h=document.documentElement,k='se26_nav_glow_mode_v1',m=localStorage.getItem(k)||'normal';if(m==='calm'||m==='normal'||m==='vivid')h.setAttribute('data-nav-glow',m);if(navigator.getBattery&&typeof navigator.getBattery==='function'){navigator.getBattery().then(function(b){function s(){if(!b.charging&&typeof b.level==='number'&&b.level<0.2)h.setAttribute('data-nav-glow-eco','1');else h.removeAttribute('data-nav-glow-eco');}s();if(b.addEventListener){b.addEventListener('levelchange',s);b.addEventListener('chargingchange',s);}}).catch(function(){});}}catch(e){}})();
 </script>
-<script defer src="lib/modul-ai-free.js?v=68"></script>
-<script defer src="lib/mitra-showcase.js?v=68" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
-<script defer src="lib/update-notifier.js?v=68" data-app-name="26. SmartEdu One" data-version="68" data-build="68" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
+<script defer src="lib/modul-ai-free.js?v=69"></script>
+<script defer src="lib/mitra-showcase.js?v=69" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
+<script defer src="lib/update-notifier.js?v=69" data-app-name="26. SmartEdu One" data-version="69" data-build="69" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -17258,7 +17258,7 @@ function finish(r) {
       '<button class="btn sm btn-d" id="hdr-out" type="button" title="Keluar">' + UI.ico('right-from-bracket', 15) + '</button>' +
       '</div>' +
       '</header>' +
-      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v68 • Engine v1.5.0</span></footer></div>' +
+      '<div class="app-scroll" id="app-scroll">' + archiveBannerHtml + '<main id="content"></main><footer class="app-ftr">' + APP_CREDIT + ' &bull; <span id="se26FooterVer" style="opacity:.85;font-size:11px;">SW v69 • Engine v1.5.0</span></footer></div>' +
       '</div></div>' +
       '<nav id="bnav">' +
       bnavItems.map(function (x) {
@@ -17779,7 +17779,7 @@ function finish(r) {
             .then(function (d) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
-              if (el) el.textContent = 'SW v' + (d.version || '68') + ' • Engine v' + (d.engineVersion || '1.5.0');
+              if (el) el.textContent = 'SW v' + (d.version || '69') + ' • Engine v' + (d.engineVersion || '1.5.0');
               if (String(d.version || '') !== '65' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
                 window.AppUpdateNotifier.check(false);
               }

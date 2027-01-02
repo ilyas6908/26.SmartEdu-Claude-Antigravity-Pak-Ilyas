@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "68",
-  "build": 68,
-  "swVersion": "smartedu26-v68",
+  "version": "69",
+  "build": 69,
+  "swVersion": "smartedu26-v69",
   "engineVersion": "1.5.0",
   "releasedAt": "2027-01-02",
-  "notes": "Sinkron Asisten AI Gratis (0 Token), Prompt Soal HOTS, Pustaka Template JSON & Audit Kualitas Modul (lib/modul-ai-free.js) dengan tombol ✨ AI Free di header.",
+  "notes": "Unduh .cbt.json dari Prompt Soal AI & pencarian/filter di Pustaka Template JSON.",
   "history": [
+    {
+      "version": "69",
+      "build": 69,
+      "date": "2027-01-02",
+      "notes": "Upgrade lib/modul-ai-free.js: tombol Unduh .cbt.json (siap ujian.html) & filter pencarian di Pustaka Template JSON."
+    },
     {
       "version": "68",
       "build": 68,
