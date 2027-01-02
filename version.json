@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "62",
-  "build": 62,
-  "swVersion": "smartedu26-v62",
+  "version": "63",
+  "build": 63,
+  "swVersion": "smartedu26-v63",
   "engineVersion": "1.5.0",
-  "releasedAt": "2027-01-01",
-  "notes": "Pilar 26 PAKETAPLIKASI.MD: Parade Foto Guru di sinar memancar Mitra + 3 logo resmi (Kab. Mojokerto, Dies Natalis 44, SMPN 1 Gondang) + bintang meletus, Pita Nama kecil, 3 Tema Bingkai (Emas/Cyan/Merdeka), Galeri hingga 6 foto GTK (dinamis N*8s), & ekspor/impor JSON lintas perangkat.",
+  "releasedAt": "2027-01-02",
+  "notes": "Sinkron SIM Sekolah Pro v3.44.0: perbaikan permanen JP/Minggu reset (6->5) per dokumen & per mapel, jaga nilai saat cascade Terapkan ke Sekolah, serta tombol cepat Simpan & Tutup di kiri '+ Tambah Baris'.",
   "history": [
+    {
+      "version": "63",
+      "build": 63,
+      "date": "2027-01-02",
+      "notes": "Perbaiki bug JP/Minggu kembali ke 6 di lib/bin-deeplearning.js & tambah tombol atas Simpan & Tutup di kiri '+ Tambah Baris' (kompatibel [data-ok]/[data-close] & #mok/#mcancel)."
+    },
     {
       "version": "62",
       "build": 62,

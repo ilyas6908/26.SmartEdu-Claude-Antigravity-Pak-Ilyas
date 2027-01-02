@@ -16,8 +16,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/omr-bindl.css?v=62">
-  <link rel="stylesheet" href="assets/mitra-showcase.css?v=62">
+  <link rel="stylesheet" href="assets/omr-bindl.css?v=63">
+  <link rel="stylesheet" href="assets/mitra-showcase.css?v=63">
   <style>.hidden{display:none!important}</style>
   <script>
     window.__seBootErrors = [];
@@ -9946,14 +9946,14 @@ window.BIN_DL_SEED = [{"kodeDokumen":"MOD-202612-001","kelas":"VII","jenisDokume
 })(window);
 
 </script>
-<script src="lib/kurikulum-lintas-mapel-dl.js?v=62"></script>
-<script src="lib/prota-promes-engine.js?v=62"></script>
-<script src="lib/kurikulum-semua-mapel-dl.js?v=62"></script>
-<script src="lib/perangkat-importer.js?v=62"></script>
-<script src="lib/cover-templates.js?v=62"></script>
-<script src="lib/bin-deeplearning.js?v=62"></script>
-<script defer src="lib/mitra-showcase.js?v=62" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
-<script defer src="lib/update-notifier.js?v=62" data-app-name="26. SmartEdu One" data-version="62" data-build="62" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
+<script src="lib/kurikulum-lintas-mapel-dl.js?v=63"></script>
+<script src="lib/prota-promes-engine.js?v=63"></script>
+<script src="lib/kurikulum-semua-mapel-dl.js?v=63"></script>
+<script src="lib/perangkat-importer.js?v=63"></script>
+<script src="lib/cover-templates.js?v=63"></script>
+<script src="lib/bin-deeplearning.js?v=63"></script>
+<script defer src="lib/mitra-showcase.js?v=63" data-target=".logo-slider-wrap" data-logo-base="assets/logos/" data-storage-prefix="se26_mitra_" data-default-name="Ilyas, S.Pd." data-role-label="Guru / GTK"></script>
+<script defer src="lib/update-notifier.js?v=63" data-app-name="26. SmartEdu One" data-version="63" data-build="63" data-version-url="version.json" data-storage-key="se26_upd_seen_v1"></script>
 <script>
 /**
  * 26. SmartEdu_Claude-Antigravity — Modul SmartEdu Enterprise
@@ -12988,7 +12988,7 @@ VIEWS.plans = function () {
       } else {
         $('#ap_body').innerHTML = '<div class="card"><p class="hint">Memuat Studio Template Sampul (1–6)…</p></div>';
         var _cs = document.createElement('script');
-        _cs.src = 'lib/cover-templates.js?v=62&cb=' + Date.now();
+        _cs.src = 'lib/cover-templates.js?v=63&cb=' + Date.now();
         _cs.onload = mountSampul;
         _cs.onerror = function () { $('#ap_body').innerHTML = '<div class="card"><p class="hint">Gagal memuat lib/cover-templates.js.</p></div>'; };
         document.head.appendChild(_cs);
@@ -17629,7 +17629,7 @@ function finish(r) {
               if (!d) return;
               var el = document.getElementById('se26FooterVer');
               if (el) el.textContent = 'SW v' + (d.version || '50') + ' • Engine v' + (d.engineVersion || '1.1.0');
-              if (String(d.version || '') !== '62' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
+              if (String(d.version || '') !== '63' && window.AppUpdateNotifier && typeof window.AppUpdateNotifier.check === 'function') {
                 window.AppUpdateNotifier.check(false);
               }
             }).catch(function () {});
