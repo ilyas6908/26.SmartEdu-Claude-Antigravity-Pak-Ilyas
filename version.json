@@ -1,12 +1,18 @@
 {
   "name": "26. SmartEdu One",
-  "version": "67",
-  "build": 67,
-  "swVersion": "smartedu26-v67",
+  "version": "68",
+  "build": 68,
+  "swVersion": "smartedu26-v68",
   "engineVersion": "1.5.0",
   "releasedAt": "2027-01-02",
-  "notes": "Tambah kontrol gaya Glow Rail (Tenang / Sedang / Menyala) di menu Lainnya & Mode Hemat Baterai Otomatis (<20% & tidak mengisi daya).",
+  "notes": "Sinkron Asisten AI Gratis (0 Token), Prompt Soal HOTS, Pustaka Template JSON & Audit Kualitas Modul (lib/modul-ai-free.js) dengan tombol ✨ AI Free di header.",
   "history": [
+    {
+      "version": "68",
+      "build": 68,
+      "date": "2027-01-02",
+      "notes": "Tambah tombol ✨ AI Free (lib/modul-ai-free.js) untuk Prompt Modul & Soal HOTS (0 Token), Pustaka Template JSON, & Audit Kualitas Modul otomatis."
+    },
     {
       "version": "67",
       "build": 67,
